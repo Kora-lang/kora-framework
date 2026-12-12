@@ -1,0 +1,18 @@
+services:
+  kora-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kora-web
+    restart: unless-stopped
+    expose:
+      - "18420"
+    # Optional: uncomment only if testing locally without Caddy
+    # ports:
+    #   - "127.0.0.1:18420:18420"
+    networks:
+      - caddy_proxy
+
+networks:
+  caddy_proxy:
+    external: true
