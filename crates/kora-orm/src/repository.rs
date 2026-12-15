@@ -35,7 +35,9 @@ impl DatabaseError {
     /// Maps raw SQLx errors into stable, portable domain `DatabaseError` variants.
     pub fn from_sqlx(err: sqlx::Error) -> Self {
         match &err {
-            sqlx::Error::RowNotFound => Self::NotFound("requested record was not found".to_string()),
+            sqlx::Error::RowNotFound => {
+                Self::NotFound("requested record was not found".to_string())
+            }
             sqlx::Error::Database(db_err) => {
                 let msg = db_err.message().to_string();
                 let lower = msg.to_ascii_lowercase();
@@ -113,11 +115,7 @@ impl SqliteUnitOfWork {
 }
 
 fn validate_savepoint_name(name: &str) -> Result<(), DatabaseError> {
-    if !name.is_empty()
-        && name
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '_')
-    {
+    if !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         Ok(())
     } else {
         Err(DatabaseError::TransactionFailed(format!(

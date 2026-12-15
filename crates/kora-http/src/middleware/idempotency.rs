@@ -65,7 +65,13 @@ impl IdempotencyStore {
         guard.get(key).cloned()
     }
 
-    pub fn record(&self, key: impl Into<String>, status_code: u16, body: impl Into<String>, ttl_secs: u64) {
+    pub fn record(
+        &self,
+        key: impl Into<String>,
+        status_code: u16,
+        body: impl Into<String>,
+        ttl_secs: u64,
+    ) {
         if let Ok(mut guard) = self.entries.lock() {
             guard.insert(
                 key.into(),
@@ -124,8 +130,14 @@ impl SignedCookieJar {
         }
     }
 
-    pub fn build_set_cookie(&self, name: &str, value: &str, max_age_secs: u64) -> Result<String, String> {
-        if name.contains(';') || value.contains(';') || value.contains('\r') || value.contains('\n') {
+    pub fn build_set_cookie(
+        &self,
+        name: &str,
+        value: &str,
+        max_age_secs: u64,
+    ) -> Result<String, String> {
+        if name.contains(';') || value.contains(';') || value.contains('\r') || value.contains('\n')
+        {
             return Err("cookie contains forbidden control or delimiter characters".to_string());
         }
         let sig = hmac_hex(&self.secret, format!("{name}={value}").as_bytes())?;
@@ -161,16 +173,15 @@ mod tests {
         let ts = now_secs();
         let sig = wh.sign(ts, b"{\"event\":\"paid\"}").unwrap();
         assert!(wh.verify(ts, b"{\"event\":\"paid\"}", &sig).is_ok());
-        assert!(wh.verify(ts.saturating_sub(999), b"{\"event\":\"paid\"}", &sig).is_err());
+        assert!(
+            wh.verify(ts.saturating_sub(999), b"{\"event\":\"paid\"}", &sig)
+                .is_err()
+        );
 
         let jar = SignedCookieJar::new(b"cookie_key".to_vec());
         let header = jar.build_set_cookie("sid", "user_42", 3600).unwrap();
         assert!(header.contains("HttpOnly; Secure; SameSite=Lax"));
-        let raw_val = header
-            .split(';')
-            .next()
-            .unwrap()
-            .trim_start_matches("sid=");
+        let raw_val = header.split(';').next().unwrap().trim_start_matches("sid=");
         assert_eq!(jar.verify_cookie_value("sid", raw_val).unwrap(), "user_42");
     }
 }

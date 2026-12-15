@@ -214,7 +214,9 @@ impl StorageDriver for MemoryStorageDriver {
     fn generate_presigned_url(&self, key: &str, expire_secs: u64) -> Result<String, String> {
         let safe_key = sanitize_storage_key(key)?;
         if !self.exists(&safe_key) {
-            return Err(format!("cannot sign URL for non-existent file `{safe_key}`"));
+            return Err(format!(
+                "cannot sign URL for non-existent file `{safe_key}`"
+            ));
         }
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -396,7 +398,9 @@ impl StorageDriver for LocalDiskStorageDriver {
     fn generate_presigned_url(&self, key: &str, expire_secs: u64) -> Result<String, String> {
         let (safe_key, dest) = self.resolve_safe_path(key)?;
         if !dest.is_file() {
-            return Err(format!("cannot sign URL for non-existent file `{safe_key}`"));
+            return Err(format!(
+                "cannot sign URL for non-existent file `{safe_key}`"
+            ));
         }
         let expires = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -497,7 +501,9 @@ mod tests {
         let url = driver
             .generate_presigned_url("reports/q1.txt", 3600)
             .unwrap();
-        assert!(url.starts_with("https://cdn.kora-lang.org/storage/download/reports/q1.txt?token="));
+        assert!(
+            url.starts_with("https://cdn.kora-lang.org/storage/download/reports/q1.txt?token=")
+        );
     }
 
     #[test]
@@ -509,8 +515,12 @@ mod tests {
                 .unwrap()
                 .as_nanos()
         ));
-        let disk = LocalDiskStorageDriver::new(&tmp_root, "https://files.kora-lang.org", b"secret".to_vec())
-            .expect("disk init");
+        let disk = LocalDiskStorageDriver::new(
+            &tmp_root,
+            "https://files.kora-lang.org",
+            b"secret".to_vec(),
+        )
+        .expect("disk init");
         let storage = StorageManager::new(disk);
 
         let data = b"real persisted file bytes".to_vec();

@@ -1,7 +1,72 @@
 const vscode = require('vscode');
 const path = require('path');
 const fs = require('fs');
+const https = require('https');
 const { EXAMPLES_CATALOG, getNonce, getWebviewHtml } = require('./kora-webview-html');
+
+const REMOTE_CATALOG_URL = 'https://raw.githubusercontent.com/Kora-lang/kora-framework/main/integrations/vscode/knowledge/examples/catalog.json';
+
+function fetchRemoteExamplesCatalog(timeoutMs = 4000) {
+    return new Promise((resolve) => {
+        try {
+            const req = https.get(REMOTE_CATALOG_URL, { timeout: timeoutMs }, (res) => {
+                if (res.statusCode !== 200) {
+                    res.resume();
+                    resolve(null);
+                    return;
+                }
+                let body = '';
+                res.setEncoding('utf8');
+                res.on('data', chunk => {
+                    body += chunk;
+                    if (body.length > 2 * 1024 * 1024) {
+                        req.destroy();
+                        resolve(null);
+                    }
+                });
+                res.on('end', () => {
+                    try {
+                        const parsed = JSON.parse(body);
+                        if (parsed && Array.isArray(parsed.examples) && parsed.examples.length > 0) {
+                            resolve(parsed.examples.map(ex => ({
+                                slug: String(ex.slug || ''),
+                                name: String(ex.name || ex.slug || ''),
+                                category: String(ex.category || 'Architecture'),
+                                difficulty: String(ex.difficulty || 'Intermediate'),
+                                desc: String(ex.description || ex.desc || ''),
+                                file_count: Number(ex.file_count || 0)
+                            })).filter(ex => ex.slug));
+                            return;
+                        }
+                    } catch (_) {}
+                    resolve(null);
+                });
+            });
+            req.on('timeout', () => { req.destroy(); resolve(null); });
+            req.on('error', () => resolve(null));
+        } catch (_) {
+            resolve(null);
+        }
+    });
+}
+
+function mergeCatalogLists(primary, remote) {
+    const bySlug = new Map();
+    for (const ex of (remote || [])) {
+        if (ex && ex.slug) bySlug.set(ex.slug, ex);
+    }
+    for (const ex of (primary || [])) {
+        if (ex && ex.slug) bySlug.set(ex.slug, ex);
+    }
+    const merged = Array.from(bySlug.values());
+    merged.sort((a, b) => {
+        const numA = parseInt((a.slug.match(/^\d+/) || ['999999'])[0], 10);
+        const numB = parseInt((b.slug.match(/^\d+/) || ['999999'])[0], 10);
+        if (numA !== numB) return numA - numB;
+        return a.slug.localeCompare(b.slug);
+    });
+    return merged;
+}
 
 function isCloudEndpoint(urlStr) {
     if (!urlStr || typeof urlStr !== 'string') return false;
@@ -224,6 +289,7 @@ class KoraAssistantViewProvider {
             };
 
             webviewView.webview.html = this.getHtmlForWebview(webviewView.webview);
+            this.refreshRemoteExamplesCatalog();
 
         webviewView.webview.onDidReceiveMessage(async (message) => {
             switch (message.type) {
@@ -744,6 +810,7 @@ class KoraAssistantViewProvider {
             try {
                 if (webviewView && webviewView.webview) {
                     webviewView.webview.html = this.getHtmlForWebview(webviewView.webview);
+            this.refreshRemoteExamplesCatalog();
                 }
             } catch (e) {}
         }
@@ -1449,6 +1516,21 @@ class KoraAssistantViewProvider {
         const nonce = getNonce();
         const catalog = getDiscoveredCatalog(this.extensionUri);
         return getWebviewHtml(webview, this.extensionUri, catalog, nonce);
+    }
+
+    async refreshRemoteExamplesCatalog() {
+        try {
+            const localCatalog = getDiscoveredCatalog(this.extensionUri);
+            const remoteCatalog = await fetchRemoteExamplesCatalog(4000);
+            if (!remoteCatalog || remoteCatalog.length === 0 || !this.view) return;
+            const merged = mergeCatalogLists(localCatalog, remoteCatalog);
+            if (merged.length > localCatalog.length) {
+                this.view.webview.postMessage({
+                    type: 'examplesCatalogUpdated',
+                    examples: merged
+                });
+            }
+        } catch (_) {}
     }
 }
 

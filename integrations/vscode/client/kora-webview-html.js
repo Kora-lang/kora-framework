@@ -3,9 +3,9 @@ const path = require('path');
 const vscode = require('vscode');
 
 /**
- * Official 23 Examples Metadata Catalog
+ * Emergency fallback catalog if bundled `knowledge/examples/catalog.json` is unavailable.
  */
-const EXAMPLES_CATALOG = [
+const FALLBACK_EXAMPLES_CATALOG = [
     { slug: "01_hello_world", name: "Hello World & Baseline", category: "Core", difficulty: "Beginner", desc: "Pure models, enums, pattern matching, OrderProcessor and Clean Architecture baseline" },
     { slug: "02_clean_architecture_users", name: "Clean Architecture Users", category: "Architecture", difficulty: "Beginner", desc: "Class-based DI, User controller, service, repository interface, and validation" },
     { slug: "03_crud_products_api", name: "CRUD Products API", category: "Web & API", difficulty: "Intermediate", desc: "RESTful HTTP endpoints, paginated lists, in-memory repository, and CRUD mutations" },
@@ -30,6 +30,28 @@ const EXAMPLES_CATALOG = [
     { slug: "22_nosql_document_store", name: "NoSQL Document Store", category: "Database", difficulty: "Intermediate", desc: "Document collection storage, JSON querying, indexing, and projection filters" },
     { slug: "23_enterprise_reporting_media_email", name: "Enterprise Reporting & Media", category: "Enterprise", difficulty: "Advanced", desc: "Streaming PDF generation, CSV tabular export, and TLS SMTP email dispatch" }
 ];
+
+function loadBundledExamplesCatalog() {
+    try {
+        const bundledPath = path.join(__dirname, '..', 'knowledge', 'examples', 'catalog.json');
+        if (fs.existsSync(bundledPath)) {
+            const parsed = JSON.parse(fs.readFileSync(bundledPath, 'utf8'));
+            if (parsed && Array.isArray(parsed.examples) && parsed.examples.length > 0) {
+                return parsed.examples.map(ex => ({
+                    slug: ex.slug,
+                    name: ex.name,
+                    category: ex.category,
+                    difficulty: ex.difficulty,
+                    desc: ex.description || ex.desc || '',
+                    file_count: ex.file_count || 0
+                }));
+            }
+        }
+    } catch (_) {}
+    return FALLBACK_EXAMPLES_CATALOG;
+}
+
+const EXAMPLES_CATALOG = loadBundledExamplesCatalog();
 
 /**
  * Generate cryptographically secure nonce for CSP
@@ -398,7 +420,7 @@ ${cssContent}
 
     <!-- 5. Examples Catalog -->
     <div id="tab-examples" class="section">
-        <div style="margin-bottom: 8px; font-size: 11px; opacity: 0.8;">Explore <b>${catalogList.length}</b> dynamically discovered production architectures:</div>
+        <div style="margin-bottom: 8px; font-size: 11px; opacity: 0.8;">Explore <b id="examples-count-label">${catalogList.length}</b> dynamically discovered production architectures:</div>
         <div style="margin-bottom: 10px;">
             <input type="text" id="example-search-input" placeholder="🔍 Search examples by name, category, or slug..." class="chat-textarea" style="min-height: 28px; max-height: 28px; font-size: 11px; border-radius: 4px; padding: 4px 8px; width: 100%; box-sizing: border-box;" />
         </div>

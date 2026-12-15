@@ -32,7 +32,10 @@ impl WorkspaceResolver {
             for dep in &m.local_deps {
                 indegree.entry(dep.clone()).or_insert(0);
                 *indegree.get_mut(&m.name).unwrap() += 1;
-                dependents.entry(dep.clone()).or_default().push(m.name.clone());
+                dependents
+                    .entry(dep.clone())
+                    .or_default()
+                    .push(m.name.clone());
             }
         }
 
@@ -65,7 +68,11 @@ impl WorkspaceResolver {
 }
 
 /// Generates a CycloneDX 1.5 JSON Software Bill of Materials (SBOM) from a `KoraLockfile`.
-pub fn generate_cyclonedx_sbom(project_name: &str, project_version: &str, lock: &KoraLockfile) -> String {
+pub fn generate_cyclonedx_sbom(
+    project_name: &str,
+    project_version: &str,
+    lock: &KoraLockfile,
+) -> String {
     let components: Vec<serde_json::Value> = lock
         .package
         .iter()
@@ -136,8 +143,8 @@ impl PackageSigner {
 
     pub fn sign_provenance(&self, provenance: BuildProvenance) -> Result<SignedProvenance, String> {
         let canonical = serde_json::to_string(&provenance).map_err(|e| e.to_string())?;
-        let mut mac =
-            HmacSha256::new_from_slice(&self.signing_key).map_err(|e| format!("hmac error: {e}"))?;
+        let mut mac = HmacSha256::new_from_slice(&self.signing_key)
+            .map_err(|e| format!("hmac error: {e}"))?;
         mac.update(canonical.as_bytes());
         let sig = hex_encode(&mac.finalize().into_bytes());
         Ok(SignedProvenance {

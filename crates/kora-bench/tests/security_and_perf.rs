@@ -24,6 +24,9 @@ fn verifies_zero_iter_safety_and_regression_detection_accuracy() {
         ..baseline.clone()
     };
     let cmp = BenchmarkHarness::compare_baseline(&baseline, &slower, 10.0);
-    assert!(cmp.regressed, "20% drop must trigger regression alert for 10% threshold");
+    assert!(
+        cmp.regressed,
+        "20% drop must trigger regression alert for 10% threshold"
+    );
     assert!((cmp.delta_percent - (-20.0)).abs() < 1e-6);
 }

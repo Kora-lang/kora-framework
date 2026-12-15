@@ -166,7 +166,9 @@ impl DapSession {
                     .unwrap_or("unknown.kora")
                     .to_string();
                 let mut verified_bps = Vec::new();
-                if let Some(arr) = args.and_then(|a| a.get("breakpoints")).and_then(|b| b.as_array())
+                if let Some(arr) = args
+                    .and_then(|a| a.get("breakpoints"))
+                    .and_then(|b| b.as_array())
                 {
                     for bp in arr {
                         if let Some(line) = bp.get("line").and_then(|l| l.as_u64()) {

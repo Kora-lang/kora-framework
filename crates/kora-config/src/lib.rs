@@ -38,8 +38,8 @@ impl ConfigStore {
 
     /// Loads flattened keys from a TOML string (nested tables become `TABLE_KEY` uppercase).
     pub fn merge_toml_str(&mut self, toml_src: &str) -> Result<(), String> {
-        let parsed: toml::Value = toml::from_str(toml_src)
-            .map_err(|e| format!("failed parsing TOML config: {e}"))?;
+        let parsed: toml::Value =
+            toml::from_str(toml_src).map_err(|e| format!("failed parsing TOML config: {e}"))?;
         self.flatten_toml("", &parsed);
         Ok(())
     }
@@ -286,7 +286,10 @@ mod tests {
         assert_eq!(cfg.require_u16("SERVER_PORT").unwrap(), 3000);
         assert_eq!(cfg.require_string("SERVER_HOST").unwrap(), "0.0.0.0");
         assert!(cfg.get_bool("ENABLE_TLS", false).unwrap());
-        assert!(cfg.validate_required(&["SERVER_PORT", "JWT_SECRET"]).is_ok());
+        assert!(
+            cfg.validate_required(&["SERVER_PORT", "JWT_SECRET"])
+                .is_ok()
+        );
 
         let safe = cfg.redacted_snapshot();
         assert_eq!(safe.get("JWT_SECRET").unwrap(), "[REDACTED]");

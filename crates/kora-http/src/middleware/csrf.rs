@@ -123,16 +123,17 @@ impl HttpResponseCache {
             etag: etag.clone(),
             expires_at: Instant::now() + ttl,
         };
-        self.entries.write().unwrap().insert(cache_key.into(), entry);
+        self.entries
+            .write()
+            .unwrap()
+            .insert(cache_key.into(), entry);
         etag
     }
 
     pub fn get(&self, cache_key: &str) -> Option<CachedHttpResponse> {
         let now = Instant::now();
         let map = self.entries.read().unwrap();
-        map.get(cache_key)
-            .filter(|e| e.expires_at > now)
-            .cloned()
+        map.get(cache_key).filter(|e| e.expires_at > now).cloned()
     }
 
     pub fn matches_etag(&self, cache_key: &str, if_none_match: &str) -> bool {

@@ -14,7 +14,10 @@ fn security_blocks_csrf_webhook_replay_cookie_tamper_multipart_bomb_and_truncate
     let csrf = CsrfProtector::new(b"csrf-secret-key-32b");
     let tok = csrf.issue_token("sess-A", "n1");
     assert!(csrf.validate("DELETE", "sess-A", Some(&tok), None).is_err());
-    assert!(csrf.validate("POST", "sess-B", Some(&tok), Some(&tok)).is_err());
+    assert!(
+        csrf.validate("POST", "sess-B", Some(&tok), Some(&tok))
+            .is_err()
+    );
 
     // 2. Webhook replay outside tolerance window blocked
     let wh = WebhookVerifier::new(b"whsec_123", 300);
@@ -35,7 +38,10 @@ fn security_blocks_csrf_webhook_replay_cookie_tamper_multipart_bomb_and_truncate
         .unwrap()
         .strip_prefix("session=")
         .unwrap();
-    assert_eq!(jar.verify_cookie_value("session", raw_val).unwrap(), "role=user");
+    assert_eq!(
+        jar.verify_cookie_value("session", raw_val).unwrap(),
+        "role=user"
+    );
     let forged = raw_val.replace("user", "admin");
     assert!(jar.verify_cookie_value("session", &forged).is_err());
 
@@ -61,12 +67,16 @@ fn security_blocks_csrf_webhook_replay_cookie_tamper_multipart_bomb_and_truncate
         healthy: false,
         active_connections: 0,
     });
-    assert!(reg.select("auth", LoadBalanceStrategy::RoundRobin).is_none());
+    assert!(
+        reg.select("auth", LoadBalanceStrategy::RoundRobin)
+            .is_none()
+    );
 }
 
 #[test]
 fn perf_protobuf_graphql_and_content_negotiation_throughput() {
-    let schema = GraphQlSchema::new().query("ping", |_| Ok(serde_json::json!({"ok": true, "v": 1})));
+    let schema =
+        GraphQlSchema::new().query("ping", |_| Ok(serde_json::json!({"ok": true, "v": 1})));
     let empty_vars = BTreeMap::new();
 
     let t0 = Instant::now();

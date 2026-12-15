@@ -7,7 +7,9 @@ use std::time::Instant;
 fn security_handles_malformed_jsonrpc_and_prevents_partial_identifier_corruption() {
     // Malformed JSON must return None cleanly without panicking
     assert!(LanguageServer::handle_message("{not valid json").is_none());
-    assert!(LanguageServer::handle_message("{\"jsonrpc\":\"2.0\",\"method\":\"unknown\"}").is_none());
+    assert!(
+        LanguageServer::handle_message("{\"jsonrpc\":\"2.0\",\"method\":\"unknown\"}").is_none()
+    );
 
     // Rename must respect word boundaries (never corrupt `userId` when renaming `id`)
     let src = "let id = 1\nlet userId = id + 2\nlet identity = userId\n";

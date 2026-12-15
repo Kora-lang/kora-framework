@@ -241,14 +241,20 @@ fn parse_cron_field(field: &str, min: u8, max: u8) -> Result<Vec<u8>, String> {
                 }
             }
         } else if let Some((start_s, end_s)) = part.split_once('-') {
-            let s: u8 = start_s.parse().map_err(|_| format!("invalid range `{part}`"))?;
-            let e: u8 = end_s.parse().map_err(|_| format!("invalid range `{part}`"))?;
+            let s: u8 = start_s
+                .parse()
+                .map_err(|_| format!("invalid range `{part}`"))?;
+            let e: u8 = end_s
+                .parse()
+                .map_err(|_| format!("invalid range `{part}`"))?;
             if s < min || e > max || s > e {
                 return Err(format!("cron range out of bounds `{part}`"));
             }
             vals.extend(s..=e);
         } else {
-            let v: u8 = part.parse().map_err(|_| format!("invalid cron value `{part}`"))?;
+            let v: u8 = part
+                .parse()
+                .map_err(|_| format!("invalid cron value `{part}`"))?;
             if v < min || v > max {
                 return Err(format!("cron value out of bounds `{part}`"));
             }
@@ -270,9 +276,16 @@ mod tests {
         q.push_with_options("low_task", "{}", 2, JobPriority::Low, 0, None)
             .await
             .unwrap();
-        q.push_with_options("crit_task", "{}", 2, JobPriority::Critical, 0, Some("k1".into()))
-            .await
-            .unwrap();
+        q.push_with_options(
+            "crit_task",
+            "{}",
+            2,
+            JobPriority::Critical,
+            0,
+            Some("k1".into()),
+        )
+        .await
+        .unwrap();
         assert!(
             q.push_with_options("dup", "{}", 2, JobPriority::Normal, 0, Some("k1".into()))
                 .await

@@ -41,7 +41,11 @@ impl IncrementalBuildCache {
             hasher.update(content.as_bytes());
             hasher.update(b"\n");
         }
-        hasher.finalize().iter().map(|b| format!("{b:02x}")).collect()
+        hasher
+            .finalize()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
     }
 
     pub fn is_up_to_date(&self, unit_name: &str, current_fingerprint: &str) -> bool {
@@ -79,7 +83,8 @@ impl IncrementalBuildCache {
         if !path.exists() {
             return Ok(Self::new());
         }
-        let raw = fs::read_to_string(path).map_err(|e| format!("failed reading build cache: {e}"))?;
+        let raw =
+            fs::read_to_string(path).map_err(|e| format!("failed reading build cache: {e}"))?;
         serde_json::from_str(&raw).map_err(|e| format!("corrupt build cache JSON: {e}"))
     }
 }
@@ -91,7 +96,10 @@ mod tests {
     #[test]
     fn incremental_build_cache_detects_source_changes() {
         let mut sources = BTreeMap::new();
-        sources.insert("src/main.kora".into(), "fn main() { println(\"v1\") }".into());
+        sources.insert(
+            "src/main.kora".into(),
+            "fn main() { println(\"v1\") }".into(),
+        );
         let fp1 = IncrementalBuildCache::compute_fingerprint(&sources, "0.4.1");
         let fp1_again = IncrementalBuildCache::compute_fingerprint(&sources, "0.4.1");
         assert_eq!(fp1, fp1_again);
@@ -101,7 +109,10 @@ mod tests {
         cache.record("app", &fp1, "target/release/app", "0.4.1");
         assert!(cache.is_up_to_date("app", &fp1));
 
-        sources.insert("src/main.kora".into(), "fn main() { println(\"v2\") }".into());
+        sources.insert(
+            "src/main.kora".into(),
+            "fn main() { println(\"v2\") }".into(),
+        );
         let fp2 = IncrementalBuildCache::compute_fingerprint(&sources, "0.4.1");
         assert_ne!(fp1, fp2);
         assert!(!cache.is_up_to_date("app", &fp2));

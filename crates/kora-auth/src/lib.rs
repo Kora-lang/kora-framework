@@ -166,10 +166,7 @@ impl JwtSigner {
         let header_bytes = base64url_decode(parts[0])?;
         let header_val: serde_json::Value = serde_json::from_slice(&header_bytes)
             .map_err(|e| format!("invalid JWT header JSON: {e}"))?;
-        let alg = header_val
-            .get("alg")
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
+        let alg = header_val.get("alg").and_then(|v| v.as_str()).unwrap_or("");
         if alg != "HS256" {
             return Err(format!("unsupported or forbidden JWT algorithm: `{alg}`"));
         }
@@ -238,8 +235,16 @@ fn base64url_encode(input: &[u8]) -> String {
     let mut i = 0;
     while i < input.len() {
         let b0 = input[i] as u32;
-        let b1 = if i + 1 < input.len() { input[i + 1] as u32 } else { 0 };
-        let b2 = if i + 2 < input.len() { input[i + 2] as u32 } else { 0 };
+        let b1 = if i + 1 < input.len() {
+            input[i + 1] as u32
+        } else {
+            0
+        };
+        let b2 = if i + 2 < input.len() {
+            input[i + 2] as u32
+        } else {
+            0
+        };
         let triple = (b0 << 16) | (b1 << 8) | b2;
 
         out.push(B64URL_CHARS[((triple >> 18) & 0x3f) as usize] as char);
@@ -490,7 +495,10 @@ mod tests {
         assert!(key.starts_with("kora_live_"));
         assert_eq!(hash.len(), 64);
         assert!(ApiKeyManager::verify_token_sha256(&key, &hash));
-        assert!(!ApiKeyManager::verify_token_sha256("kora_live_wrong", &hash));
+        assert!(!ApiKeyManager::verify_token_sha256(
+            "kora_live_wrong",
+            &hash
+        ));
 
         let (rt, rt_hash) = ApiKeyManager::generate_refresh_token();
         assert!(ApiKeyManager::verify_token_sha256(&rt, &rt_hash));

@@ -19,10 +19,10 @@ pub use repository::{DatabaseError, Repository, SqliteUnitOfWork};
 pub use transaction::{IsolationLevel, TransactionContext};
 
 use sha2::{Digest, Sha256};
-use sqlx::{MySql, MySqlPool, Pool, Postgres, PgPool, Sqlite, SqlitePool};
 use sqlx::mysql::MySqlPoolOptions;
 use sqlx::postgres::PgPoolOptions;
 use sqlx::sqlite::SqlitePoolOptions;
+use sqlx::{MySql, MySqlPool, PgPool, Pool, Postgres, Sqlite, SqlitePool};
 
 /// Cursor-based pagination envelope for constant-time deep paging.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -169,7 +169,10 @@ impl Database {
     }
 
     /// Runs ordered, idempotent, SHA-256 checksum-verified migrations against SQLite using `_kora_migrations`.
-    pub async fn run_sqlite_migrations(&self, migrations: &[SqlMigration]) -> Result<usize, String> {
+    pub async fn run_sqlite_migrations(
+        &self,
+        migrations: &[SqlMigration],
+    ) -> Result<usize, String> {
         let pool = self
             .sqlite_pool
             .as_ref()
@@ -441,12 +444,14 @@ mod tests {
             SqlMigration {
                 version: 1,
                 name: "create_accounts".to_string(),
-                up_sql: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL)".to_string(),
+                up_sql: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL)"
+                    .to_string(),
             },
             SqlMigration {
                 version: 2,
                 name: "add_currency".to_string(),
-                up_sql: "ALTER TABLE accounts ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'".to_string(),
+                up_sql: "ALTER TABLE accounts ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'"
+                    .to_string(),
             },
         ];
 

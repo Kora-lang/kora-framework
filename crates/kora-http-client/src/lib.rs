@@ -141,10 +141,7 @@ impl HttpClient {
             .ok_or_else(|| format!("URL missing host: '{url}'"))?;
         let port = uri.port_u16().unwrap_or(80);
         let addr = format!("{host}:{port}");
-        let path_and_query = uri
-            .path_and_query()
-            .map(|pq| pq.as_str())
-            .unwrap_or("/");
+        let path_and_query = uri.path_and_query().map(|pq| pq.as_str()).unwrap_or("/");
 
         let fut = async move {
             let stream = TcpStream::connect(&addr)
@@ -311,7 +308,8 @@ mod tests {
                             body
                         )
                     } else {
-                        "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                        "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                            .to_string()
                     };
                     let _ = socket.write_all(resp.as_bytes()).await;
                 });

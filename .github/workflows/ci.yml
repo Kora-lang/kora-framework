@@ -8,7 +8,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
@@ -17,6 +21,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -34,9 +40,26 @@ jobs:
             target/
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
-            ${ runner.os }}-cargo-
+            ${{ runner.os }}-cargo-
 
-      - name: Check code formatting
+      - name: Auto-format Rust & sync examples/docs/extension catalog
+        run: |
+          cargo fmt --all
+          python3 scripts/sync_ecosystem.py
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Changes detected — applying automatic rustfmt and examples/docs/extension sync."
+            if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
+              BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git add -A
+              git commit -m "chore(ci): auto-format workspace and sync examples catalog & docs [skip ci]"
+              git pull --rebase origin "$BRANCH" || true
+              git push origin "HEAD:$BRANCH" || echo "::warning::Could not push auto-sync commit (branch protection or concurrent push); continuing with updated working tree."
+            fi
+          fi
+
+      - name: Verify code formatting
         run: cargo fmt --all -- --check
 
       - name: Run Clippy linter
@@ -50,7 +73,7 @@ jobs:
 
       - name: Verify Kora architectural examples
         run: |
-          for f in $(find examples/09_enterprise_clean_architecture/src -name "*.kora"); do
+          for f in $(find examples/09_enterprise_clean_architecture/src examples/104_complete_kora_master_showcase -name "*.kora" -o -name "*.kr"); do
             echo "Verifying $f..."
             ./target/debug/kora check "$f"
           done

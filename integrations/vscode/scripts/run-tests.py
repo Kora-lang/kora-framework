@@ -678,6 +678,18 @@ class TestZeroConflictFileIcons(unittest.TestCase):
         self.assertEqual(result.returncode, 0, f"Icon sync tests failed:\n{result.stderr}\n{result.stdout}")
         self.assertIn("ICON_SYNC_TESTS_OK", result.stdout)
 
+    def test_bundled_examples_catalog_synced_and_includes_master_showcase(self):
+        catalog_path = os.path.join(ROOT_DIR, 'knowledge', 'examples', 'catalog.json')
+        self.assertTrue(os.path.exists(catalog_path), "knowledge/examples/catalog.json must exist")
+        with open(catalog_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        self.assertGreaterEqual(data.get('total', 0), 104)
+        self.assertEqual(data.get('repository'), 'https://github.com/Kora-lang/kora-framework.git')
+        slugs = [ex['slug'] for ex in data.get('examples', [])]
+        self.assertIn('104_complete_kora_master_showcase', slugs)
+        for ex in data.get('examples', []):
+            self.assertFalse(ex.get('path', '').startswith('/'), f"Absolute path leaked in catalog.json: {ex.get('path')}")
+
 
 if __name__ == '__main__':
     unittest.main()

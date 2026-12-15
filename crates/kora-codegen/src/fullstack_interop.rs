@@ -89,7 +89,12 @@ pub fn render_ssr_document(
         .replace('<', "\\u003c")
         .replace('>', "\\u003e");
     let script_tag = client_bundle_url
-        .map(|u| format!("<script type=\"module\" src=\"{}\"></script>", escape_html(u)))
+        .map(|u| {
+            format!(
+                "<script type=\"module\" src=\"{}\"></script>",
+                escape_html(u)
+            )
+        })
         .unwrap_or_default();
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"/><title>{}</title></head>\
@@ -137,7 +142,12 @@ pub fn emit_typescript_bindings(module: &Module) -> String {
                     .iter()
                     .map(|v| format!("\"{}\"", v.name.name))
                     .collect();
-                let _ = writeln!(out, "export type {} = {};\n", e.name.name, variants.join(" | "));
+                let _ = writeln!(
+                    out,
+                    "export type {} = {};\n",
+                    e.name.name,
+                    variants.join(" | ")
+                );
             }
             _ => {}
         }
@@ -165,7 +175,9 @@ pub fn emit_c_header(module: &Module, include_guard: &str) -> String {
 
 /// Generates typed Python 3.11+ `@dataclass` & `Enum` bindings for ML/data interoperability.
 pub fn emit_python_bindings(module: &Module) -> String {
-    let mut out = String::from("# Auto-generated Kora Python Bindings\nfrom dataclasses import dataclass\nfrom enum import Enum\nfrom typing import Optional, List\n\n");
+    let mut out = String::from(
+        "# Auto-generated Kora Python Bindings\nfrom dataclasses import dataclass\nfrom enum import Enum\nfrom typing import Optional, List\n\n",
+    );
     for item in &module.items {
         match item {
             Item::Model(m) => {
@@ -220,8 +232,18 @@ fn map_ts_type(t: &TypeExpr) -> String {
             | "Float32" | "Float64" => "number".into(),
             "String" | "Char" | "Decimal" => "string".into(),
             "Bool" => "boolean".into(),
-            "Option" => format!("{} | null", args.first().map(map_ts_type).unwrap_or_else(|| "unknown".into())),
-            "Vector" | "Array" | "List" => format!("{}[]", args.first().map(map_ts_type).unwrap_or_else(|| "unknown".into())),
+            "Option" => format!(
+                "{} | null",
+                args.first()
+                    .map(map_ts_type)
+                    .unwrap_or_else(|| "unknown".into())
+            ),
+            "Vector" | "Array" | "List" => format!(
+                "{}[]",
+                args.first()
+                    .map(map_ts_type)
+                    .unwrap_or_else(|| "unknown".into())
+            ),
             other => other.to_string(),
         },
         TypeExpr::Function { .. } => "Function".into(),
@@ -251,8 +273,18 @@ fn map_py_type(t: &TypeExpr) -> String {
             "Float" | "Float32" | "Float64" => "float".into(),
             "String" | "Char" | "Decimal" => "str".into(),
             "Bool" => "bool".into(),
-            "Option" => format!("Optional[{}]", args.first().map(map_py_type).unwrap_or_else(|| "object".into())),
-            "Vector" | "Array" | "List" => format!("List[{}]", args.first().map(map_py_type).unwrap_or_else(|| "object".into())),
+            "Option" => format!(
+                "Optional[{}]",
+                args.first()
+                    .map(map_py_type)
+                    .unwrap_or_else(|| "object".into())
+            ),
+            "Vector" | "Array" | "List" => format!(
+                "List[{}]",
+                args.first()
+                    .map(map_py_type)
+                    .unwrap_or_else(|| "object".into())
+            ),
             other => other.to_string(),
         },
         TypeExpr::Function { .. } => "object".into(),

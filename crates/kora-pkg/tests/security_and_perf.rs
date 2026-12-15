@@ -74,7 +74,11 @@ fn perf_audits_and_generates_sbom_for_500_locked_packages() {
     assert!(sbom.contains("CycloneDX"));
     assert_eq!(report.total_packages, 500);
     assert_eq!(report.findings.len(), 1);
-    assert!(SemVer::parse("1.2.0").unwrap().matches_requirement("^1.2.0"));
+    assert!(
+        SemVer::parse("1.2.0")
+            .unwrap()
+            .matches_requirement("^1.2.0")
+    );
     assert!(
         t0.elapsed().as_millis() < 1500,
         "SBOM + Audit latency regression: {:?}",

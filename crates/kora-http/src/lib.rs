@@ -463,7 +463,10 @@ impl KoraApp {
                 .entry(openapi_path)
                 .or_insert_with(|| serde_json::Value::Object(serde_json::Map::new()));
             if let Some(map) = entry.as_object_mut() {
-                map.insert(r.method.to_lowercase(), serde_json::Value::Object(method_obj));
+                map.insert(
+                    r.method.to_lowercase(),
+                    serde_json::Value::Object(method_obj),
+                );
             }
         }
 
@@ -603,8 +606,14 @@ mod tests {
         let csrf = CsrfProtector::new(b"secret-key");
         let tok = csrf.issue_token("sess-1", "nonce-1");
         assert!(csrf.validate("GET", "sess-1", None, None).is_ok());
-        assert!(csrf.validate("POST", "sess-1", Some(&tok), Some(&tok)).is_ok());
-        assert!(csrf.validate("POST", "sess-1", Some(&tok), Some("wrong")).is_err());
+        assert!(
+            csrf.validate("POST", "sess-1", Some(&tok), Some(&tok))
+                .is_ok()
+        );
+        assert!(
+            csrf.validate("POST", "sess-1", Some(&tok), Some("wrong"))
+                .is_err()
+        );
 
         let sorts = SortSpec::parse_list("-created_at,name", &["created_at", "name"]).unwrap();
         assert_eq!(sorts[0].direction, SortDirection::Desc);

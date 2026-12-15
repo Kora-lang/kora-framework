@@ -1884,6 +1884,74 @@
                 }
             } else if (msg.type === 'activeEditorChanged') {
                 updateActiveEditorButton(msg.fileName);
+            } else if (msg.type === 'examplesCatalogUpdated' && Array.isArray(msg.examples)) {
+                const listEl = document.getElementById('catalog-list');
+                const countEl = document.getElementById('examples-count-label');
+                const tabBtn = document.getElementById('tab-nav-examples');
+                if (countEl) countEl.textContent = String(msg.examples.length);
+                if (tabBtn) tabBtn.textContent = 'Examples (' + msg.examples.length + ')';
+                if (listEl) {
+                    listEl.textContent = '';
+                    for (const ex of msg.examples) {
+                        const card = document.createElement('div');
+                        card.className = 'example-card';
+                        card.setAttribute('data-slug', ex.slug || '');
+                        card.setAttribute('data-name', (ex.name || '').toLowerCase());
+                        card.setAttribute('data-category', (ex.category || '').toLowerCase());
+                        card.setAttribute('data-desc', (ex.desc || ex.description || '').toLowerCase());
+                        card.setAttribute('data-action', 'cloneExample');
+
+                        const header = document.createElement('div');
+                        header.className = 'example-header';
+                        const nameSpan = document.createElement('span');
+                        nameSpan.className = 'example-name';
+                        nameSpan.textContent = ex.name || ex.slug || '';
+                        header.appendChild(nameSpan);
+
+                        const badges = document.createElement('span');
+                        badges.style.display = 'flex';
+                        badges.style.gap = '4px';
+                        badges.style.alignItems = 'center';
+                        if (ex.file_count) {
+                            const fc = document.createElement('span');
+                            fc.className = 'badge';
+                            fc.style.background = 'rgba(255,255,255,0.08)';
+                            fc.style.fontSize = '10px';
+                            fc.textContent = ex.file_count + ' files';
+                            badges.appendChild(fc);
+                        }
+                        const diff = document.createElement('span');
+                        const diffText = ex.difficulty || 'Intermediate';
+                        diff.className = 'badge ' + diffText.toLowerCase();
+                        diff.textContent = diffText;
+                        badges.appendChild(diff);
+                        header.appendChild(badges);
+                        card.appendChild(header);
+
+                        const desc = document.createElement('div');
+                        desc.className = 'example-desc';
+                        desc.textContent = ex.desc || ex.description || '';
+                        card.appendChild(desc);
+
+                        const footer = document.createElement('div');
+                        footer.className = 'example-footer';
+                        const cat = document.createElement('span');
+                        cat.className = 'category-tag';
+                        cat.textContent = ex.category || 'Architecture';
+                        footer.appendChild(cat);
+
+                        const btn = document.createElement('button');
+                        btn.className = 'btn-clone';
+                        btn.setAttribute('data-slug', ex.slug || '');
+                        btn.setAttribute('data-action', 'cloneExample');
+                        btn.title = 'Scaffold into current project';
+                        btn.textContent = 'Scaffold Example';
+                        footer.appendChild(btn);
+                        card.appendChild(footer);
+
+                        listEl.appendChild(card);
+                    }
+                }
             } else if (msg.type === 'refactorPlanCreated') {
                 isGenerating = false;
                 const btnSend = document.getElementById('btn-send');

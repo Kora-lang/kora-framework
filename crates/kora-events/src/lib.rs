@@ -160,7 +160,8 @@ impl OutboxStore {
     }
 }
 
-type ErasedHandler = Arc<dyn Fn(Box<dyn Any + Send>) -> Result<Box<dyn Any + Send>, String> + Send + Sync>;
+type ErasedHandler =
+    Arc<dyn Fn(Box<dyn Any + Send>) -> Result<Box<dyn Any + Send>, String> + Send + Sync>;
 
 /// CQRS Command Bus routing typed write Commands to their authoritative handler.
 #[derive(Clone, Default)]
@@ -380,7 +381,9 @@ mod tests {
         let commands = CommandBus::new();
         commands.register(|cmd: CreateUser| Ok(format!("created:{}", cmd.0)));
         assert_eq!(
-            commands.dispatch::<CreateUser, String>(CreateUser("ahmet".into())).unwrap(),
+            commands
+                .dispatch::<CreateUser, String>(CreateUser("ahmet".into()))
+                .unwrap(),
             "created:ahmet"
         );
 
@@ -431,7 +434,10 @@ mod tests {
 
         let report = saga.run();
         assert!(!report.succeeded);
-        assert_eq!(report.compensated_steps, vec!["charge_card", "reserve_inventory"]);
+        assert_eq!(
+            report.compensated_steps,
+            vec!["charge_card", "reserve_inventory"]
+        );
         assert_eq!(
             *log.read().unwrap(),
             vec!["exec:inv", "exec:pay", "comp:pay", "comp:inv"]

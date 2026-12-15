@@ -70,91 +70,95 @@ impl Controller for OrdersController {
                     Json(serde_json::json!({ "items": items }))
                 }
             })
-            .post("/", move |headers: HeaderMap, Json(dto): Json<CreateOrderDto>| {
-                let st = s_create.clone();
-                async move {
-                    // 1. Verify Bearer RFC 7519 HS256 JWT + ABAC Policy
-                    let auth_hdr = headers
-                        .get("authorization")
-                        .and_then(|v| v.to_str().ok())
-                        .and_then(|v| v.strip_prefix("Bearer "))
-                        .ok_or_else(|| ApiError::Unauthorized("missing Bearer token".into()))?;
-                    let claims = JwtSigner::verify_jwt_hs256(&st.jwt_secret, auth_hdr, 5)
-                        .map_err(ApiError::Unauthorized)?;
+            .post(
+                "/",
+                move |headers: HeaderMap, Json(dto): Json<CreateOrderDto>| {
+                    let st = s_create.clone();
+                    async move {
+                        // 1. Verify Bearer RFC 7519 HS256 JWT + ABAC Policy
+                        let auth_hdr = headers
+                            .get("authorization")
+                            .and_then(|v| v.to_str().ok())
+                            .and_then(|v| v.strip_prefix("Bearer "))
+                            .ok_or_else(|| ApiError::Unauthorized("missing Bearer token".into()))?;
+                        let claims = JwtSigner::verify_jwt_hs256(&st.jwt_secret, auth_hdr, 5)
+                            .map_err(ApiError::Unauthorized)?;
 
-                    let mut roles = HashSet::new();
-                    if let Some(r) = claims.role {
-                        roles.insert(r);
-                    }
-                    let policy = PolicyEngine::new()
-                        .with_guard(RouteGuard::RequireAuthenticated)
-                        .with_guard(RouteGuard::RequireRole("merchant".into()));
-                    let decision = policy.authorize(&PolicyContext {
-                        subject_id: Some(claims.sub.clone()),
-                        subject_tenant: Some("tenant-1".into()),
-                        roles,
-                        permissions: HashSet::new(),
-                        resource_owner_id: Some(claims.sub),
-                        resource_tenant: Some("tenant-1".into()),
-                        action: "create".into(),
-                        resource: "order".into(),
-                    });
-                    if !decision.is_allowed() {
-                        return Err(ApiError::Forbidden("policy denied order creation".into()));
-                    }
+                        let mut roles = HashSet::new();
+                        if let Some(r) = claims.role {
+                            roles.insert(r);
+                        }
+                        let policy = PolicyEngine::new()
+                            .with_guard(RouteGuard::RequireAuthenticated)
+                            .with_guard(RouteGuard::RequireRole("merchant".into()));
+                        let decision = policy.authorize(&PolicyContext {
+                            subject_id: Some(claims.sub.clone()),
+                            subject_tenant: Some("tenant-1".into()),
+                            roles,
+                            permissions: HashSet::new(),
+                            resource_owner_id: Some(claims.sub),
+                            resource_tenant: Some("tenant-1".into()),
+                            action: "create".into(),
+                            resource: "order".into(),
+                        });
+                        if !decision.is_allowed() {
+                            return Err(ApiError::Forbidden("policy denied order creation".into()));
+                        }
 
-                    // 2. Validate DTO
-                    let mut v = Validator::new();
-                    v.email("customer_email", &dto.customer_email)
-                        .required("amount_major", &dto.amount_major)
-                        .one_of("currency", &dto.currency, &["USD", "EUR"]);
-                    let report = v.finish();
-                    if !report.is_valid() {
-                        return Err(ApiError::ValidationFailed(
-                            report
-                                .errors
-                                .into_iter()
-                                .map(|e| kora_http::ValidationErrorItem {
-                                    field: e.field,
-                                    message: e.message,
-                                })
-                                .collect(),
+                        // 2. Validate DTO
+                        let mut v = Validator::new();
+                        v.email("customer_email", &dto.customer_email)
+                            .required("amount_major", &dto.amount_major)
+                            .one_of("currency", &dto.currency, &["USD", "EUR"]);
+                        let report = v.finish();
+                        if !report.is_valid() {
+                            return Err(ApiError::ValidationFailed(
+                                report
+                                    .errors
+                                    .into_iter()
+                                    .map(|e| kora_http::ValidationErrorItem {
+                                        field: e.field,
+                                        message: e.message,
+                                    })
+                                    .collect(),
+                            ));
+                        }
+
+                        // 3. Exact ISO-4217 Money + Prefixed ID
+                        let ccy =
+                            Currency::from_code(&dto.currency).map_err(ApiError::BadRequest)?;
+                        let money = Money::from_major_str(&dto.amount_major, ccy)
+                            .map_err(ApiError::BadRequest)?;
+                        let order_id = PrefixedId::generate("ord").unwrap().as_str().to_string();
+
+                        let rec = OrderRecord {
+                            id: order_id.clone(),
+                            customer_email: dto.customer_email,
+                            total: money.to_string(),
+                        };
+                        st.orders.write().unwrap().push(rec.clone());
+
+                        // 4. Outbox event + Metrics + Distributed Tracing
+                        st.outbox.append(DomainEventEnvelope::new(
+                            "order.created",
+                            &order_id,
+                            serde_json::to_value(&rec).unwrap(),
                         ));
+                        st.metrics.inc("orders_created_total");
+                        let trace = TraceParent::new_root();
+                        st.tracer.record_span(
+                            &trace,
+                            None,
+                            "POST /api/v1/orders",
+                            450_000,
+                            true,
+                            BTreeMap::new(),
+                        );
+
+                        Ok::<_, ApiError>((StatusCode::CREATED, Json(rec)))
                     }
-
-                    // 3. Exact ISO-4217 Money + Prefixed ID
-                    let ccy = Currency::from_code(&dto.currency).map_err(ApiError::BadRequest)?;
-                    let money = Money::from_major_str(&dto.amount_major, ccy)
-                        .map_err(ApiError::BadRequest)?;
-                    let order_id = PrefixedId::generate("ord").unwrap().as_str().to_string();
-
-                    let rec = OrderRecord {
-                        id: order_id.clone(),
-                        customer_email: dto.customer_email,
-                        total: money.to_string(),
-                    };
-                    st.orders.write().unwrap().push(rec.clone());
-
-                    // 4. Outbox event + Metrics + Distributed Tracing
-                    st.outbox.append(DomainEventEnvelope::new(
-                        "order.created",
-                        &order_id,
-                        serde_json::to_value(&rec).unwrap(),
-                    ));
-                    st.metrics.inc("orders_created_total");
-                    let trace = TraceParent::new_root();
-                    st.tracer.record_span(
-                        &trace,
-                        None,
-                        "POST /api/v1/orders",
-                        450_000,
-                        true,
-                        BTreeMap::new(),
-                    );
-
-                    Ok::<_, ApiError>((StatusCode::CREATED, Json(rec)))
-                }
-            })
+                },
+            )
             .get("/:id", move |Path(id): Path<String>| {
                 let st = s_get.clone();
                 async move {
@@ -286,8 +290,18 @@ async fn full_kora_backend_platform_end_to_end() {
     assert_eq!(*received.read().unwrap(), vec![created.id]);
 
     // Prometheus metrics & OTLP spans recorded
-    assert!(resolved_store.metrics.render_prometheus().contains("orders_created_total 1"));
-    assert!(resolved_store.tracer.export_otlp_json().contains("kora-e2e-orders"));
+    assert!(
+        resolved_store
+            .metrics
+            .render_prometheus()
+            .contains("orders_created_total 1")
+    );
+    assert!(
+        resolved_store
+            .tracer
+            .export_otlp_json()
+            .contains("kora-e2e-orders")
+    );
 
     // 4. Real Live TCP Server + Outbound `kora-http-client` + Graceful Shutdown
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

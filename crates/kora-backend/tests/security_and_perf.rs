@@ -28,8 +28,14 @@ fn security_enforces_tenant_isolation_and_prevents_scoped_leakage_across_request
 
     let scope_a = di.begin_scope();
     let scope_b = di.begin_scope();
-    assert_eq!(scope_a.resolve::<RequestToken>().unwrap().0, scope_a.resolve::<RequestToken>().unwrap().0);
-    assert_ne!(scope_a.resolve::<RequestToken>().unwrap().0, scope_b.resolve::<RequestToken>().unwrap().0);
+    assert_eq!(
+        scope_a.resolve::<RequestToken>().unwrap().0,
+        scope_a.resolve::<RequestToken>().unwrap().0
+    );
+    assert_ne!(
+        scope_a.resolve::<RequestToken>().unwrap().0,
+        scope_b.resolve::<RequestToken>().unwrap().0
+    );
 }
 
 #[test]

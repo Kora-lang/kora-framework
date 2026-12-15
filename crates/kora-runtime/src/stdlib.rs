@@ -13,8 +13,7 @@ pub struct KoraFs {
 
 impl KoraFs {
     pub fn jailed(root: impl AsRef<Path>) -> Result<Self, String> {
-        fs::create_dir_all(root.as_ref())
-            .map_err(|e| format!("failed creating fs root: {e}"))?;
+        fs::create_dir_all(root.as_ref()).map_err(|e| format!("failed creating fs root: {e}"))?;
         let canonical = fs::canonicalize(root.as_ref())
             .map_err(|e| format!("failed canonicalizing fs root: {e}"))?;
         Ok(Self { root: canonical })
@@ -171,7 +170,10 @@ impl KoraAlgo {
             for dep in deps {
                 indegree.entry(dep.clone()).or_insert(0);
                 *indegree.get_mut(node).unwrap() += 1;
-                dependents.entry(dep.clone()).or_default().push(node.clone());
+                dependents
+                    .entry(dep.clone())
+                    .or_default()
+                    .push(node.clone());
             }
         }
 
@@ -243,7 +245,9 @@ mod tests {
         assert_eq!(KoraMath::gcd(48, 18), 6);
         assert_eq!(KoraMath::lcm(12, 18), 36);
         assert_eq!(KoraMath::median(&[10.0, 2.0, 4.0, 8.0]), Some(6.0));
-        assert!((KoraMath::cosine_similarity(&[1.0, 0.0], &[1.0, 0.0]).unwrap() - 1.0).abs() < 1e-9);
+        assert!(
+            (KoraMath::cosine_similarity(&[1.0, 0.0], &[1.0, 0.0]).unwrap() - 1.0).abs() < 1e-9
+        );
 
         let mut dag = BTreeMap::new();
         dag.insert("app".into(), vec!["http".into(), "orm".into()]);

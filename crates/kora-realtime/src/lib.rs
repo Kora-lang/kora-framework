@@ -54,7 +54,9 @@ impl RealtimeHub {
         auth: &dyn ChannelAuthorizer,
     ) -> Result<broadcast::Receiver<String>, String> {
         if !auth.can_subscribe(subject_id, topic) {
-            return Err(format!("subject `{subject_id}` denied subscription to `{topic}`"));
+            return Err(format!(
+                "subject `{subject_id}` denied subscription to `{topic}`"
+            ));
         }
         Ok(self.subscribe(topic).await)
     }
@@ -214,7 +216,9 @@ mod tests {
                 .is_err()
         );
 
-        hub.publish("tenant_1:orders", "{\"orderId\":42}").await.unwrap();
+        hub.publish("tenant_1:orders", "{\"orderId\":42}")
+            .await
+            .unwrap();
         assert_eq!(rx.recv().await.unwrap(), "{\"orderId\":42}");
 
         hub.join_room("lobby", "u1", "online").await;

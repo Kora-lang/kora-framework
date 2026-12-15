@@ -18,7 +18,11 @@ pub struct SeededRng {
 impl SeededRng {
     pub fn new(seed: u64) -> Self {
         Self {
-            state: if seed == 0 { 0x9e37_79b9_7f4a_7c15 } else { seed },
+            state: if seed == 0 {
+                0x9e37_79b9_7f4a_7c15
+            } else {
+                seed
+            },
         }
     }
 
@@ -252,7 +256,11 @@ mod tests {
 
         let mut snaps = SnapshotStore::new();
         snaps.record("openapi_v1", "{\"openapi\":\"3.1.0\"}");
-        assert!(snaps.assert_match("openapi_v1", "{\"openapi\":\"3.1.0\"}").is_ok());
+        assert!(
+            snaps
+                .assert_match("openapi_v1", "{\"openapi\":\"3.1.0\"}")
+                .is_ok()
+        );
         assert!(snaps.assert_match("openapi_v1", "{}").is_err());
 
         let fuzz = FuzzRunner::run(42, 100, &[b"hello", b"{}"], |bytes| {

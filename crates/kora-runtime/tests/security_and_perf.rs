@@ -13,7 +13,10 @@ async fn security_enforces_disk_storage_jail_svg_xss_sanitization_and_crlf_prote
     let drv = LocalDiskStorageDriver::new(&root, "default", "https://cdn.kora-lang.org").unwrap();
 
     // CWE-22 path traversal must fail
-    assert!(drv.put("../../etc/shadow", b"bad".to_vec(), "text/plain").is_err());
+    assert!(
+        drv.put("../../etc/shadow", b"bad".to_vec(), "text/plain")
+            .is_err()
+    );
     let obj = drv
         .put("reports/q1.txt", b"safe-data".to_vec(), "text/plain")
         .unwrap();
@@ -48,7 +51,10 @@ fn perf_cpu_thread_pool_parallel_map_and_algorithms() {
     assert_eq!(out.len(), 2_000);
     assert_eq!(out[0], 2);
     assert_eq!(out[1999], 4_000_001);
-    assert_eq!(KoraAlgo::levenshtein_distance("performance", "performant"), 2);
+    assert_eq!(
+        KoraAlgo::levenshtein_distance("performance", "performant"),
+        2
+    );
     assert!(
         t0.elapsed().as_millis() < 2000,
         "CpuThreadPool parallel_map regression: {:?}",

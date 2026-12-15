@@ -21,8 +21,8 @@ use kora_span::SourceMap;
 use kora_ty::check_module;
 
 mod cloud_native;
-mod openapi;
 mod examples;
+mod openapi;
 
 fn load_module_with_imports(
     path: &Path,
@@ -914,7 +914,8 @@ fn cmd_bench() -> ExitCode {
     );
     println!("{:-<84}", "");
 
-    let sample_src = "model User { id: Int email: String }\nfn greet(name: String) -> String { return name }\n";
+    let sample_src =
+        "model User { id: Int email: String }\nfn greet(name: String) -> String { return name }\n";
     let reports = [
         kora_bench::BenchmarkHarness::run_sync("lexer (sample module)", 20, 500, || {
             let mut bag = DiagnosticBag::new();
@@ -947,7 +948,10 @@ fn cmd_deploy(target: Option<&String>, app_arg: Option<&String>) -> ExitCode {
     let app_name = app_arg.map(|s| s.as_str()).unwrap_or("kora-service");
     match target.map(|s| s.as_str()).unwrap_or("k8s") {
         "docker" | "dockerfile" => {
-            println!("{}", cloud_native::generate_hardened_dockerfile(app_name, 7582));
+            println!(
+                "{}",
+                cloud_native::generate_hardened_dockerfile(app_name, 7582)
+            );
             ExitCode::SUCCESS
         }
         "k8s" | "kubernetes" => {
@@ -963,7 +967,9 @@ fn cmd_deploy(target: Option<&String>, app_arg: Option<&String>) -> ExitCode {
             ExitCode::SUCCESS
         }
         other => {
-            eprintln!("unknown deploy target '{other}'. Use `kora deploy docker [name]` or `kora deploy k8s [name]`.");
+            eprintln!(
+                "unknown deploy target '{other}'. Use `kora deploy docker [name]` or `kora deploy k8s [name]`."
+            );
             ExitCode::FAILURE
         }
     }
@@ -2627,7 +2633,7 @@ fn ensure_example_cached_from_github(slug: &str) -> Result<PathBuf, String> {
 
     let _ = fs::create_dir_all(&cache_dir);
     println!(
-        "⚡ [EXAMPLE] Fetching `{slug}` from GitHub repository (https://github.com/Hwai-technology/kora-framework)..."
+        "⚡ [EXAMPLE] Fetching `{slug}` from GitHub repository (https://github.com/Kora-lang/kora-framework)..."
     );
 
     let temp_clone = cache_dir.join(".tmp_repo");
@@ -2642,7 +2648,7 @@ fn ensure_example_cached_from_github(slug: &str) -> Result<PathBuf, String> {
             "1",
             "--filter=blob:none",
             "--sparse",
-            "https://github.com/Hwai-technology/kora-framework.git",
+            "https://github.com/Kora-lang/kora-framework.git",
             temp_clone.to_str().unwrap(),
         ])
         .output();
@@ -2712,7 +2718,11 @@ fn cmd_example(
                     current_category = &ex.category;
                     println!("▶ [{}]", current_category.to_uppercase());
                 }
-                let test_flag = if ex.has_tests { "✓ Tests" } else { "No Tests" };
+                let test_flag = if ex.has_tests {
+                    "✓ Tests"
+                } else {
+                    "No Tests"
+                };
                 let docker_flag = if ex.has_docker { "✓ Docker" } else { "-" };
                 println!(
                     "  • {:<38} [{:<12}] ({} files) [{:<7} | {:<8}] {}",
@@ -2780,7 +2790,11 @@ fn cmd_example(
                 query
             );
             for ex in matches {
-                let test_flag = if ex.has_tests { "✓ Tests" } else { "No Tests" };
+                let test_flag = if ex.has_tests {
+                    "✓ Tests"
+                } else {
+                    "No Tests"
+                };
                 let docker_flag = if ex.has_docker { "✓ Docker" } else { "-" };
                 println!(
                     "  • {:<38} [{:<12}] ({} files) [{:<7} | {:<8}] {}",
@@ -2816,9 +2830,26 @@ fn cmd_example(
             println!("Difficulty:    {}", ex.difficulty);
             println!("Files (.kora): {}", ex.file_count);
             println!("Location:      {}", ex.path.display());
-            println!("Entrypoint:    {}", ex.entrypoint.as_deref().unwrap_or("None"));
-            println!("Tests Present: {}", if ex.has_tests { "Yes (in tests/)" } else { "No" });
-            println!("Docker Config: {}", if ex.has_docker { "Yes (docker-compose.yml/Dockerfile)" } else { "No" });
+            println!(
+                "Entrypoint:    {}",
+                ex.entrypoint.as_deref().unwrap_or("None")
+            );
+            println!(
+                "Tests Present: {}",
+                if ex.has_tests {
+                    "Yes (in tests/)"
+                } else {
+                    "No"
+                }
+            );
+            println!(
+                "Docker Config: {}",
+                if ex.has_docker {
+                    "Yes (docker-compose.yml/Dockerfile)"
+                } else {
+                    "No"
+                }
+            );
             println!("Description:   {}\n", ex.description);
 
             let readme_p = ex.path.join("README.md");
@@ -2829,7 +2860,10 @@ fn cmd_example(
                 }
             }
 
-            println!("\n💡 Run `kora example init {}` to scaffold this project.", ex.slug);
+            println!(
+                "\n💡 Run `kora example init {}` to scaffold this project.",
+                ex.slug
+            );
             ExitCode::SUCCESS
         }
         "init" | "get" | "create" => {
@@ -3342,7 +3376,7 @@ fn cmd_doctor() -> ExitCode {
         .map(|o| o.status.success())
         .unwrap_or(false);
     if gh_online {
-        println!("  [OK] GitHub Catalog Connectivity: Online (Hwai-technology/kora-framework)");
+        println!("  [OK] GitHub Catalog Connectivity: Online (Kora-lang/kora-framework)");
     } else {
         println!("  [INFO] GitHub Catalog Connectivity: Offline fallback active");
     }

@@ -18,7 +18,8 @@ pub use kora_http::{
 
 type AnyArc = Arc<dyn Any + Send + Sync>;
 type FactoryFn = Arc<dyn Fn(&ServiceContainer) -> AnyArc + Send + Sync>;
-type LifecycleHook = Box<dyn Fn() -> Pin<Box<dyn Future<Output = Result<(), String>> + Send>> + Send + Sync>;
+type LifecycleHook =
+    Box<dyn Fn() -> Pin<Box<dyn Future<Output = Result<(), String>> + Send>> + Send + Sync>;
 
 #[derive(Clone)]
 enum Binding {
@@ -277,8 +278,7 @@ impl BackendApplication {
         F: Fn() -> Fut + Send + Sync + 'static,
         Fut: Future<Output = Result<(), String>> + Send + 'static,
     {
-        self.startup_hooks
-            .push(Box::new(move || Box::pin(hook())));
+        self.startup_hooks.push(Box::new(move || Box::pin(hook())));
         self
     }
 
@@ -288,8 +288,7 @@ impl BackendApplication {
         F: Fn() -> Fut + Send + Sync + 'static,
         Fut: Future<Output = Result<(), String>> + Send + 'static,
     {
-        self.shutdown_hooks
-            .push(Box::new(move || Box::pin(hook())));
+        self.shutdown_hooks.push(Box::new(move || Box::pin(hook())));
         self
     }
 

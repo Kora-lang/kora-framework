@@ -165,7 +165,9 @@ impl ApiVersion {
         {
             Ok(Self(clean))
         } else {
-            Err(format!("invalid API version '{input}' (expected e.g. v1, v2)"))
+            Err(format!(
+                "invalid API version '{input}' (expected e.g. v1, v2)"
+            ))
         }
     }
 
@@ -273,10 +275,7 @@ fn value_to_xml(tag: &str, value: &serde_json::Value) -> String {
             format!("<{tag}>{inner}</{tag}>")
         }
         serde_json::Value::Object(map) => {
-            let inner: String = map
-                .iter()
-                .map(|(k, v)| value_to_xml(k, v))
-                .collect();
+            let inner: String = map.iter().map(|(k, v)| value_to_xml(k, v)).collect();
             format!("<{tag}>{inner}</{tag}>")
         }
     }
@@ -445,9 +444,23 @@ pub fn join_route_path(prefix: &str, path: &str) -> String {
             format!("/{p}")
         }
     } else if s.starts_with('/') {
-        format!("{}{s}", if p.starts_with('/') { p.to_string() } else { format!("/{p}") })
+        format!(
+            "{}{s}",
+            if p.starts_with('/') {
+                p.to_string()
+            } else {
+                format!("/{p}")
+            }
+        )
     } else {
-        format!("{}/{s}", if p.starts_with('/') { p.to_string() } else { format!("/{p}") })
+        format!(
+            "{}/{s}",
+            if p.starts_with('/') {
+                p.to_string()
+            } else {
+                format!("/{p}")
+            }
+        )
     }
 }
 

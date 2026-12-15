@@ -4,9 +4,8 @@
 
 pub mod supply_chain;
 pub use supply_chain::{
-    AdvisorySeverity, AuditFinding, AuditReport, BuildProvenance, PackageSigner,
-    SecurityAdvisory, SecurityAuditor, SignedProvenance, WorkspaceMember, WorkspaceResolver,
-    generate_cyclonedx_sbom,
+    AdvisorySeverity, AuditFinding, AuditReport, BuildProvenance, PackageSigner, SecurityAdvisory,
+    SecurityAuditor, SignedProvenance, WorkspaceMember, WorkspaceResolver, generate_cyclonedx_sbom,
 };
 
 use serde::{Deserialize, Serialize};

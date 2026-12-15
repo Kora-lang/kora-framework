@@ -42,7 +42,14 @@ fn perf_records_50k_metrics_and_exports_prometheus_and_otlp_fast() {
 
     for _ in 0..200 {
         let child = root.next_child();
-        tracer.record_span(&child, Some(root.parent_span_id.clone()), "op", 10_000, true, BTreeMap::new());
+        tracer.record_span(
+            &child,
+            Some(root.parent_span_id.clone()),
+            "op",
+            10_000,
+            true,
+            BTreeMap::new(),
+        );
     }
     let otlp = tracer.export_otlp_json();
     assert!(otlp.contains("perf-svc"));

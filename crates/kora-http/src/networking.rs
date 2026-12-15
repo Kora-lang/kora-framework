@@ -13,7 +13,8 @@ use std::sync::{Arc, RwLock};
 // 1. GraphQL Query Engine
 // ============================================================================
 
-type GraphQlResolverFn = Arc<dyn Fn(&BTreeMap<String, Value>) -> Result<Value, String> + Send + Sync>;
+type GraphQlResolverFn =
+    Arc<dyn Fn(&BTreeMap<String, Value>) -> Result<Value, String> + Send + Sync>;
 
 /// Executable GraphQL Schema with typed query & mutation resolvers and field projection.
 #[derive(Clone, Default)]

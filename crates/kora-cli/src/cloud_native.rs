@@ -126,7 +126,8 @@ mod tests {
         assert!(df.contains("USER kora"));
         assert!(df.contains("/health/live"));
 
-        let k8s = generate_kubernetes_manifests("orders-api", "ghcr.io/kora-lang/orders:1.0", 8080, 3);
+        let k8s =
+            generate_kubernetes_manifests("orders-api", "ghcr.io/kora-lang/orders:1.0", 8080, 3);
         assert!(k8s.contains("runAsNonRoot: true"));
         assert!(k8s.contains("readOnlyRootFilesystem: true"));
         assert!(k8s.contains("kind: HorizontalPodAutoscaler"));

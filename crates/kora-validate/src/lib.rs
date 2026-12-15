@@ -83,14 +83,22 @@ impl Validator {
 
     pub fn email(&mut self, field: &str, value: &str) -> &mut Self {
         if !is_valid_email(value) {
-            self.push(field, "email", format!("{field} must be a valid email address"));
+            self.push(
+                field,
+                "email",
+                format!("{field} must be a valid email address"),
+            );
         }
         self
     }
 
     pub fn http_url(&mut self, field: &str, value: &str, require_https: bool) -> &mut Self {
         if !is_valid_http_url(value, require_https) {
-            let expected = if require_https { "https://" } else { "http:// or https://" };
+            let expected = if require_https {
+                "https://"
+            } else {
+                "http:// or https://"
+            };
             self.push(
                 field,
                 "url",
@@ -102,7 +110,11 @@ impl Validator {
 
     pub fn ip_addr(&mut self, field: &str, value: &str) -> &mut Self {
         if value.parse::<IpAddr>().is_err() {
-            self.push(field, "ip", format!("{field} must be a valid IPv4 or IPv6 address"));
+            self.push(
+                field,
+                "ip",
+                format!("{field} must be a valid IPv4 or IPv6 address"),
+            );
         }
         self
     }
@@ -127,14 +139,22 @@ impl Validator {
 
     pub fn iban(&mut self, field: &str, value: &str) -> &mut Self {
         if !is_valid_iban(value) {
-            self.push(field, "iban", format!("{field} failed ISO 13616 IBAN checksum"));
+            self.push(
+                field,
+                "iban",
+                format!("{field} failed ISO 13616 IBAN checksum"),
+            );
         }
         self
     }
 
     pub fn credit_card_luhn(&mut self, field: &str, value: &str) -> &mut Self {
         if !is_valid_luhn(value) {
-            self.push(field, "luhn", format!("{field} failed Luhn check digit validation"));
+            self.push(
+                field,
+                "luhn",
+                format!("{field} failed Luhn check digit validation"),
+            );
         }
         self
     }

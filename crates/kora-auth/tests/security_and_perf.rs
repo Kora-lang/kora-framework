@@ -20,9 +20,16 @@ fn security_defeats_credential_forgeries_pkce_replay_session_fixation_and_cross_
     let secret = b"kora-auth-sec-test-32-byte-secret";
     let pkce = PkcePair::generate_s256();
     let flow = OAuth2CodeFlow::new(*secret);
-    let code = flow.issue_authorization_code("c1", "https://app/cb", "u1", &pkce.code_challenge, 60);
-    assert!(flow.exchange_code(&code, "c1", "https://app/cb", &pkce.code_verifier, 300).is_ok());
-    assert!(flow.exchange_code(&code, "c1", "https://app/cb", &pkce.code_verifier, 300).is_err());
+    let code =
+        flow.issue_authorization_code("c1", "https://app/cb", "u1", &pkce.code_challenge, 60);
+    assert!(
+        flow.exchange_code(&code, "c1", "https://app/cb", &pkce.code_verifier, 300)
+            .is_ok()
+    );
+    assert!(
+        flow.exchange_code(&code, "c1", "https://app/cb", &pkce.code_verifier, 300)
+            .is_err()
+    );
 
     // 3. Session rotation invalidates pre-auth session ID
     let store = SessionStore::new();
@@ -52,7 +59,10 @@ fn security_defeats_credential_forgeries_pkce_replay_session_fixation_and_cross_
     // 5. API keys never verify with tampered characters
     let (key, hash) = ApiKeyManager::generate_api_key("kora_sec");
     assert!(ApiKeyManager::verify_token_sha256(&key, &hash));
-    assert!(!ApiKeyManager::verify_token_sha256(&format!("{key}x"), &hash));
+    assert!(!ApiKeyManager::verify_token_sha256(
+        &format!("{key}x"),
+        &hash
+    ));
 }
 
 #[test]

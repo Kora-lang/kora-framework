@@ -22,8 +22,16 @@ fn security_blocks_cross_currency_math_overflows_and_unbalanced_ledgers() {
 
     // Zero or negative ledger entry rejected
     let bad = JournalTransaction::new("tx-zero")
-        .add_entry("cash", EntrySide::Debit, Money::from_minor(0, Currency::usd()))
-        .add_entry("rev", EntrySide::Credit, Money::from_minor(0, Currency::usd()));
+        .add_entry(
+            "cash",
+            EntrySide::Debit,
+            Money::from_minor(0, Currency::usd()),
+        )
+        .add_entry(
+            "rev",
+            EntrySide::Credit,
+            Money::from_minor(0, Currency::usd()),
+        );
     assert!(bad.validate().is_err());
 }
 

@@ -210,11 +210,7 @@ mod tests {
             b"kora-payload",
             &sig
         ));
-        assert!(!verify_hmac_sha256_hex(
-            b"wrong-key",
-            b"kora-payload",
-            &sig
-        ));
+        assert!(!verify_hmac_sha256_hex(b"wrong-key", b"kora-payload", &sig));
     }
 
     #[test]

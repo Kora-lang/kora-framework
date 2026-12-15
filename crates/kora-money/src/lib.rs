@@ -27,7 +27,10 @@ impl Decimal {
 
     pub fn new(mantissa: i128, scale: u8) -> Result<Self, String> {
         if scale > Self::MAX_SCALE {
-            return Err(format!("decimal scale {scale} exceeds max {}", Self::MAX_SCALE));
+            return Err(format!(
+                "decimal scale {scale} exceeds max {}",
+                Self::MAX_SCALE
+            ));
         }
         Ok(Self { mantissa, scale })
     }
@@ -66,10 +69,13 @@ impl Decimal {
         {
             return Err(format!("non-digit in decimal: '{input}'"));
         }
-        let scale = u8::try_from(frac_part.len())
-            .map_err(|_| "decimal scale overflow".to_string())?;
+        let scale =
+            u8::try_from(frac_part.len()).map_err(|_| "decimal scale overflow".to_string())?;
         if scale > Self::MAX_SCALE {
-            return Err(format!("decimal scale {scale} exceeds max {}", Self::MAX_SCALE));
+            return Err(format!(
+                "decimal scale {scale} exceeds max {}",
+                Self::MAX_SCALE
+            ));
         }
         let combined = format!("{int_part}{frac_part}");
         let unsigned = combined
@@ -144,7 +150,10 @@ impl Decimal {
             .mantissa
             .checked_add(b.mantissa)
             .ok_or_else(|| "decimal addition overflow".to_string())?;
-        Ok(Self { mantissa: m, scale: s })
+        Ok(Self {
+            mantissa: m,
+            scale: s,
+        })
     }
 
     pub fn checked_sub(self, rhs: Self) -> Result<Self, String> {
@@ -155,7 +164,10 @@ impl Decimal {
             .mantissa
             .checked_sub(b.mantissa)
             .ok_or_else(|| "decimal subtraction overflow".to_string())?;
-        Ok(Self { mantissa: m, scale: s })
+        Ok(Self {
+            mantissa: m,
+            scale: s,
+        })
     }
 
     pub fn checked_mul(self, rhs: Self) -> Result<Self, String> {
@@ -365,7 +377,12 @@ impl JournalTransaction {
         }
     }
 
-    pub fn add_entry(mut self, account_id: impl Into<String>, side: EntrySide, amount: Money) -> Self {
+    pub fn add_entry(
+        mut self,
+        account_id: impl Into<String>,
+        side: EntrySide,
+        amount: Money,
+    ) -> Self {
         self.entries.push(LedgerEntry {
             account_id: account_id.into(),
             side,
@@ -456,13 +473,29 @@ mod tests {
     fn double_entry_ledger_enforces_balance() {
         let usd = Currency::usd();
         let ok_tx = JournalTransaction::new("inv-1001")
-            .add_entry("cash", EntrySide::Debit, Money::from_minor(11500, usd.clone()))
-            .add_entry("revenue", EntrySide::Credit, Money::from_minor(10000, usd.clone()))
-            .add_entry("tax_payable", EntrySide::Credit, Money::from_minor(1500, usd.clone()));
+            .add_entry(
+                "cash",
+                EntrySide::Debit,
+                Money::from_minor(11500, usd.clone()),
+            )
+            .add_entry(
+                "revenue",
+                EntrySide::Credit,
+                Money::from_minor(10000, usd.clone()),
+            )
+            .add_entry(
+                "tax_payable",
+                EntrySide::Credit,
+                Money::from_minor(1500, usd.clone()),
+            );
         assert!(ok_tx.validate().is_ok());
 
         let bad_tx = JournalTransaction::new("inv-bad")
-            .add_entry("cash", EntrySide::Debit, Money::from_minor(11500, usd.clone()))
+            .add_entry(
+                "cash",
+                EntrySide::Debit,
+                Money::from_minor(11500, usd.clone()),
+            )
             .add_entry("revenue", EntrySide::Credit, Money::from_minor(10000, usd));
         assert!(bad_tx.validate().is_err());
     }

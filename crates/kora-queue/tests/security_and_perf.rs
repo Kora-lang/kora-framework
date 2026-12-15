@@ -14,11 +14,25 @@ async fn reliability_enforces_dedup_cancellation_dlq_replay_and_rejects_bad_cron
 
     let q = QueueEngine::new();
     let j1 = q
-        .push_with_options("charge", "{}", 1, JobPriority::High, 0, Some("idem-1".into()))
+        .push_with_options(
+            "charge",
+            "{}",
+            1,
+            JobPriority::High,
+            0,
+            Some("idem-1".into()),
+        )
         .await
         .unwrap();
     let dup = q
-        .push_with_options("charge", "{}", 1, JobPriority::High, 0, Some("idem-1".into()))
+        .push_with_options(
+            "charge",
+            "{}",
+            1,
+            JobPriority::High,
+            0,
+            Some("idem-1".into()),
+        )
         .await;
     assert!(dup.is_err(), "dedup_key must reject duplicate job creation");
 

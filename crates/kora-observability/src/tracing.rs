@@ -73,7 +73,10 @@ impl TraceParent {
 
     pub fn next_child(&self) -> Self {
         let seq = SPAN_SEQ.fetch_add(1, Ordering::SeqCst);
-        let child_span = format!("{:016x}", now_nanos() ^ seq.wrapping_mul(0xbf58_476d_1ce4_e5b9));
+        let child_span = format!(
+            "{:016x}",
+            now_nanos() ^ seq.wrapping_mul(0xbf58_476d_1ce4_e5b9)
+        );
         Self {
             version: self.version.clone(),
             trace_id: self.trace_id.clone(),

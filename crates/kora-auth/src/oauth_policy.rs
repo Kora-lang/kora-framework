@@ -253,9 +253,7 @@ impl SessionStore {
     pub fn get(&self, session_id: &str) -> Option<SessionRecord> {
         let now = now_secs();
         let map = self.sessions.read().unwrap();
-        map.get(session_id)
-            .filter(|s| s.expires_at > now)
-            .cloned()
+        map.get(session_id).filter(|s| s.expires_at > now).cloned()
     }
 
     /// Rotates the session ID on login/privilege escalation to prevent session fixation attacks.

@@ -54,11 +54,9 @@ impl ConstEvaluator {
             Expr::BoolLit { value, .. } => Ok(ConstValue::Bool(*value)),
             Expr::StringLit { value, .. } => Ok(ConstValue::String(value.clone())),
             Expr::Null { .. } => Ok(ConstValue::Null),
-            Expr::Ident(id) => self
-                .env
-                .get(&id.name)
-                .cloned()
-                .ok_or_else(|| format!("non-constant identifier '{}' in const expression", id.name)),
+            Expr::Ident(id) => self.env.get(&id.name).cloned().ok_or_else(|| {
+                format!("non-constant identifier '{}' in const expression", id.name)
+            }),
             Expr::Unary { op, expr, .. } => {
                 let v = self.eval_expr(expr)?;
                 match (op, v) {
@@ -138,7 +136,10 @@ fn eval_binary(op: BinaryOp, l: ConstValue, r: ConstValue) -> Result<ConstValue,
         (BinaryOp::Gte, ConstValue::Int(a), ConstValue::Int(b)) => Ok(ConstValue::Bool(a >= b)),
         (BinaryOp::And, ConstValue::Bool(a), ConstValue::Bool(b)) => Ok(ConstValue::Bool(a && b)),
         (BinaryOp::Or, ConstValue::Bool(a), ConstValue::Bool(b)) => Ok(ConstValue::Bool(a || b)),
-        _ => Err(format!("unsupported const binary op `{}` for operand types", op.symbol())),
+        _ => Err(format!(
+            "unsupported const binary op `{}` for operand types",
+            op.symbol()
+        )),
     }
 }
 

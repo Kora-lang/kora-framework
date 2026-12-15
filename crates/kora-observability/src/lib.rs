@@ -277,7 +277,12 @@ impl HealthRegistry {
         Self::default()
     }
 
-    pub fn record(&mut self, name: impl Into<String>, status: HealthStatus, detail: impl Into<String>) {
+    pub fn record(
+        &mut self,
+        name: impl Into<String>,
+        status: HealthStatus,
+        detail: impl Into<String>,
+    ) {
         self.checks.push(DependencyHealth {
             name: name.into(),
             status,
@@ -286,9 +291,17 @@ impl HealthRegistry {
     }
 
     pub fn report(&self) -> HealthReport {
-        let overall = if self.checks.iter().any(|c| c.status == HealthStatus::Unhealthy) {
+        let overall = if self
+            .checks
+            .iter()
+            .any(|c| c.status == HealthStatus::Unhealthy)
+        {
             HealthStatus::Unhealthy
-        } else if self.checks.iter().any(|c| c.status == HealthStatus::Degraded) {
+        } else if self
+            .checks
+            .iter()
+            .any(|c| c.status == HealthStatus::Degraded)
+        {
             HealthStatus::Degraded
         } else {
             HealthStatus::Healthy
@@ -312,7 +325,10 @@ mod tests {
 
         let mut fields = BTreeMap::new();
         fields.insert("user_id".to_string(), "42".to_string());
-        fields.insert("authorization".to_string(), "Bearer super_secret".to_string());
+        fields.insert(
+            "authorization".to_string(),
+            "Bearer super_secret".to_string(),
+        );
         fields.insert("password".to_string(), "hunter2".to_string());
         let redacted = Logger::with_fields(LogLevel::Warn, "auth", "login retry", fields);
         assert!(redacted.contains("\"user_id\":\"42\""));

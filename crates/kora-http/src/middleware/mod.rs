@@ -13,7 +13,9 @@ pub mod timeout;
 pub use circuit_breaker::{CircuitBreaker, CircuitBreakerConfig, CircuitState};
 pub use cors::{CorsConfig, CorsPolicy};
 pub use csrf::{BodyLimitPolicy, CachedHttpResponse, CsrfProtector, HttpResponseCache};
-pub use idempotency::{CachedIdempotentResponse, IdempotencyStore, SignedCookieJar, WebhookVerifier};
+pub use idempotency::{
+    CachedIdempotentResponse, IdempotencyStore, SignedCookieJar, WebhookVerifier,
+};
 pub use logger::{AccessLogEntry, AccessLogger};
 pub use rate_limit::{RateLimitConfig, RateLimitStatus, RateLimiter};
 pub use request_id::{RequestId, RequestIdGenerator};

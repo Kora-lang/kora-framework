@@ -417,16 +417,51 @@ pub fn sync_catalog_to_file(target_file: &Path) -> std::io::Result<usize> {
     }
 
     #[derive(Serialize)]
+    struct CatalogEntry<'a> {
+        slug: &'a str,
+        name: &'a str,
+        category: &'a str,
+        difficulty: &'a str,
+        description: &'a str,
+        path: String,
+        file_count: usize,
+        has_tests: bool,
+        has_docker: bool,
+        entrypoint: Option<&'a str>,
+        github_url: String,
+    }
+
+    #[derive(Serialize)]
     struct CatalogOutput<'a> {
         total: usize,
         repository: &'static str,
-        examples: &'a [ExampleInfo],
+        examples: Vec<CatalogEntry<'a>>,
     }
 
+    let entries: Vec<CatalogEntry<'_>> = examples
+        .iter()
+        .map(|ex| CatalogEntry {
+            slug: &ex.slug,
+            name: &ex.name,
+            category: &ex.category,
+            difficulty: &ex.difficulty,
+            description: &ex.description,
+            path: format!("examples/{}", ex.slug),
+            file_count: ex.file_count,
+            has_tests: ex.has_tests,
+            has_docker: ex.has_docker,
+            entrypoint: ex.entrypoint.as_deref(),
+            github_url: format!(
+                "https://github.com/Kora-lang/kora-framework/tree/main/examples/{}",
+                ex.slug
+            ),
+        })
+        .collect();
+
     let catalog = CatalogOutput {
-        total: examples.len(),
-        repository: "https://github.com/Hwai-technology/kora-framework.git",
-        examples: &examples,
+        total: entries.len(),
+        repository: "https://github.com/Kora-lang/kora-framework.git",
+        examples: entries,
     };
 
     let json = serde_json::to_string_pretty(&catalog)?;

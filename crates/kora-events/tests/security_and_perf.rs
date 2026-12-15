@@ -1,6 +1,8 @@
 //! Security/Integrity (Idempotent Replay Defense, Reverse SAGA Compensation) & Perf Tests for `kora-events`.
 
-use kora_events::{CommandBus, DomainEventEnvelope, EventBus, OutboxStore, QueryBus, SagaOrchestrator};
+use kora_events::{
+    CommandBus, DomainEventEnvelope, EventBus, OutboxStore, QueryBus, SagaOrchestrator,
+};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, RwLock};
 use std::time::Instant;
@@ -27,14 +29,22 @@ fn integrity_enforces_event_idempotency_and_exact_reverse_saga_compensation() {
     let t1 = trace.clone();
     let t2 = trace.clone();
     let saga = SagaOrchestrator::new()
-        .add_step("step1", || Ok(()), move || {
-            t1.write().unwrap().push("undo1".into());
-            Ok(())
-        })
-        .add_step("step2", || Ok(()), move || {
-            t2.write().unwrap().push("undo2".into());
-            Ok(())
-        })
+        .add_step(
+            "step1",
+            || Ok(()),
+            move || {
+                t1.write().unwrap().push("undo1".into());
+                Ok(())
+            },
+        )
+        .add_step(
+            "step2",
+            || Ok(()),
+            move || {
+                t2.write().unwrap().push("undo2".into());
+                Ok(())
+            },
+        )
         .add_step("step3", || Err("downstream 503".into()), || Ok(()));
     let rep = saga.run();
     assert!(!rep.succeeded);

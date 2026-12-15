@@ -23,7 +23,11 @@ async fn security_blocks_sqli_savepoint_injection_and_migration_drift() {
     uow.rollback().await.unwrap();
 
     // Migration checksum tamper must be caught
-    let m1 = SqlMigration::new(1, "init", "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT)");
+    let m1 = SqlMigration::new(
+        1,
+        "init",
+        "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT)",
+    );
     assert_eq!(db.run_sqlite_migrations(&[m1]).await.unwrap(), 1);
     let tampered = SqlMigration::new(1, "init", "CREATE TABLE items (id INTEGER PRIMARY KEY)");
     assert!(db.run_sqlite_migrations(&[tampered]).await.is_err());
@@ -41,9 +45,11 @@ async fn perf_executes_bulk_sqlite_unit_of_work_inserts_fast() {
     let t0 = Instant::now();
     let mut uow = SqliteUnitOfWork::begin(pool).await.unwrap();
     for i in 0..1_000 {
-        uow.execute_sql(&format!("INSERT INTO events (id, label) VALUES ({i}, 'ev_{i}')"))
-            .await
-            .unwrap();
+        uow.execute_sql(&format!(
+            "INSERT INTO events (id, label) VALUES ({i}, 'ev_{i}')"
+        ))
+        .await
+        .unwrap();
     }
     uow.commit().await.unwrap();
 

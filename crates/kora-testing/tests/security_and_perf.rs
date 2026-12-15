@@ -26,15 +26,24 @@ async fn verifies_fuzz_crash_containment_deterministic_properties_and_stress_thr
     // 3. Snapshot mismatch produces clear diff
     let mut snaps = SnapshotStore::new();
     snaps.record("v1", "expected");
-    assert!(snaps.assert_match("v1", "changed").unwrap_err().contains("mismatch"));
+    assert!(
+        snaps
+            .assert_match("v1", "changed")
+            .unwrap_err()
+            .contains("mismatch")
+    );
 
     // 4. Teardown runs even when test panics
     let cleaned = Arc::new(AtomicBool::new(false));
     let cleaned_c = cleaned.clone();
     let mut suite = TestSuite::new("teardown-safety");
-    suite.run_case("boom", || panic!("boom"), move || {
-        cleaned_c.store(true, Ordering::SeqCst);
-    });
+    suite.run_case(
+        "boom",
+        || panic!("boom"),
+        move || {
+            cleaned_c.store(true, Ordering::SeqCst);
+        },
+    );
     assert!(cleaned.load(Ordering::SeqCst));
 
     // 5. Concurrent stress test measures real ops/sec

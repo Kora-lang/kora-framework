@@ -3,7 +3,9 @@
 pub mod http_test;
 pub mod qa;
 pub use http_test::{MockSpy, TestHttpClient, TestHttpResponse, TestRequestBuilder};
-pub use qa::{FuzzReport, FuzzRunner, PropertyTester, SeededRng, SnapshotStore, StressReport, StressRunner};
+pub use qa::{
+    FuzzReport, FuzzRunner, PropertyTester, SeededRng, SnapshotStore, StressReport, StressRunner,
+};
 
 use serde::Serialize;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -89,9 +91,7 @@ impl TestRunner {
 
     pub fn assert_approx_eq(left: f64, right: f64, epsilon: f64, msg: &str) {
         if (left - right).abs() > epsilon {
-            panic!(
-                "Assertion failed ({msg}): |{left} - {right}| exceeds epsilon {epsilon}"
-            );
+            panic!("Assertion failed ({msg}): |{left} - {right}| exceeds epsilon {epsilon}");
         }
     }
 }
@@ -202,13 +202,16 @@ mod tests {
         let spy_handler = spy.clone();
         let app = kora_http::KoraApp::new()
             .with_info("Test Service", "1.0.0")
-            .post("/api/v1/items", move |kora_http::Json(payload): kora_http::Json<serde_json::Value>| {
-                let s = spy_handler.clone();
-                async move {
-                    s.record("create_item", payload["name"].as_str().unwrap_or(""));
-                    kora_http::Json(serde_json::json!({ "created": payload["name"] }))
-                }
-            });
+            .post(
+                "/api/v1/items",
+                move |kora_http::Json(payload): kora_http::Json<serde_json::Value>| {
+                    let s = spy_handler.clone();
+                    async move {
+                        s.record("create_item", payload["name"].as_str().unwrap_or(""));
+                        kora_http::Json(serde_json::json!({ "created": payload["name"] }))
+                    }
+                },
+            );
 
         let client = TestHttpClient::from_app(app);
 
