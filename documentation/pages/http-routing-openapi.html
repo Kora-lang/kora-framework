@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>HTTP Routing, Extractors &amp; OpenAPI 3.1 — Kora Documentation</title>
+  <meta name="description" content="kora-http powered by Axum and Tokio: App bootstrapping on port 7582, REST routes, DTO defense, automatic OpenAPI 3.1 Swagger UI, and dynamic SEO/Geo headers.">
+  <link rel="canonical" href="https://www.kora-lang.org/pages/http-routing-openapi.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/tailwind.css">
+  <script defer src="../js/shell.js"></script>
+  <script defer src="../js/github-stats.js"></script>
+  <script defer src="../js/app.js"></script>
+  <script defer src="../js/search-index.js"></script>
+  <script defer src="../js/search.js"></script>
+  <script defer src="../js/code.js"></script>
+</head>
+<body>
+  <header id="kora-header"></header>
+  <div class="docs-container">
+    <aside id="kora-sidebar"></aside>
+    <main class="main-content">
+      <div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Web &amp; APIs</span>
+            <span class="badge badge-emerald">kora-http (Axum &amp; Tokio)</span>
+            <span class="badge badge-purple">Sections 53&ndash;60</span>
+          </div>
+          <h1>HTTP Routing, Extractors &amp; OpenAPI 3.1</h1>
+          <p class="lead">
+            Build ultra-low-latency REST and JSON APIs backed by Rust's Axum and Tokio runtime (<code>crates/kora-http</code>), complete with zero-config OpenAPI 3.1 schema discovery and interactive Swagger UI.
+          </p>
+        </div>
+
+        <h2 id="http-engine-arch"><span class="section-num">53</span> The <code>kora-http</code> Async Server Engine</h2>
+        <p>
+          <code>kora-http</code> compiles Kora route registrations directly into an asynchronous Tokio + Hyper/Axum HTTP server capable of handling over 100,000 requests per second with microsecond tail latency and zero garbage collection pauses.
+        </p>
+
+        <h2 id="app-bootstrap-port"><span class="section-num">54</span> Application Bootstrapping &amp; Dedicated Port <code>7582</code></h2>
+        <p>
+          Every Kora HTTP service initializes an application container via <code>run()</code>, attaches modular router classes via <code>app.use(RouterClass)</code>, and binds to the default port <code>7582</code> (or any configured port).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">class</span> <span class="syn-type">Application</span> {
+    <span class="syn-kw">init</span>() {}
+
+    <span class="syn-kw">fn</span> <span class="syn-fn">bootstrap</span>() -> <span class="syn-type">Unit</span> {
+        <span class="syn-kw">let</span> app = <span class="syn-fn">run</span>()
+        app.<span class="syn-fn">use</span>(<span class="syn-type">ProductRouter</span>)
+        app.<span class="syn-fn">listen</span>(<span class="syn-num">7582</span>)
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="rest-verbs"><span class="section-num">55</span> REST HTTP Verbs (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>)</h2>
+        <p>
+          Route handlers live inside dedicated router or controller classes (never inside <code>models/</code> or <code>enums/</code>). See <code>examples/03_crud_products_api</code> for a complete CRUD implementation.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">kora</span>
+              <span class="code-filename">routes/product.routes.kora</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">pub</span> <span class="syn-kw">class</span> <span class="syn-type">ProductRouter</span> {
+    <span class="syn-kw">init</span>() {}
+
+    <span class="syn-kw">fn</span> <span class="syn-fn">registerRoutes</span>(app: <span class="syn-type">App</span>) -> <span class="syn-type">Unit</span> {
+        <span class="syn-fn">get</span>(<span class="syn-str">"/api/v1/products"</span>, () => {
+            <span class="syn-kw">return</span> <span class="syn-type">Response</span>.<span class="syn-fn">json</span>([])
+        })
+        <span class="syn-fn">post</span>(<span class="syn-str">"/api/v1/products"</span>, (req) => {
+            <span class="syn-kw">return</span> <span class="syn-type">Response</span>.<span class="syn-fn">status</span>(<span class="syn-num">201</span>)
+        })
+        <span class="syn-fn">delete</span>(<span class="syn-str">"/api/v1/products/:id"</span>, (req) => {
+            <span class="syn-kw">return</span> <span class="syn-type">Response</span>.<span class="syn-fn">status</span>(<span class="syn-num">204</span>)
+        })
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="request-extractors"><span class="section-num">56</span> Request Extractors: Path, Query, Headers &amp; JSON Body</h2>
+        <p>
+          Incoming requests expose typed accessors for route parameters, query strings, HTTP headers (returning <code>Option&lt;String&gt;</code> checked against <code>null</code>), and validated JSON payloads.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> auth = req.<span class="syn-fn">header</span>(<span class="syn-str">"authorization"</span>)
+<span class="syn-kw">if</span> auth == <span class="syn-kw">null</span> {
+    <span class="syn-kw">return</span> <span class="syn-type">Response</span>.<span class="syn-fn">status</span>(<span class="syn-num">401</span>)
+}</code></pre>
+        </div>
+
+        <h2 id="dto-validation-defense"><span class="section-num">57</span> DTO Validation Defense &amp; Schema Enforcement</h2>
+        <p>
+          Incoming payloads are deserialized strictly into declarative <code>model</code> DTOs decorated with <code>@required</code>, <code>@email</code>, <code>@min</code>, and <code>@max</code> (see <code>examples/10_dto_validation_and_types</code>). Invalid fields fail fast with HTTP <code>422 Unprocessable Entity</code> and structured field-level error reports before entering business services.
+        </p>
+
+        <h2 id="response-status-codes"><span class="section-num">58</span> Structured Responses, Status Codes &amp; Error Envelopes</h2>
+        <p>
+          All JSON responses automatically apply Kora's canonical <code>kebab-case</code> serialization and carry consistent HTTP status semantics distinguishing validation errors (<code>400</code>/<code>422</code>), authentication failures (<code>401</code>), authorization denials (<code>403</code>), missing resources (<code>404</code>), and domain conflicts (<code>409</code>).
+        </p>
+
+        <h2 id="openapi-swagger"><span class="section-num">59</span> Zero-Config OpenAPI 3.1 &amp; Swagger UI (<code>kora swagger</code>)</h2>
+        <p>
+          <code>crates/kora-cli/src/openapi.rs</code> analyzes your AST directly to discover routes, HTTP verbs, request DTOs, response models, and algebraic enums &mdash; generating a standards-compliant <code>openapi.json</code> (OpenAPI 3.1.0) and a standalone interactive <code>swagger-ui.html</code> (see <code>examples/08_openapi_swagger</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Synthesize openapi.json and swagger-ui.html automatically</span>
+kora swagger src/main.kora
+
+<span class="syn-comment"># Custom output path for CI/CD publication</span>
+kora swagger src/main.kora --out dist/openapi.json</code></pre>
+        </div>
+
+        <h2 id="seo-geo-headers"><span class="section-num">60</span> Dynamic SEO Meta Tags &amp; Client Geo-Header Routing</h2>
+        <p>
+          For public web backends and storefronts (see <code>examples/03_crud_products_api</code>), <code>kora-http</code> supports dynamic OpenGraph/Twitter meta synthesis and edge geolocation header inspection (<code>CF-IPCountry</code>, <code>X-Geo-Region</code>) for localized pricing and content negotiation.
+        </p>
+      </div>
+    </main>
+    <aside id="kora-toc"></aside>
+  </div>
+</body>
+</html>

@@ -1,275 +1,122 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project & Feature Templates — Kora Documentation</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>Project &amp; Feature Templates — Kora Documentation</title>
+  <meta name="description" content="Standard Kora project directory layout, feature-sliced Clean Architecture, entities vs models segregation, official templates, CLI generators, and production Docker builds.">
+  <link rel="canonical" href="https://www.kora-lang.org/pages/project-feature-templates.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../css/main.css">
-  <link rel="stylesheet" href="../css/layout.css">
-  <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/syntax.css">
+  <link rel="stylesheet" href="../css/tailwind.css">
+  <script defer src="../js/shell.js"></script>
+  <script defer src="../js/github-stats.js"></script>
   <script defer src="../js/app.js"></script>
+  <script defer src="../js/search-index.js"></script>
   <script defer src="../js/search.js"></script>
   <script defer src="../js/code.js"></script>
 </head>
 <body>
-
-  <!-- Top Header Navigation -->
-  <header class="top-header">
-    <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Toggle Sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
-    <a href="../index.html" class="brand">
-      <img src="../assets/logo.svg" alt="Kora Logo">
-      <span>Kora Docs</span>
-      <span class="badge badge-blue">v0.4.1 Beta</span>
-    </a>
-
-    <div class="header-center">
-      <button class="search-bar-trigger" id="search-trigger">
-        <span style="display: flex; align-items: center; gap: 0.5rem;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          Search documentation, guides, APIs...
-        </span>
-        <span class="search-shortcut">Ctrl+K</span>
-      </button>
-    </div>
-
-    <div class="header-actions">
-      <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme"></button>
-      <a href="https://github.com/Hwai-technology/kora-framework" target="_blank" class="github-link" title="GitHub Repository">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-      </a>
-    </div>
-  </header>
-
-  <!-- Shell Container -->
+  <header id="kora-header"></header>
   <div class="docs-container">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar">
-      <div class="nav-group">
-        <div class="nav-title">Getting Started</div>
-        <ul class="nav-list">
-          <li><a href="../index.html" class="nav-link">Overview & Quickstart</a></li>
-          <li><a href="language-tour.html" class="nav-link">Language Tour & Fundamentals</a></li>
-        </ul>
-      </div>
+    <aside id="kora-sidebar"></aside>
+    <main class="main-content">
+      <div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Scaffolding &amp; Layout</span>
+            <span class="badge badge-emerald">Clean Architecture Templates</span>
+            <span class="badge badge-purple">Sections 111&ndash;116</span>
+          </div>
+          <h1>Project &amp; Feature Templates</h1>
+          <p class="lead">
+            Standardized directory architectures, strict layer segregation, CLI scaffolding generators, and container templates used consistently across all 103 official Kora reference projects.
+          </p>
+        </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Architecture & Design</div>
-        <ul class="nav-list">
-          <li><a href="oop-clean-arch.html" class="nav-link">Clean Architecture & OOP</a></li>
-          <li><a href="project-feature-templates.html" class="nav-link">Project & Feature Templates</a></li>
-          <li><a href="microservices-events.html" class="nav-link">Microservices & Events</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Core Systems & Runtime</div>
-        <ul class="nav-list">
-          <li><a href="database-orm.html" class="nav-link">Multi-Engine DB & ORM</a></li>
-          <li><a href="middleware-ecosystem.html" class="nav-link">Middleware Ecosystem</a></li>
-          <li><a href="libraries-integrations.html" class="nav-link">Essential Backend Libraries</a></li>
-          <li><a href="concurrency-streams.html" class="nav-link">Concurrency & Streams</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Security & Hardening</div>
-        <ul class="nav-list">
-          <li><a href="security-hardened-architecture.html" class="nav-link">Hardened Architecture & Audits</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Language Engineering</div>
-        <ul class="nav-list">
-          <li><a href="language-gap-analysis.html" class="nav-link">Language Gap Analysis & Roadmap</a></li>
-          <li><a href="crates-reference.html" class="nav-link">23 Crates Deep Dive</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Tooling & Ecosystem</div>
-        <ul class="nav-list">
-          <li><a href="cli-tooling.html" class="nav-link">CLI Toolchain Reference (kora)</a></li>
-          <li><a href="vscode-extension.html" class="nav-link">VS Code Extension & LSP</a></li>
-        </ul>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="content-area">
-      <div class="content-header">
-        <h1>Standardized Project & Feature Templates</h1>
-        <p class="lead">
-          Kora enforces rigorous architectural boundaries. This guide covers official project templates, feature directory segregation, strict separation of Database Entities from Data Transfer Objects, and instant code generation via the Kora CLI.
-        </p>
-      </div>
-
-      <!-- Golden Rule Banner -->
-      <div class="callout callout-warning" style="margin-bottom: 2rem;">
-        <strong>Architectural Golden Rule:</strong> Database table models representing persistent database schemas must ALWAYS reside in an <code>entities/</code> directory (named <code>*.entity.kora</code>) decorated with <code>@table("name")</code>. The <code>models/</code> directory is strictly reserved for transport models and DTOs (Data Transfer Objects). Never place database entities in <code>models/</code>.
-      </div>
-
-      <!-- Feature Template Section -->
-      <section id="feature-template" class="doc-section">
-        <h2>1. The Official Clean Architecture Feature Template</h2>
+        <h2 id="standard-directory-tree"><span class="section-num">111</span> Canonical Clean Architecture Directory Layout</h2>
         <p>
-          Every domain feature in a Kora backend follows an identical, predictable anatomy. Generating a feature via <code>kora g feature &lt;name&gt;</code> creates this complete directory tree:
+          Every production Kora project follows a predictable, compiler-verified tree that enables instant onboarding across large engineering teams:
         </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">text</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>my-service/
+├── kora.toml                    # Project manifest, dependencies, entrypoint
+├── .env                         # Environment variables (never committed)
+├── Dockerfile                   # Multi-stage native release container
+├── docker-compose.yml           # Local DB, Redis, and service stack
+└── src/
+    ├── main.kora                # Application.bootstrap() composition root (E5004)
+    ├── enums/                   # Pure algebraic enum definitions (E5001)
+    ├── entities/                # Persistent ORM @table / @collection models (E5002)
+    ├── models/                  # API Request / Response DTOs (E5002)
+    ├── interfaces/              # Repository &amp; service contracts (E5002)
+    ├── events/                  # Domain &amp; realtime event payloads
+    ├── repositories/            # Database query implementations
+    ├── services/                # Pure business rules &amp; transactions (E5003)
+    ├── controllers/             # HTTP request coordination (E5003)
+    ├── routes/                  # Route registration classes
+    └── tests/                   # Unit (*_unit.test.kora) &amp; load (*_load.test.kora)</code></pre>
+        </div>
 
-        <pre><code class="language-text">features/users/
-├── entities/                   # 💾 Database ORM Table Models (@table, @id)
-│   └── user_entity.kora        #    UserEntity with primary key and table schema
-├── models/                     # 📦 DTOs & Transport Envelopes
-│   └── user_dto.kora           #    CreateUserDto, UpdateUserDto, UserResponseDto
-├── validators/                 # 🔍 Input Validation & Rule Verification
-│   └── user_validator.kora     #    UserValidator with RFC-compliant checks
-├── interfaces/                 # 📜 Abstract Contracts & Abstractions
-│   ├── user_service_interface.kora
-│   └── user_repository_interface.kora
-├── repositories/               # 🗄️ Database Query Implementation
-│   └── user_repository.kora    #    SQL queries, transactions, caching
-├── services/                   # 🧠 Domain Business Logic & Transactions
-│   └── user_service.kora       #    Orchestrates repository and validation
-├── controllers/                # 🌐 HTTP Endpoints & Dependency Injection
-│   └── user_controller.kora    #    Unpacks requests, delegates to service
-├── routes/                     # 🛣️ Route Module Registration
-│   └── user_routes.kora        #    Registers /api/users endpoints into App
-├── errors/                     # ⚠️ Type-Safe Domain Errors
-│   └── user_errors.kora        #    UserError enum (NotFound, ValidationFailed)
-├── events/                     # 📡 Domain Events & Pub/Sub Payloads
-│   └── user_events.kora        #    UserCreatedEvent, UserDeletedEvent
-├── tests/                      # 🧪 Automated Feature Unit & Integration Tests
-│   └── user_test.kora          #    Deterministic runnable tests
-└── index.kora                  # 📦 Feature Barrel Export</code></pre>
-      </section>
-
-      <!-- Layer Responsibilities -->
-      <section id="layer-responsibilities" class="doc-section">
-        <h2>2. Layer Responsibilities & Constraints</h2>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Layer Directory</th>
-              <th>Allowed Dependencies</th>
-              <th>Forbidden Dependencies</th>
-              <th>Primary Responsibility</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>entities/</code></td>
-              <td>Language primitives only</td>
-              <td>Controllers, Services, HTTP, DTOs</td>
-              <td>Defines database table structure, column mappings, and primary keys.</td>
-            </tr>
-            <tr>
-              <td><code>models/</code></td>
-              <td>Language primitives only</td>
-              <td>Database entities, Repositories, Controllers</td>
-              <td>Defines input/output payloads across API boundaries.</td>
-            </tr>
-            <tr>
-              <td><code>interfaces/</code></td>
-              <td><code>entities/</code>, <code>models/</code>, <code>errors/</code></td>
-              <td>Repositories, Controllers</td>
-              <td>Defines contracts for inversion of control and test mockability.</td>
-            </tr>
-            <tr>
-              <td><code>repositories/</code></td>
-              <td><code>interfaces/</code>, <code>entities/</code>, Database driver</td>
-              <td>Controllers, Routes, HTTP</td>
-              <td>Encapsulates SQL, transactions, and persistence operations.</td>
-            </tr>
-            <tr>
-              <td><code>services/</code></td>
-              <td><code>interfaces/</code>, <code>models/</code>, <code>entities/</code>, <code>validators/</code></td>
-              <td>HTTP Request/Response, Routes</td>
-              <td>Executes business workflows, domain logic, and transactional boundaries.</td>
-            </tr>
-            <tr>
-              <td><code>controllers/</code></td>
-              <td><code>interfaces/</code>, <code>models/</code></td>
-              <td>Direct SQL, Database connections</td>
-              <td>Translates HTTP requests into service calls and formats responses.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- Standard Project Templates -->
-      <section id="project-templates" class="doc-section">
-        <h2>3. Official Project Templates</h2>
+        <h2 id="entities-vs-models"><span class="section-num">112</span> Strict Segregation: <code>entities/</code> vs <code>models/</code></h2>
         <p>
-          Initialize a project tailored to your exact application architecture using <code>kora create &lt;name&gt; --template &lt;type&gt;</code>:
+          Database table structures (<code>entities/</code>) frequently contain sensitive columns such as <code>passwordHash</code>, internal audit fields, or tenant partition keys. Separating API transport envelopes into <code>models/</code> guarantees sensitive database columns are never accidentally leaked over HTTP responses.
         </p>
 
-        <div class="grid grid-2" style="margin: 1.5rem 0;">
+        <h2 id="feature-sliced-modules"><span class="section-num">113</span> Feature-Sliced Domain Architecture</h2>
+        <p>
+          For large enterprise services (see <code>examples/09_enterprise_clean_architecture</code> with 40+ files), co-locate each domain slice under <code>src/features/&lt;feature-name&gt;/</code> with its own models, interfaces, events, service, and controller while sharing common primitives in <code>src/shared/</code>.
+        </p>
+
+        <h2 id="official-project-templates"><span class="section-num">114</span> Official Project Templates</h2>
+        <div class="cards-grid grid-3">
           <div class="card">
-            <h4><code>rest-api</code> (Default)</h4>
-            <p>Production-ready RESTful service with OpenAPI 3.1, Swagger UI, JWT authentication, PostgreSQL/SQLite ORM, and Clean Architecture.</p>
+            <h3>REST API Service</h3>
+            <p>Clean Architecture HTTP server on port <code>7582</code>, DTO validation, OpenAPI 3.1 Swagger, and <code>/health</code>.</p>
           </div>
           <div class="card">
-            <h4><code>microservice</code></h4>
-            <p>Ultra-compact microservice with Docker multi-stage builds, <code>/health/live</code> and <code>/health/ready</code> probes, and distributed tracing headers.</p>
+            <h3>Event-Driven Microservice</h3>
+            <p>Outbox table, domain event publisher, SAGA coordinator, and structured trace propagation.</p>
           </div>
           <div class="card">
-            <h4><code>websocket</code></h4>
-            <p>Real-time bidirectional server with channel rooms, actor-based pub/sub broadcast engine, and heartbeat management.</p>
-          </div>
-          <div class="card">
-            <h4><code>worker</code></h4>
-            <p>Headless background task queue worker with exponential retry backoff, Dead Letter Queues (DLQ), and bounded backpressure.</p>
-          </div>
-          <div class="card">
-            <h4><code>event-driven</code></h4>
-            <p>Event-driven architecture with domain event publishers, asynchronous message consumers, and Kafka/RabbitMQ adapters.</p>
-          </div>
-          <div class="card">
-            <h4><code>graphql</code></h4>
-            <p>Schema-first GraphQL API with Query/Mutation resolvers, DataLoader batching, and GraphiQL playground.</p>
+            <h3>Realtime &amp; Worker Node</h3>
+            <p>WebSocket pub/sub hub paired with <code>kora-queue</code> asynchronous background worker pools.</p>
           </div>
         </div>
-      </section>
 
-      <!-- CLI Generator Commands -->
-      <section id="cli-generators" class="doc-section">
-        <h2>4. CLI Code Generation Commands</h2>
-        <p>
-          Accelerate your workflow with Kora's unified generator commands:
-        </p>
+        <h2 id="cli-generators"><span class="section-num">115</span> Scaffolding with <code>kora create</code>, <code>kora init</code> &amp; <code>kora g feature</code></h2>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Create a new standalone project</span>
+kora create billing-service
 
-        <div class="code-block-header">
-          <span>Kora Generator Commands</span>
-          <button class="copy-btn">Copy</button>
+<span class="syn-comment"># Or initialize inside an existing directory safely</span>
+kora init
+
+<span class="syn-comment"># Generate a full Clean Architecture feature slice</span>
+kora g feature invoices</code></pre>
         </div>
-        <pre><code class="language-bash"># Scaffold a new project from a template
-kora create billing-service --template microservice
 
-# Generate a complete Clean Architecture feature slice
-kora g feature products
-# (creates entities, models, validators, interfaces, repositories, services, controllers, routes, tests)
-
-# Generate a standalone database entity in src/entities/
-kora g entity customer
-# Output: ✓ Generated database entity: src/entities/customer.entity.kora
-
-# Generate a standalone DTO model in src/models/
-kora g model order_payload
-# Output: ✓ Generated DTO model: src/models/order_payload.dto.kora
-
-# Generate a business service in src/services/
-kora g service payment_processor
-# Output: ✓ Generated service: src/services/payment_processor.service.kora
-
-# Generate an HTTP middleware in src/middleware/
-kora g middleware rate_guard
-# Output: ✓ Generated middleware: src/middleware/rate_guard.middleware.kora</code></pre>
-      </section>
-
+        <h2 id="docker-production-builds"><span class="section-num">116</span> Production Multi-Stage Docker Builds</h2>
+        <p>
+          Compile your Kora service into a stripped native release binary inside a builder stage and copy only the final executable into a minimal runtime stage for tiny attack surface and rapid horizontal autoscaling.
+        </p>
+      </div>
     </main>
+    <aside id="kora-toc"></aside>
   </div>
-
 </body>
 </html>

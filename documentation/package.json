@@ -1,0 +1,14 @@
+{
+  "name": "kora-documentation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official Kora Language Documentation Portal (https://www.kora-lang.org/) built with Tailwind CSS v4",
+  "scripts": {
+    "build:css": "tailwindcss -i ./css/input.css -o ./css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./css/input.css -o ./css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

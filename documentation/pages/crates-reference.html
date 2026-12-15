@@ -1,173 +1,130 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>23 Crates Workspace Reference — Kora Documentation</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>23 Workspace Crates Reference — Kora Documentation</title>
+  <meta name="description" content="Complete technical reference of all 23 modular Rust crates in the Kora-lang/kora-framework Cargo workspace: compiler frontend, codegen, runtime, ORM, HTTP, auth, LSP, and CLI.">
+  <link rel="canonical" href="https://www.kora-lang.org/pages/crates-reference.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../css/main.css">
-  <link rel="stylesheet" href="../css/layout.css">
-  <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/syntax.css">
+  <link rel="stylesheet" href="../css/tailwind.css">
+  <script defer src="../js/shell.js"></script>
+  <script defer src="../js/github-stats.js"></script>
   <script defer src="../js/app.js"></script>
+  <script defer src="../js/search-index.js"></script>
   <script defer src="../js/search.js"></script>
   <script defer src="../js/code.js"></script>
 </head>
 <body>
-
-  <!-- Top Header Navigation -->
-  <header class="top-header">
-    <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Toggle Sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
-    <a href="../index.html" class="brand">
-      <img src="../assets/logo.svg" alt="Kora Logo">
-      <span>Kora Docs</span>
-      <span class="badge badge-blue">v0.4.1 Beta</span>
-    </a>
-
-    <div class="header-center">
-      <button class="search-bar-trigger" id="search-trigger">
-        <span style="display: flex; align-items: center; gap: 0.5rem;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          Search documentation, guides, APIs...
-        </span>
-        <span class="search-shortcut">Ctrl+K</span>
-      </button>
-    </div>
-
-    <div class="header-actions">
-      <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme"></button>
-      <a href="https://github.com/Hwai-technology/kora-framework" target="_blank" class="github-link" title="GitHub Repository">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-      </a>
-    </div>
-  </header>
-
-  <!-- Shell Container -->
+  <header id="kora-header"></header>
   <div class="docs-container">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar">
-      <div class="nav-group">
-        <div class="nav-title">Getting Started</div>
-        <ul class="nav-list">
-          <li><a href="../index.html" class="nav-link">Overview & Quickstart</a></li>
-          <li><a href="language-tour.html" class="nav-link">Language Tour & Fundamentals</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Architecture & Design</div>
-        <ul class="nav-list">
-          <li><a href="oop-clean-arch.html" class="nav-link">Clean Architecture & OOP</a></li>
-          <li><a href="project-feature-templates.html" class="nav-link">Project & Feature Templates</a></li>
-          <li><a href="microservices-events.html" class="nav-link">Microservices & Events</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Core Systems & Runtime</div>
-        <ul class="nav-list">
-          <li><a href="database-orm.html" class="nav-link">Multi-Engine DB & ORM</a></li>
-          <li><a href="middleware-ecosystem.html" class="nav-link">Middleware Ecosystem</a></li>
-          <li><a href="libraries-integrations.html" class="nav-link">Essential Backend Libraries</a></li>
-          <li><a href="concurrency-streams.html" class="nav-link">Concurrency & Streams</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Security & Hardening</div>
-        <ul class="nav-list">
-          <li><a href="security-hardened-architecture.html" class="nav-link">Hardened Architecture & Audits</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Language Engineering</div>
-        <ul class="nav-list">
-          <li><a href="language-gap-analysis.html" class="nav-link">Language Gap Analysis & Roadmap</a></li>
-          <li><a href="crates-reference.html" class="nav-link">23 Crates Deep Dive</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Tooling & Ecosystem</div>
-        <ul class="nav-list">
-          <li><a href="cli-tooling.html" class="nav-link">CLI Toolchain Reference (kora)</a></li>
-          <li><a href="vscode-extension.html" class="nav-link">VS Code Extension & LSP</a></li>
-        </ul>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
+    <aside id="kora-sidebar"></aside>
     <main class="main-content">
-      <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
-        <span class="badge badge-blue">Crates Workspace</span>
-        <span class="badge badge-emerald">23 Crates</span>
+      <div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-purple">Workspace Architecture</span>
+            <span class="badge badge-blue">23 Modular Rust Crates</span>
+            <span class="badge badge-emerald">Sections 125&ndash;130</span>
+          </div>
+          <h1>23 Workspace Crates Deep Technical Reference</h1>
+          <p class="lead">
+            The entire Kora compiler, standard library, multi-engine ORM, HTTP server, language server, and CLI live in a clean, unidirectional Cargo workspace under <a href="https://github.com/Kora-lang/kora-framework/tree/main/crates" target="_blank" rel="noopener"><code>crates/</code></a> enforcing Rust Edition 2024 and <code>unsafe_code = "forbid"</code>.
+          </p>
+        </div>
+
+        <h2 id="crates-compiler-frontend"><span class="section-num">125</span> Compiler Frontend Crates (5 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities &amp; Public Types</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-span</code></td><td><code>crates/kora-span</code></td><td><code>Span</code>, <code>BytePos</code>, <code>SourceMap</code> for byte-exact source locations and line/column mapping.</td></tr>
+              <tr><td><code>kora-diagnostics</code></td><td><code>crates/kora-diagnostics</code></td><td><code>Diagnostic</code>, <code>DiagnosticBag</code>, ANSI terminal snippet renderer for <code>E0xxx</code>&ndash;<code>E5xxx</code>.</td></tr>
+              <tr><td><code>kora-lexer</code></td><td><code>crates/kora-lexer</code></td><td><code>tokenize()</code>, <code>Token</code>, <code>TokenKind</code>, decorator and character literal scanning.</td></tr>
+              <tr><td><code>kora-ast</code></td><td><code>crates/kora-ast</code></td><td>Typed AST definitions: <code>Module</code>, <code>Item</code>, <code>Stmt</code>, <code>Expr</code>, <code>TypeExpr</code>, <code>Pattern</code>.</td></tr>
+              <tr><td><code>kora-parser</code></td><td><code>crates/kora-parser</code></td><td><code>parse_module()</code>, recursive descent items, Pratt expression precedence, error recovery.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-semantic-backend"><span class="section-num">126</span> Semantic Analysis, Ownership &amp; Codegen Crates (4 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities &amp; Public Types</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-hir</code></td><td><code>crates/kora-hir</code></td><td><code>lower_and_resolve()</code>, lexical scopes, prelude symbols, <code>verify_architectural_purity()</code>.</td></tr>
+              <tr><td><code>kora-ty</code></td><td><code>crates/kora-ty</code></td><td><code>check_module()</code>, <code>TypeInferenceEngine</code>, interface conformance, single-null enforcement.</td></tr>
+              <tr><td><code>kora-ownership</code></td><td><code>crates/kora-ownership</code></td><td><code>analyze_ownership()</code>, escape analysis, <code>Arc</code> promotion, cycle detection (<code>E3001</code>).</td></tr>
+              <tr><td><code>kora-codegen</code></td><td><code>crates/kora-codegen</code></td><td><code>generate_rust()</code>, <code>compile_native()</code> emitting verified <code>#![forbid(unsafe_code)]</code> Rust.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-runtime-data"><span class="section-num">127</span> Runtime, Web, ORM &amp; Security Crates (5 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities &amp; Modules</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-runtime</code></td><td><code>crates/kora-runtime</code></td><td><code>collections</code>, <code>sync</code>, <code>stream</code>, <code>memory</code>, <code>email</code>, <code>media</code>, <code>document</code>, <code>storage</code>.</td></tr>
+              <tr><td><code>kora-http</code></td><td><code>crates/kora-http</code></td><td>Axum/Tokio HTTP engine, <code>App</code>, route tree, <code>middleware/</code> security &amp; resilience layers.</td></tr>
+              <tr><td><code>kora-orm</code></td><td><code>crates/kora-orm</code></td><td><code>dialect.rs</code>, <code>query.rs</code>, <code>transaction.rs</code>, <code>migration.rs</code>, <code>nosql.rs</code>, <code>kv.rs</code>.</td></tr>
+              <tr><td><code>kora-auth</code></td><td><code>crates/kora-auth</code></td><td>Argon2id password hashing, HMAC-SHA256 JWT tokens, RBAC guards.</td></tr>
+              <tr><td><code>kora-realtime</code></td><td><code>crates/kora-realtime</code></td><td>WebSocket upgrade handler, topic pub/sub rooms, presence state streaming.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-infra-ops"><span class="section-num">128</span> Async Queues, Observability &amp; Packaging Crates (3 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-queue</code></td><td><code>crates/kora-queue</code></td><td>Bounded priority async job queues, backoff retries, dead-letter handling.</td></tr>
+              <tr><td><code>kora-observability</code></td><td><code>crates/kora-observability</code></td><td>Structured JSON logging, atomic latency counters, Prometheus metrics, trace IDs.</td></tr>
+              <tr><td><code>kora-pkg</code></td><td><code>crates/kora-pkg</code></td><td>Distributed package registry client, SemVer dependency solver, SHA-256 <code>kora.lock</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-developer-tooling"><span class="section-num">129</span> Developer Tooling, Quality &amp; CLI Crates (6 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-fmt</code></td><td><code>crates/kora-fmt</code></td><td>AST-based canonical code formatter enforcing 4-space indentation and <code>--check</code> CI mode.</td></tr>
+              <tr><td><code>kora-lsp</code></td><td><code>crates/kora-lsp</code></td><td>JSON-RPC 2.0 Language Server Protocol daemon powering VS Code, Neovim, Helix, Emacs.</td></tr>
+              <tr><td><code>kora-testing</code></td><td><code>crates/kora-testing</code></td><td>Native assertion library and test runner executing unit &amp; load test suites with teardown.</td></tr>
+              <tr><td><code>kora-profiler</code></td><td><code>crates/kora-profiler</code></td><td>High-precision execution span profiling and allocation timeline instrumentation.</td></tr>
+              <tr><td><code>kora-bench</code></td><td><code>crates/kora-bench</code></td><td>Reproducible throughput &amp; latency benchmark suite (<code>kora bench</code>).</td></tr>
+              <tr><td><code>kora-cli</code></td><td><code>crates/kora-cli</code></td><td>Primary user binary orchestrating all subcommands, OpenAPI synthesis, and examples catalog.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-dependency-graph"><span class="section-num">130</span> Unidirectional Dependency Discipline &amp; Workspace Lints</h2>
+        <p>
+          Workspace boundaries prevent circular crate coupling: lower-level crates (<code>kora-span</code>, <code>kora-ast</code>) have zero dependencies on upper layers, while <code>Cargo.toml</code> enforces <code>unsafe_code = "forbid"</code> and <code>clippy::all = "warn"</code> globally across all 23 crates.
+        </p>
       </div>
-
-      <h1>The 23 Modular Crates of Kora</h1>
-      <p style="font-size: 1.15rem; color: var(--text-primary);">
-        The Kora framework is decomposed into 23 strictly isolated, unidirectional Rust crates ensuring modularity, blazingly fast incremental builds, and zero circular dependencies.
-      </p>
-
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Crate Name</th>
-              <th>Layer</th>
-              <th>Primary Responsibility</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><code>kora-span</code></td><td>Core</td><td>Source byte spans, file identifiers, and line/column calculation</td></tr>
-            <tr><td><code>kora-diagnostics</code></td><td>Core</td><td>Colorized error reports with primary/secondary labels</td></tr>
-            <tr><td><code>kora-ast</code></td><td>Syntax</td><td>Immutable Abstract Syntax Tree node definitions</td></tr>
-            <tr><td><code>kora-lexer</code></td><td>Syntax</td><td>Zero-copy lexical analyzer streaming tokens</td></tr>
-            <tr><td><code>kora-parser</code></td><td>Syntax</td><td>Recursive descent parser with panic recovery</td></tr>
-            <tr><td><code>kora-hir</code></td><td>Semantics</td><td>High-Level Intermediate Representation desugaring</td></tr>
-            <tr><td><code>kora-ty</code></td><td>Semantics</td><td>Hindley-Milner type checker & Clean Architecture guards</td></tr>
-            <tr><td><code>kora-ownership</code></td><td>Semantics</td><td>Affine ownership, borrow checking, and lifecycle analysis</td></tr>
-            <tr><td><code>kora-codegen</code></td><td>Backend</td><td>Emits verified, safe native Rust source code</td></tr>
-            <tr><td><code>kora-runtime</code></td><td>Runtime</td><td>Actors, mailboxes, channels, memory pools, task nurseries</td></tr>
-            <tr><td><code>kora-orm</code></td><td>Data</td><td>SQL dialects, parameterized queries, NoSQL, and Redis caching</td></tr>
-            <tr><td><code>kora-http</code></td><td>Web</td><td>High-performance HTTP server wrapper & routing engine</td></tr>
-            <tr><td><code>kora-realtime</code></td><td>Web</td><td>WebSocket pub/sub topics and presence engine</td></tr>
-            <tr><td><code>kora-queue</code></td><td>Queue</td><td>Persistent job queues with exponential backoff retries</td></tr>
-            <tr><td><code>kora-auth</code></td><td>Security</td><td>Argon2id password hashing and HMAC-SHA256 JWT tokens</td></tr>
-            <tr><td><code>kora-observability</code></td><td>Ops</td><td>OpenTelemetry structured tracing and Prometheus metrics</td></tr>
-            <tr><td><code>kora-testing</code></td><td>Testing</td><td>Built-in test assertions, mocking, and fixtures</td></tr>
-            <tr><td><code>kora-bench</code></td><td>Testing</td><td>Microbenchmark harness for runtime latency & throughput</td></tr>
-            <tr><td><code>kora-profiler</code></td><td>Ops</td><td>CPU and memory allocation profiler</td></tr>
-            <tr><td><code>kora-fmt</code></td><td>Tooling</td><td>Opinionated code formatter</td></tr>
-            <tr><td><code>kora-pkg</code></td><td>Tooling</td><td>Package and dependency manager</td></tr>
-            <tr><td><code>kora-lsp</code></td><td>Tooling</td><td>Language Server Protocol for VS Code and IDEs</td></tr>
-            <tr><td><code>kora-cli</code></td><td>Driver</td><td>Unified CLI compiler driver and developer binary</td></tr>
-          </tbody>
-        </table>
-      </div>
-
     </main>
-
-    <!-- Table of Contents Sidebar -->
-    <aside class="toc-sidebar">
-      <div class="toc-title">On This Page</div>
-      <ul class="toc-list">
-        <li><a href="#" class="toc-link">Crates Table</a></li>
-      </ul>
-    </aside>
-
+    <aside id="kora-toc"></aside>
   </div>
-
-  <!-- Search Modal -->
-  <div class="search-modal" id="search-modal">
-    <div class="search-box">
-      <div class="search-input-wrapper">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 0.75rem; color: var(--text-muted);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="text" class="search-input" id="search-input" placeholder="Search documentation, guides, and APIs...">
-      </div>
-      <div class="search-results" id="search-results"></div>
-    </div>
-  </div>
-
 </body>
 </html>

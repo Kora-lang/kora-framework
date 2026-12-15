@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>Compiler Pipeline &amp; Diagnostics Reference — Kora Documentation</title>
+  <meta name="description" content="Inside the Kora 8-stage compiler pipeline: Lexer, Pratt Parser, AST, HIR, Hindley-Milner Type Inference, Ownership Escape Analysis, Safe Rust Codegen, and E0xxx-E5xxx diagnostics.">
+  <link rel="canonical" href="https://www.kora-lang.org/pages/compiler-internals.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/tailwind.css">
+  <script defer src="../js/shell.js"></script>
+  <script defer src="../js/github-stats.js"></script>
+  <script defer src="../js/app.js"></script>
+  <script defer src="../js/search-index.js"></script>
+  <script defer src="../js/search.js"></script>
+  <script defer src="../js/code.js"></script>
+</head>
+<body>
+  <header id="kora-header"></header>
+  <div class="docs-container">
+    <aside id="kora-sidebar"></aside>
+    <main class="main-content">
+      <div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-purple">Compiler Engineering</span>
+            <span class="badge badge-blue">8-Stage Native Pipeline</span>
+            <span class="badge badge-emerald">Sections 117&ndash;124</span>
+          </div>
+          <h1>Compiler Pipeline &amp; Diagnostics Reference</h1>
+          <p class="lead">
+            An end-to-end engineering walkthrough of how Kora transforms <code>.kora</code> source text into verified, zero-unsafe native machine code &mdash; plus the complete catalog of compiler diagnostic codes (<code>E1001</code>&ndash;<code>E5004</code>).
+          </p>
+        </div>
+
+        <h2 id="stage-lexer-span"><span class="section-num">117</span> Stage 1: Lexical Analysis (<code>kora-lexer</code> &amp; <code>kora-span</code>)</h2>
+        <p>
+          <code>kora-span</code> maintains an immutable <code>SourceMap</code> mapping byte offsets (<code>BytePos</code>) to file IDs, line numbers, and columns. <code>kora-lexer</code> scans UTF-8 character streams into typed <code>Token</code> records including keywords, decorators (<code>@table</code>), character literals, and string tokens. Inspect token streams directly via <code>kora tokens file.kora</code>.
+        </p>
+
+        <h2 id="stage-parser-ast"><span class="section-num">118</span> Stage 2: Recursive Descent &amp; Pratt Parsing (<code>kora-parser</code> &amp; <code>kora-ast</code>)</h2>
+        <p>
+          <code>kora-parser</code> parses top-level items (<code>model</code>, <code>class</code>, <code>interface</code>, <code>enum</code>, <code>fn</code>, <code>import</code>) with recursive descent and expressions using Pratt operator-precedence climbing. Generic angle brackets (<code>Vector&lt;Int&gt;</code>) are disambiguated from comparison operators via lookahead, and strict recursion caps guard against malformed DoS inputs. Inspect AST output with <code>kora ast file.kora</code>.
+        </p>
+
+        <h2 id="stage-hir"><span class="section-num">119</span> Stage 3: HIR Lowering, Imports &amp; Purity Guard (<code>kora-hir</code>)</h2>
+        <p>
+          <code>kora-hir</code> lowers AST modules into a High-Level Intermediate Representation (<code>HirModule</code>), resolves lexical scopes and cross-file relative imports, registers built-in virtual modules (<code>kora/*</code>, <code>std/*</code>), and invokes <code>verify_architectural_purity</code> to enforce <code>E5001</code>&ndash;<code>E5004</code>.
+        </p>
+
+        <h2 id="stage-type-checker"><span class="section-num">120</span> Stage 4: Hindley-Milner Type Inference &amp; Conformance (<code>kora-ty</code>)</h2>
+        <p>
+          <code>kora-ty</code> runs bidirectional type inference (<code>TypeInferenceEngine</code>), resolves generic collection method signatures, verifies exhaustive <code>match</code> coverage on algebraic enums, checks interface method conformance (<code>E2002</code>), and rejects <code>undefined</code> (<code>E2003</code> / <code>E2005</code>).
+        </p>
+
+        <h2 id="stage-ownership"><span class="section-num">121</span> Stage 5: Affine Ownership &amp; Escape Analysis (<code>kora-ownership</code>)</h2>
+        <p>
+          Instead of forcing backend developers to hand-annotate Rust lifetime parameters (<code>'a</code>), <code>kora-ownership</code> performs automatic escape analysis and builds an <code>OwnershipPlan</code>: determining moves, borrows, automatic <code>Arc</code> promotion for cross-task shared state, and circular dependency rejection (<code>E3001</code>).
+        </p>
+
+        <h2 id="stage-codegen"><span class="section-num">122</span> Stage 6: Verified Safe Rust Emission (<code>kora-codegen</code>)</h2>
+        <p>
+          <code>kora-codegen::generate_rust</code> emits idiomatic, strictly safe Rust code stamped with <code>#![forbid(unsafe_code)]</code>. It lowers models into <code>serde</code> structs with <code>kebab-case</code> serialization, classes into structs + <code>impl</code> blocks, and wires HTTP routes into Axum/Tokio. Preview generated Rust anytime via <code>kora codegen file.kora</code>.
+        </p>
+
+        <h2 id="stage-llvm-binary"><span class="section-num">123</span> Stages 7 &amp; 8: Cargo/LLVM Compilation &amp; Native Execution</h2>
+        <p>
+          The generated crate is compiled inside <code>.kora-build/</code> using Cargo and LLVM optimizations, linking directly against <code>kora-runtime</code>, <code>kora-http</code>, <code>kora-orm</code>, and <code>kora-auth</code> to emit a standalone zero-GC production binary.
+        </p>
+
+        <h2 id="diagnostics-catalog"><span class="section-num">124</span> Complete Compiler Diagnostics Catalog (<code>E1001</code>&ndash;<code>E5004</code>)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Category</th>
+                <th>Description &amp; Remedy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>E1001</code></td><td>Filesystem</td><td>Source file not found; CLI detects repo examples and prints exact copy-paste path.</td></tr>
+              <tr><td><code>E1002</code></td><td>Filesystem</td><td>Provided path is a directory instead of a <code>.kora</code> file.</td></tr>
+              <tr><td><code>E1003</code></td><td>Filesystem</td><td>Permission denied or I/O error reading source file.</td></tr>
+              <tr><td><code>E1004</code></td><td>Modules</td><td>Unresolved <code>import</code> target; verify relative path or module name.</td></tr>
+              <tr><td><code>E1005</code></td><td>Toolchain / Parser</td><td>Missing <code>cargo</code> toolchain or parser recursion limit exceeded.</td></tr>
+              <tr><td><code>E2001</code></td><td>Type System</td><td>Type mismatch between expression and expected annotation or assignment.</td></tr>
+              <tr><td><code>E2002</code></td><td>Interfaces</td><td>Class implementing an interface omits a required method signature.</td></tr>
+              <tr><td><code>E2003 / E2005</code></td><td>Single-Null</td><td>Forbidden <code>undefined</code> keyword; replace with <code>null</code> or <code>Option&lt;T&gt;</code>.</td></tr>
+              <tr><td><code>E3001</code></td><td>Ownership / DI</td><td>Circular constructor dependency detected between classes.</td></tr>
+              <tr><td><code>E5001</code></td><td>Clean Arch</td><td>Executable logic or routes placed inside <code>enums/</code> directory.</td></tr>
+              <tr><td><code>E5002</code></td><td>Clean Arch</td><td>Executable server logic placed inside <code>models/</code> or <code>interfaces/</code>.</td></tr>
+              <tr><td><code>E5003</code></td><td>Clean Arch</td><td>Inline <code>model</code> or <code>enum</code> declared inside a service or controller file.</td></tr>
+              <tr><td><code>E5004</code></td><td>Clean Arch</td><td>Inline domain definitions placed inside <code>main.kora</code> entrypoint.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <aside id="kora-toc"></aside>
+  </div>
+</body>
+</html>

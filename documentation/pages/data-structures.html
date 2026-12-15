@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>Native Data Structures &amp; Collections — Kora Documentation</title>
+  <meta name="description" content="Exhaustive reference for Kora's native collections in kora-runtime: Sequential, Associative, Sets & Set Algebra, Specialized Algorithmic structures, and Big-O complexity.">
+  <link rel="canonical" href="https://www.kora-lang.org/pages/data-structures.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/tailwind.css">
+  <script defer src="../js/shell.js"></script>
+  <script defer src="../js/github-stats.js"></script>
+  <script defer src="../js/app.js"></script>
+  <script defer src="../js/search-index.js"></script>
+  <script defer src="../js/search.js"></script>
+  <script defer src="../js/code.js"></script>
+</head>
+<body>
+  <header id="kora-header"></header>
+  <div class="docs-container">
+    <aside id="kora-sidebar"></aside>
+    <main class="main-content">
+      <div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-purple">Standard Collections</span>
+            <span class="badge badge-blue">kora-runtime</span>
+            <span class="badge badge-emerald">Sections 45&ndash;52</span>
+          </div>
+          <h1>Native Data Structures &amp; Algorithmic Collections</h1>
+          <p class="lead">
+            Kora ships a production-grade library of memory-safe sequential, associative, set-algebraic, spatial, probabilistic, and caching data structures compiled directly to zero-GC Rust in <code>crates/kora-runtime/src/collections</code>.
+          </p>
+        </div>
+
+        <h2 id="sequential-structures"><span class="section-num">45</span> Sequential Collections (<code>Vector</code>, <code>VecDeque</code>, <code>LinkedList</code>, <code>CircularBuffer</code>)</h2>
+        <p>
+          Sequential containers cover contiguous growable arrays, double-ended ring buffers, stacks, FIFO queues, fixed-size compile-time arrays, and multi-dimensional numeric grids (see <code>examples/15_data_structures_sequential</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> metrics = <span class="syn-type">Vector</span>&lt;<span class="syn-type">Int</span>&gt;[<span class="syn-num">12</span>, <span class="syn-num">24</span>, <span class="syn-num">36</span>]
+metrics.<span class="syn-fn">push</span>(<span class="syn-num">48</span>)
+
+<span class="syn-kw">let</span> deque = <span class="syn-type">VecDeque</span>&lt;<span class="syn-type">String</span>&gt;()
+deque.<span class="syn-fn">push_front</span>(<span class="syn-str">"urgent"</span>)
+deque.<span class="syn-fn">push_back</span>(<span class="syn-str">"standard"</span>)
+
+<span class="syn-kw">let</span> stack = <span class="syn-type">Stack</span>&lt;<span class="syn-type">Int</span>&gt;()
+stack.<span class="syn-fn">push</span>(<span class="syn-num">100</span>)
+<span class="syn-kw">let</span> top = stack.<span class="syn-fn">pop</span>()
+
+<span class="syn-kw">let</span> ring = <span class="syn-type">CircularBuffer</span>&lt;<span class="syn-type">Float</span>&gt;(<span class="syn-num">64</span>)</code></pre>
+        </div>
+
+        <h2 id="matrix-tensor"><span class="section-num">46</span> Fixed Arrays, Matrices &amp; Tensors</h2>
+        <p>
+          For quantitative finance, telemetry grids, and AI inference gateways, Kora provides <code>FixedArray&lt;T, N&gt;</code>, <code>Matrix&lt;T&gt;</code>, and <code>Tensor&lt;T&gt;</code> with safe bounds verification and cache-friendly contiguous memory layout.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> weights = <span class="syn-type">Matrix</span>&lt;<span class="syn-type">Float</span>&gt;(<span class="syn-num">4</span>, <span class="syn-num">4</span>)
+<span class="syn-kw">let</span> embedding = <span class="syn-type">Tensor</span>&lt;<span class="syn-type">Float32</span>&gt;([<span class="syn-num">1</span>, <span class="syn-num">768</span>])</code></pre>
+        </div>
+
+        <h2 id="associative-maps"><span class="section-num">47</span> Associative Maps (<code>HashMap</code>, <code>BTreeMap</code>, <code>OrderedMap</code>, <code>MultiMap</code>, <code>BiMap</code>)</h2>
+        <p>
+          Key-value containers support map literals with inferred types as well as ordered, sorted, one-to-many, and bidirectional inverse-lookup maps (see <code>examples/16_data_structures_associative</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment">// Inferred Map Literal</span>
+<span class="syn-kw">let</span> scores = {
+    <span class="syn-str">"alpha"</span>: <span class="syn-num">98</span>,
+    <span class="syn-str">"beta"</span>: <span class="syn-num">91</span>
+}
+
+<span class="syn-kw">let</span> sortedLedger = <span class="syn-type">BTreeMap</span>&lt;<span class="syn-type">Int</span>, <span class="syn-type">String</span>&gt;()
+sortedLedger.<span class="syn-fn">insert</span>(<span class="syn-num">1001</span>, <span class="syn-str">"Settled"</span>)
+
+<span class="syn-kw">let</span> index = <span class="syn-type">MultiMap</span>&lt;<span class="syn-type">String</span>, <span class="syn-type">Int</span>&gt;()
+index.<span class="syn-fn">insert</span>(<span class="syn-str">"electronics"</span>, <span class="syn-num">401</span>)
+index.<span class="syn-fn">insert</span>(<span class="syn-str">"electronics"</span>, <span class="syn-num">402</span>)
+
+<span class="syn-kw">let</span> codeMap = <span class="syn-type">BiMap</span>&lt;<span class="syn-type">String</span>, <span class="syn-type">Int</span>&gt;()
+codeMap.<span class="syn-fn">insert</span>(<span class="syn-str">"EUR"</span>, <span class="syn-num">978</span>)</code></pre>
+        </div>
+
+        <h2 id="sets-algebra"><span class="section-num">48</span> Set Collections &amp; Set Algebra</h2>
+        <p>
+          <code>Set&lt;T&gt;</code> / <code>HashSet&lt;T&gt;</code>, <code>BTreeSet&lt;T&gt;</code>, <code>OrderedSet&lt;T&gt;</code>, <code>BitSet</code>, and <code>MultiSet&lt;T&gt;</code> ship built-in mathematical set operations: <code>union</code>, <code>intersection</code>, <code>difference</code>, <code>symmetric_difference</code>, and <code>is_subset</code> (see <code>examples/17_data_structures_sets</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> adminScopes = <span class="syn-type">Set</span>&lt;<span class="syn-type">String</span>&gt;[<span class="syn-str">"read"</span>, <span class="syn-str">"write"</span>, <span class="syn-str">"audit"</span>]
+<span class="syn-kw">let</span> userScopes = <span class="syn-type">Set</span>&lt;<span class="syn-type">String</span>&gt;[<span class="syn-str">"read"</span>, <span class="syn-str">"export"</span>]
+
+<span class="syn-kw">let</span> shared = adminScopes.<span class="syn-fn">intersection</span>(userScopes)
+<span class="syn-kw">let</span> combined = adminScopes.<span class="syn-fn">union</span>(userScopes)
+<span class="syn-kw">let</span> onlyAdmin = adminScopes.<span class="syn-fn">difference</span>(userScopes)</code></pre>
+        </div>
+
+        <h2 id="trees-tries-graphs"><span class="section-num">49</span> Tries, Radix Trees, Graphs &amp; Union-Find</h2>
+        <p>
+          Prefix matching, HTTP routing tables, dependency resolution, and network topology analysis are native runtime primitives (see <code>examples/18_data_structures_specialized</code> and <code>examples/102_graph_network_algorithms</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> routerTrie = <span class="syn-type">Trie</span>&lt;<span class="syn-type">String</span>&gt;()
+routerTrie.<span class="syn-fn">insert</span>(<span class="syn-str">"/api/v1/payments"</span>, <span class="syn-str">"PaymentHandler"</span>)
+<span class="syn-kw">let</span> matched = routerTrie.<span class="syn-fn">starts_with</span>(<span class="syn-str">"/api/v1"</span>)
+
+<span class="syn-kw">let</span> topology = <span class="syn-type">DirectedGraph</span>&lt;<span class="syn-type">String</span>&gt;()
+topology.<span class="syn-fn">add_edge</span>(<span class="syn-str">"gateway"</span>, <span class="syn-str">"billing-service"</span>)
+
+<span class="syn-kw">let</span> clusters = <span class="syn-type">DisjointSet</span>&lt;<span class="syn-type">Int</span>&gt;()</code></pre>
+        </div>
+
+        <h2 id="priority-queues-heaps"><span class="section-num">50</span> Priority Queues &amp; Binary Heaps</h2>
+        <p>
+          Task schedulers, HFT order books, and Dijkstra shortest-path engines rely on <code>PriorityQueue&lt;T&gt;</code> and <code>BinaryHeap&lt;T&gt;</code> with deterministic <code>O(log n)</code> insertion and extraction.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> jobHeap = <span class="syn-type">PriorityQueue</span>&lt;<span class="syn-type">Int</span>&gt;()
+jobHeap.<span class="syn-fn">push</span>(<span class="syn-num">10</span>)
+jobHeap.<span class="syn-fn">push</span>(<span class="syn-num">50</span>)
+jobHeap.<span class="syn-fn">push</span>(<span class="syn-num">25</span>)
+<span class="syn-kw">let</span> highest = jobHeap.<span class="syn-fn">pop</span>()</code></pre>
+        </div>
+
+        <h2 id="caches-probabilistic"><span class="section-num">51</span> Bounded Caches (<code>LRUCache</code>, <code>LFUCache</code>) &amp; <code>BloomFilter</code></h2>
+        <p>
+          Protect databases from cache stampedes and hot-key storms using bounded O(1) eviction caches and probabilistic membership filters (see <code>examples/103_bloom_cuckoo_filter_suite</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> sessionCache = <span class="syn-type">LRUCache</span>&lt;<span class="syn-type">String</span>, <span class="syn-type">String</span>&gt;()
+sessionCache.<span class="syn-fn">put</span>(<span class="syn-str">"sid_901"</span>, <span class="syn-str">"user_42"</span>)
+
+<span class="syn-kw">let</span> seenTokens = <span class="syn-type">BloomFilter</span>&lt;<span class="syn-type">String</span>&gt;()
+seenTokens.<span class="syn-fn">insert</span>(<span class="syn-str">"jti_88210"</span>)
+<span class="syn-kw">let</span> maybeRevoked = seenTokens.<span class="syn-fn">contains</span>(<span class="syn-str">"jti_88210"</span>)</code></pre>
+        </div>
+
+        <h2 id="complexity-matrix"><span class="section-num">52</span> Time &amp; Space Complexity Matrix</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Structure</th>
+                <th>Lookup</th>
+                <th>Insert</th>
+                <th>Delete</th>
+                <th>Ordering / Special Property</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Vector&lt;T&gt;</code></td><td><code>O(1)</code> by index</td><td><code>O(1)</code> amortized</td><td><code>O(1)</code> back / <code>O(n)</code> mid</td><td>Contiguous cache-local slice</td></tr>
+              <tr><td><code>VecDeque&lt;T&gt;</code></td><td><code>O(1)</code> by index</td><td><code>O(1)</code> both ends</td><td><code>O(1)</code> both ends</td><td>Double-ended ring buffer</td></tr>
+              <tr><td><code>HashMap&lt;K, V&gt;</code></td><td><code>O(1)</code> avg</td><td><code>O(1)</code> avg</td><td><code>O(1)</code> avg</td><td>Hash-partitioned unordered map</td></tr>
+              <tr><td><code>BTreeMap&lt;K, V&gt;</code></td><td><code>O(log n)</code></td><td><code>O(log n)</code></td><td><code>O(log n)</code></td><td>Sorted keys &amp; range scans</td></tr>
+              <tr><td><code>Trie&lt;T&gt;</code></td><td><code>O(L)</code> key length</td><td><code>O(L)</code></td><td><code>O(L)</code></td><td>Prefix search &amp; route matching</td></tr>
+              <tr><td><code>PriorityQueue&lt;T&gt;</code></td><td><code>O(1)</code> peek</td><td><code>O(log n)</code></td><td><code>O(log n)</code> pop</td><td>Binary max/min heap</td></tr>
+              <tr><td><code>LRUCache&lt;K, V&gt;</code></td><td><code>O(1)</code></td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Bounded least-recently-used eviction</td></tr>
+              <tr><td><code>BloomFilter&lt;T&gt;</code></td><td><code>O(k)</code> hashes</td><td><code>O(k)</code></td><td>N/A</td><td>Zero false negatives, tiny bitset</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <aside id="kora-toc"></aside>
+  </div>
+</body>
+</html>

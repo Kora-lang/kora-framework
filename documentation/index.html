@@ -1,251 +1,568 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kora Documentation — Modern Compiled Backend Language</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>Kora — Compiled Backend Language &amp; Clean Architecture Framework</title>
+  <meta name="description" content="Official portal for Kora (www.kora-lang.org): a statically typed, Rust-powered backend programming language and Clean Architecture framework with 23 crates and 103 production examples.">
+  <link rel="canonical" href="https://www.kora-lang.org/">
+  <meta property="og:title" content="Kora — Write Less. Build Faster. Run Smarter.">
+  <meta property="og:description" content="Compiled backend language uniting TypeScript ergonomics, Rust zero-GC safety, and Go concurrency across 162 documentation sections.">
+  <meta property="og:url" content="https://www.kora-lang.org/">
+  <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/syntax.css">
+  <link rel="stylesheet" href="css/tailwind.css">
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/github-stats.js"></script>
   <script defer src="js/app.js"></script>
+  <script defer src="js/search-index.js"></script>
   <script defer src="js/search.js"></script>
   <script defer src="js/code.js"></script>
 </head>
 <body>
+  <header id="kora-header"></header>
 
-  <!-- Top Header Navigation -->
-  <header class="top-header">
-    <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Toggle Sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
-    <a href="index.html" class="brand">
-      <img src="assets/logo.svg" alt="Kora Logo">
-      <span>Kora Docs</span>
-      <span class="badge badge-blue">v0.4.1 Beta</span>
-    </a>
+  <main class="flex-1">
+    <!-- Band 1: Asymmetric Full-Width Split Hero (Sharp Swiss Architectural Grid) -->
+    <section class="relative border-b border-[var(--border)] bg-blueprint">
+      <div class="bg-[var(--bg)]/92">
+        <div class="w-full px-6 sm:px-10 lg:px-14 py-16 lg:py-24">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
 
-    <div class="header-center">
-      <button class="search-bar-trigger" id="search-trigger">
-        <span style="display: flex; align-items: center; gap: 0.5rem;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          Search documentation, guides, APIs...
-        </span>
-        <span class="search-shortcut">Ctrl+K</span>
-      </button>
-    </div>
+            <!-- Hero Left Column -->
+            <div class="lg:col-span-6 flex flex-col justify-center">
+              <div class="inline-flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--accent-bright)] mb-6">
+                <span class="inline-block w-2 h-2 bg-[var(--accent)]"></span>
+                <span>KORA-LANG.ORG &middot; NATIVE RUST &amp; LLVM BACKEND</span>
+              </div>
 
-    <div class="header-actions">
-      <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme"></button>
-      <a href="https://github.com/Hwai-technology/kora-framework" target="_blank" class="github-link" title="GitHub Repository">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-      </a>
-    </div>
-  </header>
+              <h1 class="text-[2.5rem] sm:text-[3.25rem] lg:text-[3.75rem] font-extrabold tracking-[-0.04em] leading-[1.06] text-[var(--ink)] mb-6">
+                Write Less.<br>
+                Build Faster.<br>
+                <span class="text-[var(--accent-bright)]">Run Smarter.</span>
+              </h1>
 
-  <!-- Shell Container -->
-  <div class="docs-container">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar">
-      <div class="nav-group">
-        <div class="nav-title">Getting Started</div>
-        <ul class="nav-list">
-          <li><a href="index.html" class="nav-link">Overview & Quickstart</a></li>
-          <li><a href="pages/language-tour.html" class="nav-link">Language Tour & Fundamentals</a></li>
-        </ul>
-      </div>
+              <p class="text-[16px] sm:text-[17px] leading-[1.72] text-[var(--ink-secondary)] max-w-[560px] mb-9">
+                A compiled, statically typed backend language and framework unifying TypeScript ergonomics, bare-metal Rust memory safety (<code>#![forbid(unsafe_code)]</code>), and Go-style concurrency &mdash; with Clean Architecture verified at compile time.
+              </p>
 
-      <div class="nav-group">
-        <div class="nav-title">Architecture & Design</div>
-        <ul class="nav-list">
-          <li><a href="pages/oop-clean-arch.html" class="nav-link">Clean Architecture & OOP</a></li>
-          <li><a href="pages/project-feature-templates.html" class="nav-link">Project & Feature Templates</a></li>
-          <li><a href="pages/microservices-events.html" class="nav-link">Microservices & Events</a></li>
-        </ul>
-      </div>
+              <!-- Single Balanced CTA Row -->
+              <div class="flex flex-wrap items-center gap-3.5 mb-9">
+                <a href="pages/installation.html"
+                  class="inline-flex items-center gap-2 h-11 px-6 bg-[var(--accent)] text-white hover:opacity-90 hover:no-underline font-semibold text-[14px] rounded-[2px] transition-opacity">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  Install Kora
+                </a>
+                <a href="pages/language-fundamentals.html"
+                  class="inline-flex items-center gap-2 h-11 px-5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--accent)] hover:no-underline font-semibold text-[14px] rounded-[2px] transition-colors">
+                  Language Spec (162 Sections)
+                </a>
+                <a href="pages/examples-catalog.html"
+                  class="inline-flex items-center gap-2 h-11 px-5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:border-[var(--ink)] hover:no-underline font-semibold text-[14px] rounded-[2px] transition-colors">
+                  103 Examples
+                </a>
+              </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Core Systems & Runtime</div>
-        <ul class="nav-list">
-          <li><a href="pages/database-orm.html" class="nav-link">Multi-Engine DB & ORM</a></li>
-          <li><a href="pages/middleware-ecosystem.html" class="nav-link">Middleware Ecosystem</a></li>
-          <li><a href="pages/libraries-integrations.html" class="nav-link">Essential Backend Libraries</a></li>
-          <li><a href="pages/concurrency-streams.html" class="nav-link">Concurrency & Streams</a></li>
-        </ul>
-      </div>
+              <!-- Live Repository Badges Row -->
+              <div class="flex flex-wrap items-center gap-2.5 pt-6 border-t border-[var(--border)]">
+                <a href="https://github.com/Kora-lang/kora-framework/releases" target="_blank" rel="noopener">
+                  <img src="https://img.shields.io/github/v/release/Kora-lang/kora-framework?color=0047ff&label=Release&style=flat-square" alt="Latest Release" class="h-5">
+                </a>
+                <a href="https://github.com/Kora-lang/kora-framework/stargazers" target="_blank" rel="noopener">
+                  <img src="https://img.shields.io/github/stars/Kora-lang/kora-framework?color=27272a&label=Stars&style=flat-square" alt="GitHub Stars" class="h-5">
+                </a>
+                <a href="https://github.com/Kora-lang/kora-framework/network/members" target="_blank" rel="noopener">
+                  <img src="https://img.shields.io/github/forks/Kora-lang/kora-framework?color=27272a&label=Forks&style=flat-square" alt="GitHub Forks" class="h-5">
+                </a>
+                <a href="https://github.com/Kora-lang/kora-framework" target="_blank" rel="noopener">
+                  <img src="https://komarev.com/ghpvc/?username=Hwai-technology-kora-framework&label=Repository+Views&color=0047ff&style=flat-square" alt="Live Repository Views" class="h-5">
+                </a>
+                <a href="https://github.com/Kora-lang/kora-framework/blob/main/LICENSE" target="_blank" rel="noopener">
+                  <img src="https://img.shields.io/badge/License-AGPL--3.0-27272a?style=flat-square" alt="AGPL-3.0 License" class="h-5">
+                </a>
+              </div>
+            </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Security & Hardening</div>
-        <ul class="nav-list">
-          <li><a href="pages/security-hardened-architecture.html" class="nav-link">Hardened Architecture & Audits</a></li>
-        </ul>
-      </div>
+            <!-- Hero Right Column: Interactive Code Blueprint -->
+            <div class="lg:col-span-6">
+              <div class="flex items-center justify-between mb-2">
+                <h2 id="interactive-showcase" class="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)] flex items-center gap-2 m-0 border-0 p-0">
+                  <span class="section-num">03</span> Live Language Blueprint
+                </h2>
+                <span class="font-mono text-[11px] text-[var(--ink-muted)]">5 interactive modules</span>
+              </div>
+              <div class="tabs-container !m-0 shadow-none">
+                <div class="tabs-header" aria-label="Kora Language Code Showcase">
+                  <button class="tab-btn active" type="button" data-tab="http">HTTP API</button>
+                  <button class="tab-btn" type="button" data-tab="clean">Clean Arch DI</button>
+                  <button class="tab-btn" type="button" data-tab="ds">Collections</button>
+                  <button class="tab-btn" type="button" data-tab="orm">Multi-Engine ORM</button>
+                  <button class="tab-btn" type="button" data-tab="actors">Actors</button>
+                </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Language Engineering</div>
-        <ul class="nav-list">
-          <li><a href="pages/language-gap-analysis.html" class="nav-link">Language Gap Analysis & Roadmap</a></li>
-          <li><a href="pages/crates-reference.html" class="nav-link">23 Crates Deep Dive</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Tooling & Ecosystem</div>
-        <ul class="nav-list">
-          <li><a href="pages/cli-tooling.html" class="nav-link">CLI Toolchain Reference (kora)</a></li>
-          <li><a href="pages/vscode-extension.html" class="nav-link">VS Code Extension & LSP</a></li>
-        </ul>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-      <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
-        <span class="badge badge-blue">Official Documentation</span>
-        <span class="badge badge-emerald">Native Rust Codegen</span>
-      </div>
-
-      <h1>Welcome to Kora</h1>
-      <p style="font-size: 1.15rem; color: var(--text-primary); font-weight: 500;">
-        Write Less. Build Faster. Run Smarter. A compiled backend programming language and framework unifying TypeScript's approachable developer experience, Rust's bare-metal performance, and Go's clean concurrency.
-      </p>
-
-      <div class="alert alert-important">
-        <div class="alert-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-          Compiler-Guaranteed Clean Architecture
-        </div>
-        Unlike traditional dynamic frameworks where architectural rules are merely suggestions, Kora statically enforces Clean Architecture rules at compile time through codes <code>E5001</code> to <code>E5004</code>.
-      </div>
-
-      <h2 id="taste-of-kora">A Taste of Kora (10-Line Microservice)</h2>
-      <p>
-        Building a high-throughput, type-safe API with Kora requires zero boilerplate:
-      </p>
-
-      <div class="code-block">
-        <div class="code-header">
-          <span class="code-lang">kora</span>
-          <button class="copy-btn">Copy</button>
-        </div>
-        <pre><code><span class="syn-decorator">@table</span>(<span class="syn-str">"greetings"</span>)
-<span class="syn-kw">model</span> Greeting {
-    <span class="syn-decorator">@id</span>
-    id: <span class="syn-type">Int</span>
+                <div class="tab-panel active" data-panel="http">
+                  <div class="code-block">
+                    <div class="code-header">
+                      <div class="code-header-left"><span class="code-lang">kora</span><span class="code-filename">server.kora</span></div>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code><span class="syn-kw">model</span> <span class="syn-type">Greeting</span> {
     message: <span class="syn-type">String</span>
     timestamp: <span class="syn-type">Int</span>
 }
 
-<span class="syn-kw">class</span> GreetingRouter {
+<span class="syn-kw">class</span> <span class="syn-type">HealthRouter</span> {
     <span class="syn-kw">init</span>() {}
 
-    <span class="syn-kw">fn</span> registerRoutes(app: <span class="syn-type">App</span>) -> <span class="syn-type">Unit</span> {
-        get(<span class="syn-str">"/api/v1/hello"</span>, () => {
-            <span class="syn-kw">return</span> Response.json(Greeting {
-                id: <span class="syn-num">1</span>,
-                message: <span class="syn-str">"Hello from Kora!"</span>,
+    <span class="syn-kw">fn</span> <span class="syn-fn">registerRoutes</span>(app: <span class="syn-type">App</span>) -> <span class="syn-type">Unit</span> {
+        <span class="syn-fn">get</span>(<span class="syn-str">"/api/v1/hello"</span>, () => {
+            <span class="syn-kw">return</span> <span class="syn-type">Greeting</span> {
+                message: <span class="syn-str">"Hello from Kora native runtime"</span>,
                 timestamp: <span class="syn-num">1773000000</span>
-            })
+            }
         })
     }
 }
 
-<span class="syn-kw">class</span> Application {
+<span class="syn-kw">class</span> <span class="syn-type">Application</span> {
     <span class="syn-kw">init</span>() {}
-
-    <span class="syn-kw">fn</span> bootstrap() -> <span class="syn-type">Unit</span> {
-        <span class="syn-kw">let</span> app = run()
-        app.use(GreetingRouter)
-        app.listen(<span class="syn-num">7582</span>)
+    <span class="syn-kw">fn</span> <span class="syn-fn">bootstrap</span>() -> <span class="syn-type">Unit</span> {
+        <span class="syn-kw">let</span> app = <span class="syn-fn">run</span>()
+        app.<span class="syn-fn">use</span>(<span class="syn-type">HealthRouter</span>)
+        app.<span class="syn-fn">listen</span>(<span class="syn-num">7582</span>)
     }
+}</code></pre>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-panel="clean">
+                  <div class="code-block">
+                    <div class="code-header">
+                      <div class="code-header-left"><span class="code-lang">kora</span><span class="code-filename">services/user.service.kora</span></div>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code><span class="syn-kw">import</span> { <span class="syn-type">User</span> } <span class="syn-kw">from</span> <span class="syn-str">"../models/user.model"</span>
+<span class="syn-kw">import</span> { <span class="syn-type">UserRepository</span> } <span class="syn-kw">from</span> <span class="syn-str">"../interfaces/user_repository.interface"</span>
+
+<span class="syn-kw">class</span> <span class="syn-type">UserService</span> <span class="syn-kw">implements</span> <span class="syn-type">UserRepository</span> {
+    <span class="syn-kw">private</span> <span class="syn-kw">readonly</span> repo: <span class="syn-type">UserRepository</span>
+
+    <span class="syn-kw">init</span>(repo: <span class="syn-type">UserRepository</span>) {
+        <span class="syn-kw">this</span>.repo = repo
+    }
+
+    <span class="syn-kw">fn</span> <span class="syn-fn">findByEmail</span>(email: <span class="syn-type">String</span>) -> <span class="syn-type">Option</span>&lt;<span class="syn-type">User</span>&gt; {
+        <span class="syn-kw">if</span> email == <span class="syn-str">""</span> { <span class="syn-kw">return</span> <span class="syn-kw">null</span> }
+        <span class="syn-kw">return</span> <span class="syn-kw">this</span>.repo.<span class="syn-fn">findByEmail</span>(email)
+    }
+}</code></pre>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-panel="ds">
+                  <div class="code-block">
+                    <div class="code-header">
+                      <div class="code-header-left"><span class="code-lang">kora</span><span class="code-filename">collections.kora</span></div>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code><span class="syn-kw">let</span> numbers = <span class="syn-type">Vector</span>&lt;<span class="syn-type">Int</span>&gt;[<span class="syn-num">10</span>, <span class="syn-num">20</span>, <span class="syn-num">30</span>, <span class="syn-num">40</span>]
+<span class="syn-kw">let</span> setA = <span class="syn-type">Set</span>&lt;<span class="syn-type">Int</span>&gt;[<span class="syn-num">1</span>, <span class="syn-num">2</span>, <span class="syn-num">3</span>]
+<span class="syn-kw">let</span> setB = <span class="syn-type">Set</span>&lt;<span class="syn-type">Int</span>&gt;[<span class="syn-num">3</span>, <span class="syn-num">4</span>, <span class="syn-num">5</span>]
+<span class="syn-kw">let</span> common = setA.<span class="syn-fn">intersection</span>(setB)
+
+<span class="syn-kw">let</span> routes = <span class="syn-type">Trie</span>&lt;<span class="syn-type">String</span>&gt;()
+routes.<span class="syn-fn">insert</span>(<span class="syn-str">"/api/v1/orders"</span>, <span class="syn-str">"OrderController"</span>)
+
+<span class="syn-kw">let</span> cache = <span class="syn-type">LRUCache</span>&lt;<span class="syn-type">String</span>, <span class="syn-type">Int</span>&gt;()
+cache.<span class="syn-fn">put</span>(<span class="syn-str">"session_101"</span>, <span class="syn-num">3600</span>)</code></pre>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-panel="orm">
+                  <div class="code-block">
+                    <div class="code-header">
+                      <div class="code-header-left"><span class="code-lang">kora</span><span class="code-filename">entities/account.entity.kora</span></div>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code><span class="syn-decorator">@table</span>(<span class="syn-str">"accounts"</span>)
+<span class="syn-kw">pub</span> <span class="syn-kw">model</span> <span class="syn-type">AccountEntity</span> {
+    <span class="syn-decorator">@id</span> <span class="syn-decorator">@unique</span>
+    id: <span class="syn-type">Int64</span>
+
+    <span class="syn-decorator">@unique</span> <span class="syn-decorator">@index</span> <span class="syn-decorator">@email</span>
+    email: <span class="syn-type">String</span>
+
+    <span class="syn-decorator">@min</span>(<span class="syn-num">0</span>)
+    balanceCents: <span class="syn-type">Int64</span>
+
+    <span class="syn-decorator">@default</span>(<span class="syn-str">"active"</span>)
+    status: <span class="syn-type">String</span>
+}</code></pre>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-panel="actors">
+                  <div class="code-block">
+                    <div class="code-header">
+                      <div class="code-header-left"><span class="code-lang">kora</span><span class="code-filename">actors/ledger.actor.kora</span></div>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code><span class="syn-kw">enum</span> <span class="syn-type">LedgerCommand</span> {
+    <span class="syn-type">Credit</span>(<span class="syn-type">Int</span>)
+    <span class="syn-type">Debit</span>(<span class="syn-type">Int</span>)
+    <span class="syn-type">Snapshot</span>
 }
 
-<span class="syn-kw">let</span> app = Application()
-app.bootstrap()</code></pre>
-      </div>
+<span class="syn-kw">class</span> <span class="syn-type">LedgerActor</span> {
+    <span class="syn-kw">private</span> <span class="syn-kw">var</span> balance: <span class="syn-type">Int</span>
+    <span class="syn-kw">init</span>(initial: <span class="syn-type">Int</span>) { <span class="syn-kw">this</span>.balance = initial }
 
-      <h2 id="documentation-chapters">Explore Documentation Chapters</h2>
-      <div class="cards-grid">
-        <a href="pages/language-tour.html" class="card">
-          <div class="card-icon">🚀</div>
-          <div class="card-title">Language Tour</div>
-          <div class="card-desc">Master variables, Hindley-Milner type inference, pattern matching, closures, algebraic enums, and control flow.</div>
-        </a>
+    <span class="syn-kw">fn</span> <span class="syn-fn">handle</span>(cmd: <span class="syn-type">LedgerCommand</span>) -> <span class="syn-type">Int</span> {
+        <span class="syn-kw">return</span> <span class="syn-kw">match</span> cmd {
+            <span class="syn-type">LedgerCommand</span>.Credit(a) => { <span class="syn-kw">this</span>.balance += a; <span class="syn-kw">this</span>.balance },
+            <span class="syn-type">LedgerCommand</span>.Debit(a) => { <span class="syn-kw">this</span>.balance -= a; <span class="syn-kw">this</span>.balance },
+            <span class="syn-type">LedgerCommand</span>.Snapshot => <span class="syn-kw">this</span>.balance,
+        }
+    }
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-        <a href="pages/oop-clean-arch.html" class="card">
-          <div class="card-icon">🏛️</div>
-          <div class="card-title">Clean Architecture & OOP</div>
-          <div class="card-desc">Understand Model-Class segregation, compile-time DI, interface contracts, and the E5001-E5004 diagnostic guard suite.</div>
-        </a>
-
-        <a href="pages/database-orm.html" class="card">
-          <div class="card-icon">🗄️</div>
-          <div class="card-title">Multi-Engine Database ORM</div>
-          <div class="card-desc">Relational SQL (@table), NoSQL Document Collections (@collection), Redis Caching, and automated migrations.</div>
-        </a>
-
-        <a href="pages/concurrency-streams.html" class="card">
-          <div class="card-icon">⚡</div>
-          <div class="card-title">Concurrency & Streams</div>
-          <div class="card-desc">Actor model message passing (tell & ask), bounded MPSC channels, broadcast event distribution, and stream folding.</div>
-        </a>
-
-        <a href="pages/cli-tooling.html" class="card">
-          <div class="card-icon">🛠️</div>
-          <div class="card-title">CLI & Compiler Driver</div>
-          <div class="card-desc">Comprehensive reference for kora create, check, run, build, fmt, swagger, and the 8-stage compiler pipeline.</div>
-        </a>
-
-        <a href="pages/crates-reference.html" class="card">
-          <div class="card-icon">📦</div>
-          <div class="card-title">23 Crates Deep Dive</div>
-          <div class="card-desc">Architectural specifications, source boundaries, and public APIs of all 23 crates in the workspace.</div>
-        </a>
-
-        <a href="pages/language-gap-analysis.html" class="card">
-          <div class="card-icon">🎯</div>
-          <div class="card-title">Language Gap Analysis</div>
-          <div class="card-desc">Detailed technical evaluation of language features, memory model, standard library, and P0-P3 evolution roadmap.</div>
-        </a>
-      </div>
-
-      <h2 id="getting-started">Installation in Seconds</h2>
-      <p>Install Kora globally with a single shell command:</p>
-
-      <div class="code-block">
-        <div class="code-header">
-          <span class="code-lang">bash</span>
-          <button class="copy-btn">Copy</button>
+          </div>
         </div>
-        <pre><code><span class="syn-comment"># Linux & macOS</span>
-curl -fsSL https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/install.sh | bash
-
-<span class="syn-comment"># Windows (PowerShell)</span>
-irm https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/install.ps1 | iex</code></pre>
       </div>
-    </main>
+    </section>
 
-    <!-- Table of Contents Sidebar -->
-    <aside class="toc-sidebar">
-      <div class="toc-title">On This Page</div>
-      <ul class="toc-list">
-        <li><a href="#taste-of-kora" class="toc-link">A Taste of Kora</a></li>
-        <li><a href="#documentation-chapters" class="toc-link">Documentation Chapters</a></li>
-        <li><a href="#getting-started" class="toc-link">Quick Installation</a></li>
-      </ul>
-    </aside>
+    <!-- Band 2: Section 01 — Perfectly Balanced 6-Column Live Telemetry Strip (with Live Repository Views) -->
+    <section class="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+      <div class="w-full px-6 sm:px-10 lg:px-14 py-10">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-0">
+          <h2 id="live-telemetry" class="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink-muted)] flex items-center gap-2.5 m-0 border-0 p-0">
+            <span class="section-num">01</span> Live Telemetry &mdash; github.com/Kora-lang/kora-framework
+          </h2>
+          <a href="https://github.com/Kora-lang/kora-framework" target="_blank" rel="noopener" class="font-mono text-[12px] font-semibold text-[var(--accent-bright)]">Open Repository &rarr;</a>
+        </div>
 
-  </div>
-
-  <!-- Search Modal -->
-  <div class="search-modal" id="search-modal">
-    <div class="search-box">
-      <div class="search-input-wrapper">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 0.75rem; color: var(--text-muted);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="text" class="search-input" id="search-input" placeholder="Search documentation, guides, and APIs...">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-[var(--border)] border border-[var(--border)]">
+          <a href="https://github.com/Kora-lang/kora-framework" target="_blank" rel="noopener" class="bg-[var(--bg)] p-6 hover:bg-[var(--bg-subtle)] hover:no-underline flex flex-col justify-between">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] flex items-center gap-2 mb-2.5">
+              <span class="w-1.5 h-1.5 bg-[var(--accent)]"></span> Repository Views
+            </div>
+            <div class="my-1">
+              <img src="https://komarev.com/ghpvc/?username=Hwai-technology-kora-framework&label=Views&color=0047ff&style=flat-square" alt="Live Repository Views" class="h-6">
+            </div>
+            <div class="font-mono text-[11px] text-[var(--ink-muted)] mt-2">Live visitor counter</div>
+          </a>
+          <div class="bg-[var(--bg)] p-6 flex flex-col justify-between">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] flex items-center gap-2 mb-2">
+              <span class="w-1.5 h-1.5 bg-[var(--accent)]"></span> GitHub Stars
+            </div>
+            <div class="font-mono text-[28px] font-extrabold tracking-tight text-[var(--ink)]" data-gh="stars">--</div>
+            <div class="font-mono text-[11px] text-[var(--ink-muted)] mt-1.5">Live API count</div>
+          </div>
+          <div class="bg-[var(--bg)] p-6 flex flex-col justify-between">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] flex items-center gap-2 mb-2">
+              <span class="w-1.5 h-1.5 bg-[var(--accent)]"></span> Forks
+            </div>
+            <div class="font-mono text-[28px] font-extrabold tracking-tight text-[var(--ink)]" data-gh="forks">--</div>
+            <div class="font-mono text-[11px] text-[var(--ink-muted)] mt-1.5">Community clones</div>
+          </div>
+          <div class="bg-[var(--bg)] p-6 flex flex-col justify-between">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-2">Latest Release</div>
+            <div class="font-mono text-[28px] font-extrabold tracking-tight text-[var(--accent-bright)]" data-gh="release">v0.18.0</div>
+            <div class="font-mono text-[11px] text-[var(--ink-muted)] mt-1.5" data-gh="updated">Active main</div>
+          </div>
+          <div class="bg-[var(--bg)] p-6 flex flex-col justify-between">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-2">Rust Crates</div>
+            <div class="font-mono text-[28px] font-extrabold tracking-tight text-[var(--ink)]">23</div>
+            <div class="font-mono text-[11px] text-[var(--ink-muted)] mt-1.5">0% unsafe code</div>
+          </div>
+          <div class="bg-[var(--bg)] p-6 flex flex-col justify-between">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-2">Examples</div>
+            <div class="font-mono text-[28px] font-extrabold tracking-tight text-[var(--ink)]">103</div>
+            <div class="font-mono text-[11px] text-[var(--ink-muted)] mt-1.5">10 industry domains</div>
+          </div>
+        </div>
       </div>
-      <div class="search-results" id="search-results"></div>
-    </div>
-  </div>
+    </section>
 
+    <!-- Band 3: Section 02 & 03 — Core Guarantees (Exact 3x2 Hairline Matrix) -->
+    <section class="border-b border-[var(--border)]">
+      <div class="w-full px-6 sm:px-10 lg:px-14 py-20">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--accent-bright)] mb-2">Engineering Invariants</div>
+            <h2 id="core-philosophy" class="text-[28px] font-extrabold tracking-tight text-[var(--ink)] flex items-center gap-3 m-0 border-0 p-0">
+              <span class="section-num">02</span> Six Non-Negotiable Compiler Guarantees
+            </h2>
+          </div>
+          <a href="pages/oop-clean-arch.html" class="font-mono text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink)]">Read Clean Architecture Spec &rarr;</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border)] border border-[var(--border)]">
+          <div class="bg-[var(--bg)] p-7">
+            <div class="font-mono text-[11px] text-[var(--accent-bright)] mb-3">01 / ARCHITECTURE</div>
+            <h3 class="text-[16px] font-bold text-[var(--ink)] mb-2.5">Compiler-Enforced Clean Architecture</h3>
+            <p class="text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">Rules <code>E5001</code>&ndash;<code>E5004</code> verify layer boundaries statically. Enums, models, interfaces, services, and routers stay strictly decoupled on every build.</p>
+          </div>
+          <div class="bg-[var(--bg)] p-7">
+            <div class="font-mono text-[11px] text-[var(--accent-bright)] mb-3">02 / SAFETY</div>
+            <h3 class="text-[16px] font-bold text-[var(--ink)] mb-2.5">Zero GC &amp; Zero Unsafe Rust</h3>
+            <p class="text-[13.5px] leading-relaxed text-[var(--ink-secondary)]"><code>kora-codegen</code> lowers every module into verified <code>#![forbid(unsafe_code)]</code> native Rust compiled by LLVM with deterministic memory ownership.</p>
+          </div>
+          <div class="bg-[var(--bg)] p-7">
+            <div class="font-mono text-[11px] text-[var(--accent-bright)] mb-3">03 / TYPE SYSTEM</div>
+            <h3 class="text-[16px] font-bold text-[var(--ink)] mb-2.5">Single-Null Discipline</h3>
+            <p class="text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">Absence is expressed strictly via <code>null</code> and <code>Option&lt;T&gt;</code>. Writing <code>undefined</code> is rejected at compile time (<code>E2003</code> / <code>E2005</code>).</p>
+          </div>
+          <div class="bg-[var(--bg)] p-7">
+            <div class="font-mono text-[11px] text-[var(--accent-bright)] mb-3">04 / DATA LAYER</div>
+            <h3 class="text-[16px] font-bold text-[var(--ink)] mb-2.5">Multi-Engine ORM Suite</h3>
+            <p class="text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">Unified <code>kora-orm</code> crate supporting PostgreSQL, MySQL, SQLite, Spanner SQL dialects, MongoDB NoSQL <code>DocumentStore</code>, and Redis <code>KeyValueStore</code>.</p>
+          </div>
+          <div class="bg-[var(--bg)] p-7">
+            <div class="font-mono text-[11px] text-[var(--accent-bright)] mb-3">05 / CONCURRENCY</div>
+            <h3 class="text-[16px] font-bold text-[var(--ink)] mb-2.5">Actors, Channels &amp; Streams</h3>
+            <p class="text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">Isolated actor mailboxes (<code>tell</code> / <code>ask</code>), bounded MPSC and broadcast channels, lazy stream pipelines, and bump-allocated memory arenas.</p>
+          </div>
+          <div class="bg-[var(--bg)] p-7">
+            <div class="font-mono text-[11px] text-[var(--accent-bright)] mb-3">06 / API CONTRACTS</div>
+            <h3 class="text-[16px] font-bold text-[var(--ink)] mb-2.5">Zero-Config OpenAPI 3.1</h3>
+            <p class="text-[13.5px] leading-relaxed text-[var(--ink-secondary)]"><code>kora swagger</code> inspects AST routes, DTOs, and algebraic enums to generate <code>openapi.json</code> and Swagger UI automatically with <code>kebab-case</code> payloads.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Section 04 — Cross-Platform Installation Strip -->
+    <section class="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+      <div class="w-full px-6 sm:px-10 lg:px-14 py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div class="lg:col-span-5">
+            <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--accent-bright)] mb-2">Toolchain Setup</div>
+            <h2 id="quick-install" class="text-[28px] font-extrabold tracking-tight text-[var(--ink)] flex items-center gap-3 m-0 border-0 p-0 mb-4">
+              <span class="section-num">04</span> Cross-Platform Installation
+            </h2>
+            <p class="text-[14.5px] leading-relaxed text-[var(--ink-secondary)] mb-5">
+              Install the native Kora compiler, CLI driver, Bash/Zsh/Fish shell completions, Linux MIME associations, and VS Code / Antigravity IDE extension in a single command.
+            </p>
+            <a href="pages/installation.html"
+              class="inline-flex items-center gap-2 h-9 px-4 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--accent)] hover:no-underline font-mono text-[12px] font-semibold rounded-[2px]">
+              Full 12-Section Installation Guide &rarr;
+            </a>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="tabs-container !m-0">
+              <div class="tabs-header" aria-label="Operating System Installers">
+                <button class="tab-btn active" type="button" data-tab="os-unix">Linux &amp; macOS</button>
+                <button class="tab-btn" type="button" data-tab="os-win">Windows PowerShell</button>
+                <button class="tab-btn" type="button" data-tab="os-appimage">Linux AppImage</button>
+                <button class="tab-btn" type="button" data-tab="os-docker">Docker GHCR</button>
+                <button class="tab-btn" type="button" data-tab="os-cargo">Cargo Source</button>
+              </div>
+              <div class="tab-panel active" data-panel="os-unix">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" type="button">Copy</button></div>
+                  <pre><code>curl -fsSL https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.sh | bash
+kora doctor</code></pre>
+                </div>
+              </div>
+              <div class="tab-panel" data-panel="os-win">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">powershell</span><button class="copy-btn" type="button">Copy</button></div>
+                  <pre><code>irm https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.ps1 | iex
+kora doctor</code></pre>
+                </div>
+              </div>
+              <div class="tab-panel" data-panel="os-appimage">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" type="button">Copy</button></div>
+                  <pre><code>curl -LO https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-linux-x86_64.AppImage
+chmod +x kora-latest-linux-x86_64.AppImage &amp;&amp; ./kora-latest-linux-x86_64.AppImage doctor</code></pre>
+                </div>
+              </div>
+              <div class="tab-panel" data-panel="os-docker">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" type="button">Copy</button></div>
+                  <pre><code>docker pull ghcr.io/kora-lang/kora:latest
+docker run --rm -it -v "$(pwd):/workspace" ghcr.io/kora-lang/kora:latest doctor</code></pre>
+                </div>
+              </div>
+              <div class="tab-panel" data-panel="os-cargo">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" type="button">Copy</button></div>
+                  <pre><code>git clone https://github.com/Kora-lang/kora-framework.git &amp;&amp; cd kora-framework
+cargo install --path crates/kora-cli &amp;&amp; kora --version</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5: Section 05 — 8-Stage Compiler Pipeline (Exact 4x2 Grid) -->
+    <section class="border-b border-[var(--border)]">
+      <div class="w-full px-6 sm:px-10 lg:px-14 py-20">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--accent-bright)] mb-2">Native Compilation</div>
+            <h2 id="compiler-pipeline-overview" class="text-[28px] font-extrabold tracking-tight text-[var(--ink)] flex items-center gap-3 m-0 border-0 p-0">
+              <span class="section-num">05</span> The 8-Stage Compiler Pipeline
+            </h2>
+          </div>
+          <a href="pages/compiler-internals.html" class="font-mono text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink)]">Compiler Internals &amp; Diagnostics &rarr;</a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--border)] border border-[var(--border)]">
+          <div class="bg-[var(--bg)] p-5 border-t-2 border-t-[var(--accent)]">
+            <div class="font-mono text-[11px] font-bold text-[var(--accent-bright)] mb-1">STAGE 01</div>
+            <div class="font-bold text-[15px] text-[var(--ink)] mb-1.5">kora-lexer &amp; kora-span</div>
+            <div class="text-[13px] text-[var(--ink-secondary)]">Zero-copy UTF-8 tokenization with exact byte spans.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5 border-t-2 border-t-[var(--accent)]">
+            <div class="font-mono text-[11px] font-bold text-[var(--accent-bright)] mb-1">STAGE 02</div>
+            <div class="font-bold text-[15px] text-[var(--ink)] mb-1.5">kora-parser</div>
+            <div class="text-[13px] text-[var(--ink-secondary)]">Recursive descent items + Pratt expression precedence.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5 border-t-2 border-t-[var(--accent)]">
+            <div class="font-mono text-[11px] font-bold text-[var(--accent-bright)] mb-1">STAGE 03</div>
+            <div class="font-bold text-[15px] text-[var(--ink)] mb-1.5">kora-ast &amp; kora-hir</div>
+            <div class="text-[13px] text-[var(--ink-secondary)]">AST lowering, import graph, E5001&ndash;E5004 purity guard.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5 border-t-2 border-t-[var(--accent)]">
+            <div class="font-mono text-[11px] font-bold text-[var(--accent-bright)] mb-1">STAGE 04</div>
+            <div class="font-bold text-[15px] text-[var(--ink)] mb-1.5">kora-ty</div>
+            <div class="text-[13px] text-[var(--ink-secondary)]">Bidirectional Hindley-Milner inference &amp; single-null checks.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5 border-t-2 border-t-[var(--border-strong)]">
+            <div class="font-mono text-[11px] font-bold text-[var(--accent-bright)] mb-1">STAGE 05</div>
+            <div class="font-bold text-[15px] text-[var(--ink)] mb-1.5">kora-ownership</div>
+            <div class="text-[13px] text-[var(--ink-secondary)]">Escape analysis, Arc promotion, cycle check (E3001).</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5 border-t-2 border-t-[var(--border-strong)]">
+            <div class="font-mono text-[11px] font-bold text-[var(--accent-bright)] mb-1">STAGE 06</div>
+            <div class="font-bold text-[15px] text-[var(--ink)] mb-1.5">kora-codegen</div>
+            <div class="text-[13px] text-[var(--ink-secondary)]">Emits safe <code>#![forbid(unsafe_code)]</code> Rust source.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5 border-t-2 border-t-[var(--border-strong)]">
+            <div class="font-mono text-[11px] font-bold text-[var(--accent-bright)] mb-1">STAGE 07</div>
+            <div class="font-bold text-[15px] text-[var(--ink)] mb-1.5">Cargo &amp; LLVM</div>
+            <div class="text-[13px] text-[var(--ink-secondary)]">Native release optimization inside <code>.kora-build/</code>.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5 border-t-2 border-t-[var(--border-strong)]">
+            <div class="font-mono text-[11px] font-bold text-[var(--accent-bright)] mb-1">STAGE 08</div>
+            <div class="font-bold text-[15px] text-[var(--ink)] mb-1.5">kora-runtime</div>
+            <div class="text-[13px] text-[var(--ink-secondary)]">Zero-GC execution with Tokio, ORM pools &amp; telemetry.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 6: Section 06 — Complete 20-Chapter Documentation Directory (Exact 4x5 Grid = 20 items!) -->
+    <section class="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+      <div class="w-full px-6 sm:px-10 lg:px-14 py-20">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--accent-bright)] mb-2">Complete Reference</div>
+            <h2 id="documentation-map" class="text-[28px] font-extrabold tracking-tight text-[var(--ink)] flex items-center gap-3 m-0 border-0 p-0">
+              <span class="section-num">06</span> 20 Deep Documentation Chapters (162 Sections)
+            </h2>
+          </div>
+          <span class="font-mono text-[12px] text-[var(--ink-muted)]">Press Ctrl+K anywhere to search all 162 sections</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--border)] border border-[var(--border)]">
+          <a href="pages/installation.html" class="card"><div class="card-title">Installation &amp; Setup</div><div class="card-desc">Linux, macOS, Windows, AppImage, Docker, Cargo, npm, completions, doctor.</div><div class="card-meta"><span>SEC 09-20</span><span>12 sections</span></div></a>
+          <a href="pages/language-fundamentals.html" class="card"><div class="card-title">Fundamentals &amp; Types</div><div class="card-desc">Grammar, let/var, exact bit widths, Hindley-Milner inference, Single-Null.</div><div class="card-meta"><span>SEC 21-28</span><span>8 sections</span></div></a>
+          <a href="pages/control-flow-functions.html" class="card"><div class="card-title">Control Flow &amp; Match</div><div class="card-desc">Loops, closures, algebraic enums, exhaustive match, Result, generics, imports.</div><div class="card-meta"><span>SEC 29-36</span><span>8 sections</span></div></a>
+          <a href="pages/oop-clean-arch.html" class="card"><div class="card-title">Clean Architecture &amp; OOP</div><div class="card-desc">Model/class/interface segregation, decorators, DI, E5001-E5004, kebab-case.</div><div class="card-meta"><span>SEC 37-44</span><span>8 sections</span></div></a>
+          <a href="pages/data-structures.html" class="card"><div class="card-title">Native Data Structures</div><div class="card-desc">Vector, HashMap, BTreeMap, BiMap, Set algebra, Trie, Graph, Bloom, LRU.</div><div class="card-meta"><span>SEC 45-52</span><span>8 sections</span></div></a>
+          <a href="pages/http-routing-openapi.html" class="card"><div class="card-title">HTTP &amp; OpenAPI 3.1</div><div class="card-desc">kora-http Axum/Tokio server, port 7582, DTO defense, auto Swagger UI.</div><div class="card-meta"><span>SEC 53-60</span><span>8 sections</span></div></a>
+          <a href="pages/middleware-ecosystem.html" class="card"><div class="card-title">Middleware Ecosystem</div><div class="card-desc">HSTS/CSP headers, CORS, sliding-window limiter, circuit breaker, traces.</div><div class="card-meta"><span>SEC 61-67</span><span>7 sections</span></div></a>
+          <a href="pages/database-orm.html" class="card"><div class="card-title">Multi-Engine DB &amp; ORM</div><div class="card-desc">PostgreSQL, MySQL, SQLite, Spanner, MongoDB DocumentStore, Redis KV.</div><div class="card-meta"><span>SEC 68-75</span><span>8 sections</span></div></a>
+          <a href="pages/libraries-integrations.html" class="card"><div class="card-title">Runtime Libraries</div><div class="card-desc">SMTP email, media/image pipeline, PDF, Excel/CSV, S3, observability, bench.</div><div class="card-meta"><span>SEC 76-82</span><span>7 sections</span></div></a>
+          <a href="pages/concurrency-streams.html" class="card"><div class="card-title">Actors &amp; Streams</div><div class="card-desc">Tokio tasks, tell/ask mailboxes, MPSC/broadcast, streams, arenas, queues.</div><div class="card-meta"><span>SEC 83-90</span><span>8 sections</span></div></a>
+          <a href="pages/realtime-websockets.html" class="card"><div class="card-title">Realtime &amp; WebSockets</div><div class="card-desc">kora-realtime sockets, topic rooms, presence, IoT telemetry, CRDT, WebRTC.</div><div class="card-meta"><span>SEC 91-96</span><span>6 sections</span></div></a>
+          <a href="pages/microservices-events.html" class="card"><div class="card-title">Microservices &amp; Events</div><div class="card-desc">Modular monoliths, API Gateway, Outbox, SAGA, Raft consensus, K8s.</div><div class="card-meta"><span>SEC 97-103</span><span>7 sections</span></div></a>
+          <a href="pages/security-hardened-architecture.html" class="card"><div class="card-title">Security &amp; Hardening</div><div class="card-desc">Argon2id, HMAC-SHA256 JWT, Zero-Trust, CWE-22, XSS/CRLF, CodeQL.</div><div class="card-meta"><span>SEC 104-110</span><span>7 sections</span></div></a>
+          <a href="pages/project-feature-templates.html" class="card"><div class="card-title">Project Templates</div><div class="card-desc">Standard tree, entities vs models, feature slices, CLI generators, Docker.</div><div class="card-meta"><span>SEC 111-116</span><span>6 sections</span></div></a>
+          <a href="pages/compiler-internals.html" class="card"><div class="card-title">Compiler &amp; Error Codes</div><div class="card-desc">Deep dive into all 8 compiler stages and full E1001-E5004 diagnostic table.</div><div class="card-meta"><span>SEC 117-124</span><span>8 sections</span></div></a>
+          <a href="pages/crates-reference.html" class="card"><div class="card-title">23 Workspace Crates</div><div class="card-desc">Complete specification of all 23 crates under crates/ and dependency graph.</div><div class="card-meta"><span>SEC 125-130</span><span>6 sections</span></div></a>
+          <a href="pages/language-gap-analysis.html" class="card"><div class="card-title">Testing &amp; Roadmap</div><div class="card-desc">Unit &amp; load testing with teardown, honest gap analysis, P0-P3 roadmap.</div><div class="card-meta"><span>SEC 131-135</span><span>5 sections</span></div></a>
+          <a href="pages/cli-tooling.html" class="card"><div class="card-title">CLI &amp; Package Manager</div><div class="card-desc">kora run, watch, check, build, fmt, test, db, swagger, pkg, example, doctor.</div><div class="card-meta"><span>SEC 136-145</span><span>10 sections</span></div></a>
+          <a href="pages/vscode-extension.html" class="card"><div class="card-title">IDE, LSP &amp; AI Agent</div><div class="card-desc">VS Code/Antigravity AI Agent, Ollama, GitHub Models, kora-lsp, Neovim.</div><div class="card-meta"><span>SEC 146-152</span><span>7 sections</span></div></a>
+          <a href="pages/examples-catalog.html" class="card"><div class="card-title">103 Production Examples</div><div class="card-desc">Searchable catalog across FinTech, Healthcare, Cloud, IoT, AI/RAG, Storage.</div><div class="card-meta"><span>SEC 153-162</span><span>10 sections</span></div></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 7: Sections 07 & 08 — Status Matrix & Official Links -->
+    <section class="border-b border-[var(--border)]">
+      <div class="w-full px-6 sm:px-10 lg:px-14 py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div class="lg:col-span-8">
+            <h2 id="implementation-matrix" class="text-[22px] font-bold tracking-tight text-[var(--ink)] flex items-center gap-3 m-0 border-0 p-0 mb-5">
+              <span class="section-num">07</span> Platform Implementation Matrix
+            </h2>
+            <div class="table-wrapper !m-0">
+              <table>
+                <thead>
+                  <tr><th>Subsystem</th><th>Workspace Crates</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Compiler Frontend</strong></td><td><code>kora-lexer</code>, <code>kora-parser</code>, <code>kora-ast</code>, <code>kora-hir</code></td><td><span class="status-pill"><span class="status-dot status-dot-green"></span>Ready</span></td></tr>
+                  <tr><td><strong>Types &amp; Ownership</strong></td><td><code>kora-ty</code>, <code>kora-ownership</code>, <code>kora-codegen</code></td><td><span class="status-pill"><span class="status-dot status-dot-green"></span>Ready</span></td></tr>
+                  <tr><td><strong>Runtime &amp; Collections</strong></td><td><code>kora-runtime</code>, <code>kora-queue</code>, <code>kora-realtime</code></td><td><span class="status-pill"><span class="status-dot status-dot-green"></span>Ready</span></td></tr>
+                  <tr><td><strong>Web, ORM &amp; Auth</strong></td><td><code>kora-http</code>, <code>kora-orm</code>, <code>kora-auth</code></td><td><span class="status-pill"><span class="status-dot status-dot-green"></span>Ready</span></td></tr>
+                  <tr><td><strong>Tooling &amp; Telemetry</strong></td><td><code>kora-cli</code>, <code>kora-lsp</code>, <code>kora-fmt</code>, <code>kora-pkg</code>, <code>kora-observability</code></td><td><span class="status-pill"><span class="status-dot status-dot-green"></span>Ready</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4">
+            <h2 id="community-ecosystem" class="text-[22px] font-bold tracking-tight text-[var(--ink)] flex items-center gap-3 m-0 border-0 p-0 mb-5">
+              <span class="section-num">08</span> Official Endpoints
+            </h2>
+            <div class="border border-[var(--border)] bg-[var(--bg-subtle)] divide-y divide-[var(--border)]">
+              <a href="https://www.kora-lang.org/" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3.5 hover:bg-[var(--bg-surface)] hover:no-underline">
+                <span class="text-[13.5px] font-semibold text-[var(--ink)]">Official Website</span>
+                <span class="font-mono text-[12px] text-[var(--accent-bright)]">kora-lang.org</span>
+              </a>
+              <a href="https://github.com/Kora-lang/kora-framework" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3.5 hover:bg-[var(--bg-surface)] hover:no-underline">
+                <span class="text-[13.5px] font-semibold text-[var(--ink)]">GitHub Repository</span>
+                <span class="font-mono text-[12px] text-[var(--accent-bright)]">Kora-lang/kora-framework</span>
+              </a>
+              <a href="https://github.com/Kora-lang/kora-framework/releases" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3.5 hover:bg-[var(--bg-surface)] hover:no-underline">
+                <span class="text-[13.5px] font-semibold text-[var(--ink)]">Releases &amp; Binaries</span>
+                <span class="font-mono text-[12px] text-[var(--ink-secondary)]" data-gh="release">v0.18.0</span>
+              </a>
+              <a href="https://github.com/Kora-lang/kora-framework/discussions" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3.5 hover:bg-[var(--bg-surface)] hover:no-underline">
+                <span class="text-[13.5px] font-semibold text-[var(--ink)]">Discussions &amp; RFCs</span>
+                <span class="font-mono text-[12px] text-[var(--ink-secondary)]">Community</span>
+              </a>
+              <a href="https://github.com/Kora-lang/kora-framework/blob/main/LICENSE" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3.5 hover:bg-[var(--bg-surface)] hover:no-underline">
+                <span class="text-[13.5px] font-semibold text-[var(--ink)]">Open-Source License</span>
+                <span class="font-mono text-[12px] text-[var(--ink-secondary)]">AGPL-3.0</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="kora-landing-footer" class="bg-[var(--bg-subtle)]"></footer>
 </body>
 </html>

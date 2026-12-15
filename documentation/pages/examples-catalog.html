@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>103 Production Examples Catalog — Kora Documentation</title>
+  <meta name="description" content="Interactive searchable catalog of all 103 official Kora production examples across 10 industry domains with CLI commands and direct links to Kora-lang/kora-framework.">
+  <link rel="canonical" href="https://www.kora-lang.org/pages/examples-catalog.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/tailwind.css">
+  <script defer src="../js/shell.js"></script>
+  <script defer src="../js/github-stats.js"></script>
+  <script defer src="../js/app.js"></script>
+  <script defer src="../js/search-index.js"></script>
+  <script defer src="../js/search.js"></script>
+  <script defer src="../js/code.js"></script>
+</head>
+<body>
+  <header id="kora-header"></header>
+  <div class="docs-container">
+    <aside id="kora-sidebar"></aside>
+    <main class="main-content">
+      <div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Official Reference Matrix</span>
+            <span class="badge badge-emerald">103 Production Projects</span>
+            <span class="badge badge-purple">Sections 153&ndash;162</span>
+          </div>
+          <h1>103 Production Examples Catalog</h1>
+          <p class="lead">
+            Every example in <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples" target="_blank" rel="noopener"><code>examples/</code></a> is a self-contained, compiler-verified Clean Architecture project covering real-world backends across 10 engineering domains. Filter interactively below or run any project directly with <code>kora run</code>.
+          </p>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="example-filter-input" class="filter-input" placeholder="Filter 103 projects by name, domain, or technology (e.g. raft, fintech, rag, oauth2, webrtc, redis)...">
+        </div>
+        <div class="filter-bar" id="example-domain-pills">
+          <button class="filter-pill active" type="button" data-domain="all">All 103 Projects</button><button class="filter-pill" type="button" data-domain="domain-core-web">Core Language (14)</button><button class="filter-pill" type="button" data-domain="domain-ds-runtime">Data Structures (9)</button><button class="filter-pill" type="button" data-domain="domain-fintech">FinTech (10)</button><button class="filter-pill" type="button" data-domain="domain-healthcare">Healthcare (9)</button><button class="filter-pill" type="button" data-domain="domain-cloud-infra">Distributed Cloud Infrastructure & Consensus (10)</button><button class="filter-pill" type="button" data-domain="domain-ecommerce">E-Commerce (10)</button><button class="filter-pill" type="button" data-domain="domain-iot-robotics">Industrial IoT (9)</button><button class="filter-pill" type="button" data-domain="domain-ai-ml">AI Engineering (10)</button><button class="filter-pill" type="button" data-domain="domain-cybersecurity">Cybersecurity (8)</button><button class="filter-pill" type="button" data-domain="domain-media-systems">Realtime Media (14)</button>
+        </div>
+        <p id="example-count-status" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1rem;">Showing all 103 reference projects across 10 industry domains.</p>
+
+        
+        <section class="domain-block" data-domain-section="domain-core-web">
+          <h2 id="domain-core-web"><span class="section-num">153</span> Core Language, Clean Architecture & Web APIs (01-14)</h2>
+          <p>Foundational REST APIs, Clean Architecture DI, CRUD with SEO/Geo, MySQL ORM, Argon2id JWT Auth, WebSockets, Actors, OpenAPI 3.1, 40+ file Enterprise Showcase, DTO defense, Try/Catch resilience, Event-Driven Microservices, Modular Monolith, and IoT Telemetry.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-core-web" data-search="01 01_hello_world hello world">
+            <div class="example-card-top">
+              <span class="example-num">#01</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/01_hello_world" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Hello World</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/01_hello_world/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/01_hello_world/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="02 02_clean_architecture_users clean architecture users">
+            <div class="example-card-top">
+              <span class="example-num">#02</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/02_clean_architecture_users" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Clean Architecture Users</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/02_clean_architecture_users/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/02_clean_architecture_users/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="03 03_crud_products_api crud products api">
+            <div class="example-card-top">
+              <span class="example-num">#03</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/03_crud_products_api" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">CRUD Products API</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/03_crud_products_api/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/03_crud_products_api/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="04 04_mysql_database_orm mysql database orm">
+            <div class="example-card-top">
+              <span class="example-num">#04</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/04_mysql_database_orm" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Mysql Database ORM</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/04_mysql_database_orm/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/04_mysql_database_orm/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="05 05_jwt_auth_argon2 jwt auth argon2">
+            <div class="example-card-top">
+              <span class="example-num">#05</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/05_jwt_auth_argon2" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">JWT Auth Argon2</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/05_jwt_auth_argon2/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/05_jwt_auth_argon2/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="06 06_realtime_websockets realtime websockets">
+            <div class="example-card-top">
+              <span class="example-num">#06</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/06_realtime_websockets" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Realtime Websockets</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/06_realtime_websockets/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/06_realtime_websockets/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="07 07_async_actors_concurrency async actors concurrency">
+            <div class="example-card-top">
+              <span class="example-num">#07</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/07_async_actors_concurrency" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Async Actors Concurrency</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/07_async_actors_concurrency/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/07_async_actors_concurrency/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="08 08_openapi_swagger openapi swagger">
+            <div class="example-card-top">
+              <span class="example-num">#08</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/08_openapi_swagger" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Openapi Swagger</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/08_openapi_swagger/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/08_openapi_swagger/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="09 09_enterprise_clean_architecture enterprise clean architecture">
+            <div class="example-card-top">
+              <span class="example-num">#09</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/09_enterprise_clean_architecture" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Enterprise Clean Architecture</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/09_enterprise_clean_architecture/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/09_enterprise_clean_architecture/src/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="10 10_dto_validation_and_types dto validation and types">
+            <div class="example-card-top">
+              <span class="example-num">#10</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/10_dto_validation_and_types" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">DTO Validation And Types</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/10_dto_validation_and_types/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/10_dto_validation_and_types/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="11 11_operators_control_flow_and_resilience operators control flow and resilience">
+            <div class="example-card-top">
+              <span class="example-num">#11</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/11_operators_control_flow_and_resilience" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Operators Control Flow And Resilience</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/11_operators_control_flow_and_resilience/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/11_operators_control_flow_and_resilience/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="12 12_microservice_event_driven microservice event driven">
+            <div class="example-card-top">
+              <span class="example-num">#12</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/12_microservice_event_driven" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Microservice Event Driven</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/12_microservice_event_driven/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/12_microservice_event_driven/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="13 13_modular_monolith_ecommerce modular monolith ecommerce">
+            <div class="example-card-top">
+              <span class="example-num">#13</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/13_modular_monolith_ecommerce" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Modular Monolith Ecommerce</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/13_modular_monolith_ecommerce/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/13_modular_monolith_ecommerce/src/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-core-web" data-search="14 14_realtime_iot_telemetry realtime iot telemetry">
+            <div class="example-card-top">
+              <span class="example-num">#14</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/14_realtime_iot_telemetry" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Realtime IOT Telemetry</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/14_realtime_iot_telemetry/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/14_realtime_iot_telemetry/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-ds-runtime">
+          <h2 id="domain-ds-runtime"><span class="section-num">154</span> Data Structures, Type Inference & Persistence (15-23)</h2>
+          <p>Sequential collections, associative maps, set algebra, specialized algorithmic trees/graphs/caches, Hindley-Milner type inference, async streams/arenas, Redis KV caching, MongoDB NoSQL documents, and enterprise PDF/Excel/Media/Email.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="15 15_data_structures_sequential data structures sequential">
+            <div class="example-card-top">
+              <span class="example-num">#15</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/15_data_structures_sequential" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Data Structures Sequential</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/15_data_structures_sequential/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/15_data_structures_sequential/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="16 16_data_structures_associative data structures associative">
+            <div class="example-card-top">
+              <span class="example-num">#16</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/16_data_structures_associative" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Data Structures Associative</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/16_data_structures_associative/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/16_data_structures_associative/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="17 17_data_structures_sets data structures sets">
+            <div class="example-card-top">
+              <span class="example-num">#17</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/17_data_structures_sets" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Data Structures Sets</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/17_data_structures_sets/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/17_data_structures_sets/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="18 18_data_structures_specialized data structures specialized">
+            <div class="example-card-top">
+              <span class="example-num">#18</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/18_data_structures_specialized" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Data Structures Specialized</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/18_data_structures_specialized/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/18_data_structures_specialized/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="19 19_type_inference_and_types type inference and types">
+            <div class="example-card-top">
+              <span class="example-num">#19</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/19_type_inference_and_types" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Type Inference And Types</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/19_type_inference_and_types/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/19_type_inference_and_types/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="20 20_concurrency_and_streams concurrency and streams">
+            <div class="example-card-top">
+              <span class="example-num">#20</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/20_concurrency_and_streams" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Concurrency And Streams</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/20_concurrency_and_streams/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/20_concurrency_and_streams/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="21 21_caching_and_kv_store caching and kv store">
+            <div class="example-card-top">
+              <span class="example-num">#21</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/21_caching_and_kv_store" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Caching And KV Store</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/21_caching_and_kv_store/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/21_caching_and_kv_store/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="22 22_nosql_document_store nosql document store">
+            <div class="example-card-top">
+              <span class="example-num">#22</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/22_nosql_document_store" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">NOSQL Document Store</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/22_nosql_document_store/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/22_nosql_document_store/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ds-runtime" data-search="23 23_enterprise_reporting_media_email enterprise reporting media email">
+            <div class="example-card-top">
+              <span class="example-num">#23</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/23_enterprise_reporting_media_email" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Enterprise Reporting Media Email</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/23_enterprise_reporting_media_email/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/23_enterprise_reporting_media_email/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-fintech">
+          <h2 id="domain-fintech"><span class="section-num">155</span> FinTech, Core Banking & Quantitative Trading (24-33)</h2>
+          <p>Double-entry core banking ledgers, HFT limit order books, payment gateway orchestration, real-time fraud scoring, crypto derivatives exchanges, market makers, credit underwriting, settlement reconciliation, AML SIEM, and treasury pools.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-fintech" data-search="24 24_fintech_core_banking fintech core banking">
+            <div class="example-card-top">
+              <span class="example-num">#24</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/24_fintech_core_banking" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Fintech Core Banking</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/24_fintech_core_banking/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/24_fintech_core_banking/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="25 25_hft_order_book hft order book">
+            <div class="example-card-top">
+              <span class="example-num">#25</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/25_hft_order_book" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">HFT Order Book</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/25_hft_order_book/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/25_hft_order_book/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="26 26_payment_gateway_orchestrator payment gateway orchestrator">
+            <div class="example-card-top">
+              <span class="example-num">#26</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/26_payment_gateway_orchestrator" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Payment Gateway Orchestrator</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/26_payment_gateway_orchestrator/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/26_payment_gateway_orchestrator/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="27 27_fraud_detection_engine fraud detection engine">
+            <div class="example-card-top">
+              <span class="example-num">#27</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/27_fraud_detection_engine" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Fraud Detection Engine</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/27_fraud_detection_engine/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/27_fraud_detection_engine/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="28 28_crypto_derivatives_exchange crypto derivatives exchange">
+            <div class="example-card-top">
+              <span class="example-num">#28</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/28_crypto_derivatives_exchange" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Crypto Derivatives Exchange</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/28_crypto_derivatives_exchange/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/28_crypto_derivatives_exchange/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="29 29_algorithmic_market_maker algorithmic market maker">
+            <div class="example-card-top">
+              <span class="example-num">#29</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/29_algorithmic_market_maker" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Algorithmic Market Maker</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/29_algorithmic_market_maker/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/29_algorithmic_market_maker/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="30 30_credit_scoring_underwriting credit scoring underwriting">
+            <div class="example-card-top">
+              <span class="example-num">#30</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/30_credit_scoring_underwriting" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Credit Scoring Underwriting</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/30_credit_scoring_underwriting/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/30_credit_scoring_underwriting/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="31 31_reconciliation_settlement reconciliation settlement">
+            <div class="example-card-top">
+              <span class="example-num">#31</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/31_reconciliation_settlement" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Reconciliation Settlement</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/31_reconciliation_settlement/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/31_reconciliation_settlement/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="32 32_anti_money_laundering_siem anti money laundering siem">
+            <div class="example-card-top">
+              <span class="example-num">#32</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/32_anti_money_laundering_siem" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Anti Money Laundering SIEM</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/32_anti_money_laundering_siem/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/32_anti_money_laundering_siem/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-fintech" data-search="33 33_treasury_liquidity_pool treasury liquidity pool">
+            <div class="example-card-top">
+              <span class="example-num">#33</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/33_treasury_liquidity_pool" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Treasury Liquidity Pool</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/33_treasury_liquidity_pool/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/33_treasury_liquidity_pool/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-healthcare">
+          <h2 id="domain-healthcare"><span class="section-num">156</span> Healthcare, Clinical Systems & Genomics (34-42)</h2>
+          <p>HIPAA-compliant EHR platforms, HL7 FHIR interoperability hubs, telemedicine consultations, ICU real-time vitals telemetry, PACS radiology metadata, pharmacy interaction engines, clinical trial EDC, genomic annotation, and assessments.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-healthcare" data-search="34 34_hipaa_compliant_ehr hipaa compliant ehr">
+            <div class="example-card-top">
+              <span class="example-num">#34</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/34_hipaa_compliant_ehr" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">HIPAA Compliant EHR</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/34_hipaa_compliant_ehr/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/34_hipaa_compliant_ehr/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-healthcare" data-search="35 35_fhir_interoperability_hub fhir interoperability hub">
+            <div class="example-card-top">
+              <span class="example-num">#35</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/35_fhir_interoperability_hub" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">FHIR Interoperability Hub</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/35_fhir_interoperability_hub/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/35_fhir_interoperability_hub/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-healthcare" data-search="36 36_telemedicine_consultation telemedicine consultation">
+            <div class="example-card-top">
+              <span class="example-num">#36</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/36_telemedicine_consultation" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Telemedicine Consultation</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/36_telemedicine_consultation/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/36_telemedicine_consultation/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-healthcare" data-search="37 37_icu_vitals_telemetry icu vitals telemetry">
+            <div class="example-card-top">
+              <span class="example-num">#37</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/37_icu_vitals_telemetry" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">ICU Vitals Telemetry</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/37_icu_vitals_telemetry/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/37_icu_vitals_telemetry/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-healthcare" data-search="38 38_radiology_pacs_metadata radiology pacs metadata">
+            <div class="example-card-top">
+              <span class="example-num">#38</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/38_radiology_pacs_metadata" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Radiology PACS Metadata</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/38_radiology_pacs_metadata/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/38_radiology_pacs_metadata/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-healthcare" data-search="39 39_pharmacy_inventory_interaction pharmacy inventory interaction">
+            <div class="example-card-top">
+              <span class="example-num">#39</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/39_pharmacy_inventory_interaction" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Pharmacy Inventory Interaction</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/39_pharmacy_inventory_interaction/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/39_pharmacy_inventory_interaction/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-healthcare" data-search="40 40_clinical_trial_edc clinical trial edc">
+            <div class="example-card-top">
+              <span class="example-num">#40</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/40_clinical_trial_edc" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Clinical Trial EDC</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/40_clinical_trial_edc/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/40_clinical_trial_edc/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-healthcare" data-search="41 41_genomic_variant_annotator genomic variant annotator">
+            <div class="example-card-top">
+              <span class="example-num">#41</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/41_genomic_variant_annotator" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Genomic Variant Annotator</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/41_genomic_variant_annotator/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/41_genomic_variant_annotator/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-healthcare" data-search="42 42_mental_health_assessment mental health assessment">
+            <div class="example-card-top">
+              <span class="example-num">#42</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/42_mental_health_assessment" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Mental Health Assessment</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/42_mental_health_assessment/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/42_mental_health_assessment/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-cloud-infra">
+          <h2 id="domain-cloud-infra"><span class="section-num">157</span> Distributed Cloud Infrastructure & Consensus (43-52)</h2>
+          <p>Raft consensus protocols, distributed KV stores, service mesh proxies, distributed job schedulers, cloud event buses, cache clusters, API Gateway/WAF, blob storage metadata, distributed lock managers, and tracing collectors.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="43 43_raft_distributed_consensus raft distributed consensus">
+            <div class="example-card-top">
+              <span class="example-num">#43</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/43_raft_distributed_consensus" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Raft Distributed Consensus</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/43_raft_distributed_consensus/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/43_raft_distributed_consensus/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="44 44_distributed_kv_store distributed kv store">
+            <div class="example-card-top">
+              <span class="example-num">#44</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/44_distributed_kv_store" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Distributed KV Store</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/44_distributed_kv_store/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/44_distributed_kv_store/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="45 45_service_mesh_proxy service mesh proxy">
+            <div class="example-card-top">
+              <span class="example-num">#45</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/45_service_mesh_proxy" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Service Mesh Proxy</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/45_service_mesh_proxy/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/45_service_mesh_proxy/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="46 46_distributed_job_scheduler distributed job scheduler">
+            <div class="example-card-top">
+              <span class="example-num">#46</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/46_distributed_job_scheduler" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Distributed Job Scheduler</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/46_distributed_job_scheduler/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/46_distributed_job_scheduler/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="47 47_cloud_event_bus cloud event bus">
+            <div class="example-card-top">
+              <span class="example-num">#47</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/47_cloud_event_bus" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Cloud Event Bus</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/47_cloud_event_bus/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/47_cloud_event_bus/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="48 48_distributed_cache_cluster distributed cache cluster">
+            <div class="example-card-top">
+              <span class="example-num">#48</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/48_distributed_cache_cluster" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Distributed Cache Cluster</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/48_distributed_cache_cluster/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/48_distributed_cache_cluster/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="49 49_api_gateway_waf api gateway waf">
+            <div class="example-card-top">
+              <span class="example-num">#49</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/49_api_gateway_waf" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">API Gateway WAF</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/49_api_gateway_waf/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/49_api_gateway_waf/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="50 50_blob_storage_metadata_engine blob storage metadata engine">
+            <div class="example-card-top">
+              <span class="example-num">#50</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/50_blob_storage_metadata_engine" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Blob Storage Metadata Engine</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/50_blob_storage_metadata_engine/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/50_blob_storage_metadata_engine/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="51 51_distributed_lock_manager distributed lock manager">
+            <div class="example-card-top">
+              <span class="example-num">#51</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/51_distributed_lock_manager" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Distributed Lock Manager</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/51_distributed_lock_manager/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/51_distributed_lock_manager/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cloud-infra" data-search="52 52_distributed_tracing_collector distributed tracing collector">
+            <div class="example-card-top">
+              <span class="example-num">#52</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/52_distributed_tracing_collector" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Distributed Tracing Collector</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/52_distributed_tracing_collector/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/52_distributed_tracing_collector/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-ecommerce">
+          <h2 id="domain-ecommerce"><span class="section-num">158</span> E-Commerce, Supply Chain & Logistics (53-62)</h2>
+          <p>Multi-warehouse inventory matrices, dynamic promotions pricing, order fulfillment SAGAs, last-mile dispatch routing, marketplace vendor settlements, actor-based shopping carts, RMA returns, catalog search, procurement, and loyalty engines.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-ecommerce" data-search="53 53_inventory_allocation_matrix inventory allocation matrix">
+            <div class="example-card-top">
+              <span class="example-num">#53</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/53_inventory_allocation_matrix" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Inventory Allocation Matrix</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/53_inventory_allocation_matrix/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/53_inventory_allocation_matrix/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="54 54_dynamic_pricing_promotions dynamic pricing promotions">
+            <div class="example-card-top">
+              <span class="example-num">#54</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/54_dynamic_pricing_promotions" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Dynamic Pricing Promotions</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/54_dynamic_pricing_promotions/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/54_dynamic_pricing_promotions/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="55 55_order_fulfillment_pipeline order fulfillment pipeline">
+            <div class="example-card-top">
+              <span class="example-num">#55</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/55_order_fulfillment_pipeline" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Order Fulfillment Pipeline</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/55_order_fulfillment_pipeline/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/55_order_fulfillment_pipeline/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="56 56_last_mile_delivery_dispatch last mile delivery dispatch">
+            <div class="example-card-top">
+              <span class="example-num">#56</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/56_last_mile_delivery_dispatch" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Last Mile Delivery Dispatch</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/56_last_mile_delivery_dispatch/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/56_last_mile_delivery_dispatch/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="57 57_marketplace_vendor_settlement marketplace vendor settlement">
+            <div class="example-card-top">
+              <span class="example-num">#57</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/57_marketplace_vendor_settlement" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Marketplace Vendor Settlement</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/57_marketplace_vendor_settlement/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/57_marketplace_vendor_settlement/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="58 58_shopping_cart_session_actor shopping cart session actor">
+            <div class="example-card-top">
+              <span class="example-num">#58</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/58_shopping_cart_session_actor" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Shopping Cart Session Actor</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/58_shopping_cart_session_actor/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/58_shopping_cart_session_actor/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="59 59_returns_rma_management returns rma management">
+            <div class="example-card-top">
+              <span class="example-num">#59</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/59_returns_rma_management" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Returns RMA Management</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/59_returns_rma_management/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/59_returns_rma_management/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="60 60_product_catalog_search product catalog search">
+            <div class="example-card-top">
+              <span class="example-num">#60</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/60_product_catalog_search" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Product Catalog Search</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/60_product_catalog_search/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/60_product_catalog_search/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="61 61_supplier_purchase_order_flow supplier purchase order flow">
+            <div class="example-card-top">
+              <span class="example-num">#61</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/61_supplier_purchase_order_flow" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Supplier Purchase Order Flow</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/61_supplier_purchase_order_flow/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/61_supplier_purchase_order_flow/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ecommerce" data-search="62 62_customer_loyalty_rewards customer loyalty rewards">
+            <div class="example-card-top">
+              <span class="example-num">#62</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/62_customer_loyalty_rewards" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Customer Loyalty Rewards</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/62_customer_loyalty_rewards/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/62_customer_loyalty_rewards/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-iot-robotics">
+          <h2 id="domain-iot-robotics"><span class="section-num">159</span> Industrial IoT, Robotics & SCADA Control (63-71)</h2>
+          <p>MQTT industrial brokers, smart grid energy monitors, fleet geofencing telematics, predictive maintenance sensors, autonomous rover command loops, cold-chain guards, smart HVAC, water SCADA bridges, and drone swarm mission planners.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="63 63_mqtt_industrial_broker mqtt industrial broker">
+            <div class="example-card-top">
+              <span class="example-num">#63</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/63_mqtt_industrial_broker" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">MQTT Industrial Broker</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/63_mqtt_industrial_broker/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/63_mqtt_industrial_broker/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="64 64_smart_grid_energy_monitor smart grid energy monitor">
+            <div class="example-card-top">
+              <span class="example-num">#64</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/64_smart_grid_energy_monitor" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Smart Grid Energy Monitor</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/64_smart_grid_energy_monitor/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/64_smart_grid_energy_monitor/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="65 65_fleet_telematics_geofencing fleet telematics geofencing">
+            <div class="example-card-top">
+              <span class="example-num">#65</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/65_fleet_telematics_geofencing" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Fleet Telematics Geofencing</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/65_fleet_telematics_geofencing/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/65_fleet_telematics_geofencing/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="66 66_predictive_maintenance_sensor predictive maintenance sensor">
+            <div class="example-card-top">
+              <span class="example-num">#66</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/66_predictive_maintenance_sensor" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Predictive Maintenance Sensor</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/66_predictive_maintenance_sensor/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/66_predictive_maintenance_sensor/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="67 67_autonomous_rover_command autonomous rover command">
+            <div class="example-card-top">
+              <span class="example-num">#67</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/67_autonomous_rover_command" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Autonomous Rover Command</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/67_autonomous_rover_command/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/67_autonomous_rover_command/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="68 68_cold_chain_environmental_guard cold chain environmental guard">
+            <div class="example-card-top">
+              <span class="example-num">#68</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/68_cold_chain_environmental_guard" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Cold Chain Environmental Guard</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/68_cold_chain_environmental_guard/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/68_cold_chain_environmental_guard/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="69 69_smart_building_hvac_control smart building hvac control">
+            <div class="example-card-top">
+              <span class="example-num">#69</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/69_smart_building_hvac_control" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Smart Building HVAC Control</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/69_smart_building_hvac_control/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/69_smart_building_hvac_control/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="70 70_water_treatment_scada_bridge water treatment scada bridge">
+            <div class="example-card-top">
+              <span class="example-num">#70</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/70_water_treatment_scada_bridge" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Water Treatment SCADA Bridge</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/70_water_treatment_scada_bridge/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/70_water_treatment_scada_bridge/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-iot-robotics" data-search="71 71_drone_swarm_mission_planner drone swarm mission planner">
+            <div class="example-card-top">
+              <span class="example-num">#71</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/71_drone_swarm_mission_planner" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Drone Swarm Mission Planner</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/71_drone_swarm_mission_planner/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/71_drone_swarm_mission_planner/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-ai-ml">
+          <h2 id="domain-ai-ml"><span class="section-num">160</span> AI Engineering, LLM Orchestration & Vector Search (72-81)</h2>
+          <p>HNSW vector indexing, multi-step LLM agent orchestrators, RAG knowledge pipelines, ML feature stores, model inference gateways, prompt evaluation benches, embedding workers, multimodal CLIP search, AI workflow DAGs, and synthetic data.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-ai-ml" data-search="72 72_vector_index_hnsw vector index hnsw">
+            <div class="example-card-top">
+              <span class="example-num">#72</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/72_vector_index_hnsw" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Vector Index HNSW</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/72_vector_index_hnsw/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/72_vector_index_hnsw/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="73 73_llm_agent_orchestrator llm agent orchestrator">
+            <div class="example-card-top">
+              <span class="example-num">#73</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/73_llm_agent_orchestrator" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">LLM Agent Orchestrator</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/73_llm_agent_orchestrator/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/73_llm_agent_orchestrator/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="74 74_rag_knowledge_pipeline rag knowledge pipeline">
+            <div class="example-card-top">
+              <span class="example-num">#74</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/74_rag_knowledge_pipeline" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">RAG Knowledge Pipeline</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/74_rag_knowledge_pipeline/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/74_rag_knowledge_pipeline/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="75 75_feature_store_registry feature store registry">
+            <div class="example-card-top">
+              <span class="example-num">#75</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/75_feature_store_registry" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Feature Store Registry</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/75_feature_store_registry/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/75_feature_store_registry/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="76 76_model_inference_gateway model inference gateway">
+            <div class="example-card-top">
+              <span class="example-num">#76</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/76_model_inference_gateway" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Model Inference Gateway</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/76_model_inference_gateway/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/76_model_inference_gateway/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="77 77_prompt_evaluation_bench prompt evaluation bench">
+            <div class="example-card-top">
+              <span class="example-num">#77</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/77_prompt_evaluation_bench" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Prompt Evaluation Bench</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/77_prompt_evaluation_bench/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/77_prompt_evaluation_bench/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="78 78_embedding_ingestion_worker embedding ingestion worker">
+            <div class="example-card-top">
+              <span class="example-num">#78</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/78_embedding_ingestion_worker" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Embedding Ingestion Worker</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/78_embedding_ingestion_worker/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/78_embedding_ingestion_worker/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="79 79_multimodal_clip_search multimodal clip search">
+            <div class="example-card-top">
+              <span class="example-num">#79</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/79_multimodal_clip_search" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Multimodal CLIP Search</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/79_multimodal_clip_search/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/79_multimodal_clip_search/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="80 80_ai_workflow_dag_engine ai workflow dag engine">
+            <div class="example-card-top">
+              <span class="example-num">#80</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/80_ai_workflow_dag_engine" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Ai Workflow DAG Engine</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/80_ai_workflow_dag_engine/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/80_ai_workflow_dag_engine/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-ai-ml" data-search="81 81_synthetic_data_generator synthetic data generator">
+            <div class="example-card-top">
+              <span class="example-num">#81</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/81_synthetic_data_generator" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Synthetic Data Generator</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/81_synthetic_data_generator/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/81_synthetic_data_generator/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-cybersecurity">
+          <h2 id="domain-cybersecurity"><span class="section-num">161</span> Cybersecurity, Identity & Zero-Trust (82-89)</h2>
+          <p>OAuth2/OIDC identity servers, zero-trust policy enforcers, threat intelligence aggregators, secret vaults, SIEM log pipelines, FIDO2 hardware token verification, vulnerability scanner coordinators, and immutable compliance audit ledgers.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-cybersecurity" data-search="82 82_oauth2_oidc_identity_server oauth2 oidc identity server">
+            <div class="example-card-top">
+              <span class="example-num">#82</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/82_oauth2_oidc_identity_server" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">OAUTH2 OIDC Identity Server</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/82_oauth2_oidc_identity_server/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/82_oauth2_oidc_identity_server/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cybersecurity" data-search="83 83_zero_trust_policy_enforcer zero trust policy enforcer">
+            <div class="example-card-top">
+              <span class="example-num">#83</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/83_zero_trust_policy_enforcer" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Zero Trust Policy Enforcer</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/83_zero_trust_policy_enforcer/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/83_zero_trust_policy_enforcer/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cybersecurity" data-search="84 84_threat_intel_feed_aggregator threat intel feed aggregator">
+            <div class="example-card-top">
+              <span class="example-num">#84</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/84_threat_intel_feed_aggregator" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Threat Intel Feed Aggregator</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/84_threat_intel_feed_aggregator/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/84_threat_intel_feed_aggregator/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cybersecurity" data-search="85 85_secret_management_vault secret management vault">
+            <div class="example-card-top">
+              <span class="example-num">#85</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/85_secret_management_vault" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Secret Management Vault</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/85_secret_management_vault/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/85_secret_management_vault/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cybersecurity" data-search="86 86_siem_log_ingestion_pipeline siem log ingestion pipeline">
+            <div class="example-card-top">
+              <span class="example-num">#86</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/86_siem_log_ingestion_pipeline" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">SIEM Log Ingestion Pipeline</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/86_siem_log_ingestion_pipeline/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/86_siem_log_ingestion_pipeline/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cybersecurity" data-search="87 87_hardware_security_token_fido2 hardware security token fido2">
+            <div class="example-card-top">
+              <span class="example-num">#87</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/87_hardware_security_token_fido2" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Hardware Security Token FIDO2</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/87_hardware_security_token_fido2/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/87_hardware_security_token_fido2/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cybersecurity" data-search="88 88_vulnerability_scanner_coordinator vulnerability scanner coordinator">
+            <div class="example-card-top">
+              <span class="example-num">#88</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/88_vulnerability_scanner_coordinator" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Vulnerability Scanner Coordinator</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/88_vulnerability_scanner_coordinator/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/88_vulnerability_scanner_coordinator/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-cybersecurity" data-search="89 89_compliance_audit_ledger compliance audit ledger">
+            <div class="example-card-top">
+              <span class="example-num">#89</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/89_compliance_audit_ledger" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Compliance Audit Ledger</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/89_compliance_audit_ledger/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/89_compliance_audit_ledger/main.kora</div>
+          </div>
+          </div>
+        </section>
+        <section class="domain-block" data-domain-section="domain-media-systems">
+          <h2 id="domain-media-systems"><span class="section-num">162</span> Realtime Media, Collaborative Sync & Storage Engines (90-103)</h2>
+          <p>WebRTC SFU signaling, CRDT collaborative documents, multi-room chat clusters, live audio transcoders, whiteboard meshes, gaming state sync, VOD transmuxers, lock-free collections, LSM-tree engines, B+ trees, R-trees, toy compilers, graph algorithms, and Bloom/Cuckoo filters.</p>
+          <div class="cards-grid grid-3">
+            
+          <div class="example-card" data-domain="domain-media-systems" data-search="90 90_webrtc_signaling_sfu webrtc signaling sfu">
+            <div class="example-card-top">
+              <span class="example-num">#90</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/90_webrtc_signaling_sfu" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">WEBRTC Signaling SFU</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/90_webrtc_signaling_sfu/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/90_webrtc_signaling_sfu/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="91 91_collaborative_crdt_doc collaborative crdt doc">
+            <div class="example-card-top">
+              <span class="example-num">#91</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/91_collaborative_crdt_doc" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Collaborative CRDT Doc</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/91_collaborative_crdt_doc/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/91_collaborative_crdt_doc/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="92 92_chat_multi_room_cluster chat multi room cluster">
+            <div class="example-card-top">
+              <span class="example-num">#92</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/92_chat_multi_room_cluster" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Chat Multi Room Cluster</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/92_chat_multi_room_cluster/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/92_chat_multi_room_cluster/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="93 93_live_audio_transcoder_pipeline live audio transcoder pipeline">
+            <div class="example-card-top">
+              <span class="example-num">#93</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/93_live_audio_transcoder_pipeline" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Live Audio Transcoder Pipeline</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/93_live_audio_transcoder_pipeline/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/93_live_audio_transcoder_pipeline/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="94 94_interactive_whiteboard_mesh interactive whiteboard mesh">
+            <div class="example-card-top">
+              <span class="example-num">#94</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/94_interactive_whiteboard_mesh" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Interactive Whiteboard Mesh</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/94_interactive_whiteboard_mesh/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/94_interactive_whiteboard_mesh/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="95 95_gaming_state_synchronizer gaming state synchronizer">
+            <div class="example-card-top">
+              <span class="example-num">#95</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/95_gaming_state_synchronizer" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Gaming State Synchronizer</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/95_gaming_state_synchronizer/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/95_gaming_state_synchronizer/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="96 96_video_on_demand_transmuxer video on demand transmuxer">
+            <div class="example-card-top">
+              <span class="example-num">#96</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/96_video_on_demand_transmuxer" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Video On Demand Transmuxer</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/96_video_on_demand_transmuxer/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/96_video_on_demand_transmuxer/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="97 97_lock_free_collections lock free collections">
+            <div class="example-card-top">
+              <span class="example-num">#97</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/97_lock_free_collections" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Lock Free Collections</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/97_lock_free_collections/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/97_lock_free_collections/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="98 98_lsm_tree_storage_engine lsm tree storage engine">
+            <div class="example-card-top">
+              <span class="example-num">#98</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/98_lsm_tree_storage_engine" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">LSM Tree Storage Engine</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/98_lsm_tree_storage_engine/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/98_lsm_tree_storage_engine/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="99 99_b_plus_tree_indexer b plus tree indexer">
+            <div class="example-card-top">
+              <span class="example-num">#99</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/99_b_plus_tree_indexer" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">B Plus Tree Indexer</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/99_b_plus_tree_indexer/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/99_b_plus_tree_indexer/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="100 100_spatial_r_tree_indexer spatial r tree indexer">
+            <div class="example-card-top">
+              <span class="example-num">#100</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/100_spatial_r_tree_indexer" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Spatial R Tree Indexer</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/100_spatial_r_tree_indexer/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/100_spatial_r_tree_indexer/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="101 101_ast_parser_compiler_toy ast parser compiler toy">
+            <div class="example-card-top">
+              <span class="example-num">#101</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/101_ast_parser_compiler_toy" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">AST Parser Compiler Toy</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/101_ast_parser_compiler_toy/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/101_ast_parser_compiler_toy/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="102 102_graph_network_algorithms graph network algorithms">
+            <div class="example-card-top">
+              <span class="example-num">#102</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/102_graph_network_algorithms" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Graph Network Algorithms</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/102_graph_network_algorithms/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/102_graph_network_algorithms/main.kora</div>
+          </div>
+          <div class="example-card" data-domain="domain-media-systems" data-search="103 103_bloom_cuckoo_filter_suite bloom cuckoo filter suite">
+            <div class="example-card-top">
+              <span class="example-num">#103</span>
+              <a href="https://github.com/Kora-lang/kora-framework/tree/main/examples/103_bloom_cuckoo_filter_suite" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">GitHub Source</a>
+            </div>
+            <div class="example-title">Bloom Cuckoo Filter Suite</div>
+            <div class="example-desc">Clean Architecture reference project in <code>examples/103_bloom_cuckoo_filter_suite/</code> with modular layers, unit tests, and load verification.</div>
+            <div class="example-cmd">kora run examples/103_bloom_cuckoo_filter_suite/main.kora</div>
+          </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <aside id="kora-toc"></aside>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const input = document.getElementById('example-filter-input');
+      const pills = document.querySelectorAll('#example-domain-pills .filter-pill');
+      const cards = document.querySelectorAll('.example-card');
+      const sections = document.querySelectorAll('.domain-block');
+      const status = document.getElementById('example-count-status');
+      let activeDomain = 'all';
+
+      function applyFilters() {
+        const q = (input ? input.value.trim().toLowerCase() : '');
+        let visibleTotal = 0;
+        sections.forEach(sec => {
+          const dom = sec.getAttribute('data-domain-section');
+          let secVisible = 0;
+          sec.querySelectorAll('.example-card').forEach(card => {
+            const matchDomain = (activeDomain === 'all' || dom === activeDomain);
+            const hay = card.getAttribute('data-search') || '';
+            const matchText = !q || hay.includes(q);
+            const show = matchDomain && matchText;
+            card.style.display = show ? 'flex' : 'none';
+            if (show) {
+              secVisible++;
+              visibleTotal++;
+            }
+          });
+          sec.style.display = secVisible > 0 ? 'block' : 'none';
+        });
+        if (status) {
+          status.textContent = 'Showing ' + visibleTotal + ' of 103 reference projects.';
+        }
+      }
+
+      if (input) input.addEventListener('input', applyFilters);
+      pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          activeDomain = pill.getAttribute('data-domain') || 'all';
+          pills.forEach(p => p.classList.toggle('active', p === pill));
+          applyFilters();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

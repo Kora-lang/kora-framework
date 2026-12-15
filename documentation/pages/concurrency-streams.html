@@ -1,195 +1,120 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Concurrency, Actors & Streams — Kora Documentation</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>Concurrency, Actors, Channels &amp; Streams — Kora Documentation</title>
+  <meta name="description" content="Kora concurrency primitives powered by Tokio: Actor model tell/ask mailboxes, bounded MPSC and broadcast channels, stream pipelines, sync primitives, memory arenas, and kora-queue.">
+  <link rel="canonical" href="https://www.kora-lang.org/pages/concurrency-streams.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../css/main.css">
-  <link rel="stylesheet" href="../css/layout.css">
-  <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/syntax.css">
+  <link rel="stylesheet" href="../css/tailwind.css">
+  <script defer src="../js/shell.js"></script>
+  <script defer src="../js/github-stats.js"></script>
   <script defer src="../js/app.js"></script>
+  <script defer src="../js/search-index.js"></script>
   <script defer src="../js/search.js"></script>
   <script defer src="../js/code.js"></script>
 </head>
 <body>
-
-  <!-- Top Header Navigation -->
-  <header class="top-header">
-    <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Toggle Sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
-    <a href="../index.html" class="brand">
-      <img src="../assets/logo.svg" alt="Kora Logo">
-      <span>Kora Docs</span>
-      <span class="badge badge-blue">v0.4.1 Beta</span>
-    </a>
-
-    <div class="header-center">
-      <button class="search-bar-trigger" id="search-trigger">
-        <span style="display: flex; align-items: center; gap: 0.5rem;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          Search documentation, guides, APIs...
-        </span>
-        <span class="search-shortcut">Ctrl+K</span>
-      </button>
-    </div>
-
-    <div class="header-actions">
-      <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme"></button>
-      <a href="https://github.com/Hwai-technology/kora-framework" target="_blank" class="github-link" title="GitHub Repository">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-      </a>
-    </div>
-  </header>
-
-  <!-- Shell Container -->
+  <header id="kora-header"></header>
   <div class="docs-container">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar">
-      <div class="nav-group">
-        <div class="nav-title">Getting Started</div>
-        <ul class="nav-list">
-          <li><a href="../index.html" class="nav-link">Overview & Quickstart</a></li>
-          <li><a href="language-tour.html" class="nav-link">Language Tour & Fundamentals</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Architecture & Design</div>
-        <ul class="nav-list">
-          <li><a href="oop-clean-arch.html" class="nav-link">Clean Architecture & OOP</a></li>
-          <li><a href="project-feature-templates.html" class="nav-link">Project & Feature Templates</a></li>
-          <li><a href="microservices-events.html" class="nav-link">Microservices & Events</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Core Systems & Runtime</div>
-        <ul class="nav-list">
-          <li><a href="database-orm.html" class="nav-link">Multi-Engine DB & ORM</a></li>
-          <li><a href="middleware-ecosystem.html" class="nav-link">Middleware Ecosystem</a></li>
-          <li><a href="libraries-integrations.html" class="nav-link">Essential Backend Libraries</a></li>
-          <li><a href="concurrency-streams.html" class="nav-link">Concurrency & Streams</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Security & Hardening</div>
-        <ul class="nav-list">
-          <li><a href="security-hardened-architecture.html" class="nav-link">Hardened Architecture & Audits</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Language Engineering</div>
-        <ul class="nav-list">
-          <li><a href="language-gap-analysis.html" class="nav-link">Language Gap Analysis & Roadmap</a></li>
-          <li><a href="crates-reference.html" class="nav-link">23 Crates Deep Dive</a></li>
-        </ul>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Tooling & Ecosystem</div>
-        <ul class="nav-list">
-          <li><a href="cli-tooling.html" class="nav-link">CLI Toolchain Reference (kora)</a></li>
-          <li><a href="vscode-extension.html" class="nav-link">VS Code Extension & LSP</a></li>
-        </ul>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
+    <aside id="kora-sidebar"></aside>
     <main class="main-content">
-      <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
-        <span class="badge badge-amber">Concurrency</span>
-        <span class="badge badge-blue">Actors & Streams</span>
-      </div>
-
-      <h1>Concurrency, Actors & Stream Pipelines</h1>
-      <p style="font-size: 1.15rem; color: var(--text-primary);">
-        Kora eliminates data races at compile time using structured concurrency, Erlang-inspired isolated Actor mailboxes, bounded MPSC channels, and zero-allocation stream pipelines.
-      </p>
-
-      <h2 id="actor-model">1. The Actor Model</h2>
-      <p>Actors represent autonomous, state-isolated lightweight execution units that communicate solely via message passing:</p>
-
-      <div class="code-block">
-        <div class="code-header">
-          <span class="code-lang">kora</span>
-          <button class="copy-btn">Copy</button>
+      <div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Concurrency &amp; Async</span>
+            <span class="badge badge-emerald">kora-runtime &middot; kora-queue</span>
+            <span class="badge badge-purple">Sections 83&ndash;90</span>
+          </div>
+          <h1>Concurrency, Actors, Channels &amp; Streams</h1>
+          <p class="lead">
+            Safe, data-race-free concurrency built on Tokio's work-stealing scheduler with Go-inspired channels, isolated Erlang-style actors, lazy stream pipelines, and deterministic memory arenas (see <code>examples/07_async_actors_concurrency</code> and <code>examples/20_concurrency_and_streams</code>).
+          </p>
         </div>
-        <pre><code><span class="syn-comment">// Actor definition</span>
-<span class="syn-kw">actor</span> CounterActor {
-    count: <span class="syn-type">Int</span> = <span class="syn-num">0</span>
 
-    <span class="syn-kw">receive</span>(msg: <span class="syn-type">Int</span>) {
-        this.count = this.count + msg
-    }
+        <h2 id="async-runtime-model"><span class="section-num">83</span> Work-Stealing Async Runtime &amp; Structured Tasks</h2>
+        <p>
+          <code>async fn</code> functions compile into zero-cost Rust state-machine futures scheduled across Tokio worker threads. Lightweight green tasks handle tens of thousands of simultaneous sockets without OS thread exhaustion.
+        </p>
+
+        <h2 id="actor-model"><span class="section-num">84</span> Actor Model &amp; Isolated Mailboxes (<code>tell</code> &amp; <code>ask</code>)</h2>
+        <p>
+          Actors encapsulate mutable state completely inside a single sequential message processor. External callers never mutate actor state directly; they send typed enum messages asynchronously via fire-and-forget (<code>tell</code>) or request-reply (<code>ask</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">enum</span> <span class="syn-type">CartCommand</span> {
+    <span class="syn-type">AddItem</span>(<span class="syn-type">String</span>, <span class="syn-type">Int</span>)
+    <span class="syn-type">Clear</span>
+    <span class="syn-type">TotalCount</span>
 }
 
-<span class="syn-comment">// Fire-and-forget message dispatch (tell)</span>
-<span class="syn-kw">let</span> counter = spawn(CounterActor)
-counter.tell(<span class="syn-num">5</span>)
+<span class="syn-kw">pub</span> <span class="syn-kw">class</span> <span class="syn-type">CartSessionActor</span> {
+    <span class="syn-kw">private</span> <span class="syn-kw">var</span> itemCount: <span class="syn-type">Int</span>
 
-<span class="syn-comment">// Request-response with deterministic timeout (ask)</span>
-<span class="syn-kw">let</span> current = counter.ask(<span class="syn-str">"GET_VALUE"</span>, <span class="syn-num">1000</span>)</code></pre>
-      </div>
+    <span class="syn-kw">init</span>() {
+        <span class="syn-kw">this</span>.itemCount = <span class="syn-num">0</span>
+    }
 
-      <h2 id="bounded-channels">2. Bounded MPSC Channels</h2>
-      <p>To prevent out-of-memory errors during high-volume spikes, Kora enforces bounded channel capacities:</p>
-
-      <div class="code-block">
-        <div class="code-header">
-          <span class="code-lang">kora</span>
-          <button class="copy-btn">Copy</button>
+    <span class="syn-kw">pub</span> <span class="syn-kw">fn</span> <span class="syn-fn">receive</span>(msg: <span class="syn-type">CartCommand</span>) -> <span class="syn-type">Int</span> {
+        <span class="syn-kw">return</span> <span class="syn-kw">match</span> msg {
+            <span class="syn-type">CartCommand</span>.AddItem(sku, qty) => {
+                <span class="syn-kw">this</span>.itemCount += qty
+                <span class="syn-kw">this</span>.itemCount
+            },
+            <span class="syn-type">CartCommand</span>.Clear => {
+                <span class="syn-kw">this</span>.itemCount = <span class="syn-num">0</span>
+                <span class="syn-num">0</span>
+            },
+            <span class="syn-type">CartCommand</span>.TotalCount => <span class="syn-kw">this</span>.itemCount,
+        }
+    }
+}</code></pre>
         </div>
-        <pre><code><span class="syn-comment">// Bounded channel with capacity of 1000 items</span>
-<span class="syn-kw">let</span> (sender, receiver) = channel&lt;<span class="syn-type">String</span>&gt;(<span class="syn-num">1000</span>)
 
-spawn(() => {
-    sender.send(<span class="syn-str">"Telemetry Event 101"</span>)
-})</code></pre>
+        <h2 id="mpsc-channels"><span class="section-num">85</span> Bounded MPSC Typed Channels &amp; Backpressure</h2>
+        <p>
+          Multi-Producer Single-Consumer channels enforce explicit buffer capacities so fast producers automatically yield when downstream workers saturate, preventing unbounded heap growth under burst traffic.
+        </p>
+
+        <h2 id="broadcast-channels"><span class="section-num">86</span> Broadcast Fan-Out Event Channels</h2>
+        <p>
+          Fan-out channels deliver immutable domain events concurrently to multiple independent subscribers (metrics collectors, audit writers, WebSocket rooms) without cloning entire payloads unnecessarily.
+        </p>
+
+        <h2 id="stream-pipelines"><span class="section-num">87</span> Lazy Stream Processing Pipelines (<code>kora-runtime/src/stream</code>)</h2>
+        <p>
+          Process continuous data feeds with composable backpressure-aware operators (<code>map</code>, <code>filter</code>, <code>batch</code>, <code>fold</code>, <code>window</code>) for IoT telemetry, SIEM log ingestion, and ETL pipelines.
+        </p>
+
+        <h2 id="sync-primitives"><span class="section-num">88</span> Synchronization Primitives (<code>Mutex</code>, <code>RwLock</code>, <code>AtomicInt</code>)</h2>
+        <p>
+          <code>crates/kora-runtime/src/sync</code> provides deadlock-aware async locks, read-heavy <code>RwLock&lt;T&gt;</code> guards, and lock-free <code>AtomicInt</code> counters backed by Rust's compile-time <code>Send</code> + <code>Sync</code> thread-safety guarantees.
+        </p>
+
+        <h2 id="memory-arenas-lockfree"><span class="section-num">89</span> Memory Arenas &amp; Lock-Free Collections</h2>
+        <p>
+          High-frequency workloads (see <code>examples/25_hft_order_book</code> and <code>examples/97_lock_free_collections</code>) leverage bump-allocated request arenas in <code>crates/kora-runtime/src/memory</code> to allocate temporary graph/order objects in O(1) and release the entire arena in a single bulk operation.
+        </p>
+
+        <h2 id="background-queues"><span class="section-num">90</span> Bounded Asynchronous Task Queues (<code>kora-queue</code>)</h2>
+        <p>
+          <code>crates/kora-queue</code> executes out-of-band jobs (emails, PDF generation, webhook retries, embedding ingestion) with priority lanes, exponential backoff retries, dead-letter routing, and graceful worker shutdown.
+        </p>
       </div>
-
-      <h2 id="stream-processing">3. Stream Processing Pipelines</h2>
-      <p>Kora's stream engine processes real-time event sequences with zero intermediate memory allocations:</p>
-
-      <div class="code-block">
-        <div class="code-header">
-          <span class="code-lang">kora</span>
-          <button class="copy-btn">Copy</button>
-        </div>
-        <pre><code><span class="syn-kw">let</span> sensorStream = Stream.from([<span class="syn-num">12</span>, <span class="syn-num">45</span>, <span class="syn-num">88</span>, <span class="syn-num">23</span>, <span class="syn-num">95</span>, <span class="syn-num">14</span>])
-
-<span class="syn-kw">let</span> criticalAlerts = sensorStream
-    .filter((temp: <span class="syn-type">Int</span>) => temp > <span class="syn-num">50</span>)
-    .map((temp: <span class="syn-type">Int</span>) => <span class="syn-str">"CRITICAL_TEMP: "</span> + temp)
-    .collect()</code></pre>
-      </div>
-
     </main>
-
-    <!-- Table of Contents Sidebar -->
-    <aside class="toc-sidebar">
-      <div class="toc-title">On This Page</div>
-      <ul class="toc-list">
-        <li><a href="#actor-model" class="toc-link">1. The Actor Model</a></li>
-        <li><a href="#bounded-channels" class="toc-link">2. Bounded Channels</a></li>
-        <li><a href="#stream-processing" class="toc-link">3. Stream Pipelines</a></li>
-      </ul>
-    </aside>
-
+    <aside id="kora-toc"></aside>
   </div>
-
-  <!-- Search Modal -->
-  <div class="search-modal" id="search-modal">
-    <div class="search-box">
-      <div class="search-input-wrapper">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 0.75rem; color: var(--text-muted);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="text" class="search-input" id="search-input" placeholder="Search documentation, guides, and APIs...">
-      </div>
-      <div class="search-results" id="search-results"></div>
-    </div>
-  </div>
-
 </body>
 </html>
