@@ -1,0 +1,24 @@
+// ============================================================================
+// HTTP Routes Layer (RESTful Route Declarations)
+// ============================================================================
+
+import { CreateOrderDto } from "../dto/create_order.dto"
+import { OrderController } from "../controllers/order.controller"
+
+pub class ApiRoutes {
+    controller: OrderController
+
+    init(controller: OrderController) {
+        this.controller = controller
+    }
+
+    fn mount() -> String {
+        let sampleDto = CreateOrderDto {
+            customerEmail: "architect@kora-lang.org",
+            subtotalCents: 20000,
+            currency: "USD",
+        }
+        let summary = this.controller.handleCreateOrder(sampleDto)
+        return summary.statusText
+    }
+}

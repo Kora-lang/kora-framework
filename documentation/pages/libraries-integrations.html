@@ -10,8 +10,8 @@
       if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
     } catch {}
   </script>
-  <title>Enterprise Runtime Libraries &amp; Observability — Kora Documentation</title>
-  <meta name="description" content="Built-in Kora enterprise modules: SMTP Email Engine, Media/Image processing, PDF and Excel/CSV document generators, S3 object storage, observability, profiling, and benchmarking.">
+  <title>Enterprise Runtime Libraries &amp; Backend Stdlib — Kora Documentation</title>
+  <meta name="description" content="Built-in Kora backend libraries: Cryptography, Time, Exact Money/Ledger, Distributed IDs, Layered Config & Feature Flags, DTO Validation, Singleflight Cache, Outbound HTTP Client, Storage, Email, Media, PDF/Excel, and Observability.">
   <link rel="canonical" href="https://www.kora-lang.org/pages/libraries-integrations.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
   <link rel="stylesheet" href="../css/tailwind.css">
@@ -30,49 +30,70 @@
       <div class="content-inner">
         <div class="content-header">
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
-            <span class="badge badge-blue">Standard Libraries</span>
-            <span class="badge badge-emerald">kora-runtime &middot; kora-observability</span>
+            <span class="badge badge-blue">Backend Standard Libraries</span>
+            <span class="badge badge-emerald">kora-runtime &middot; 8 Stdlib Crates &middot; kora-observability</span>
             <span class="badge badge-purple">Sections 76&ndash;82</span>
           </div>
-          <h1>Enterprise Runtime Libraries &amp; Observability</h1>
+          <h1>Enterprise Runtime Libraries &amp; Backend Stdlib</h1>
           <p class="lead">
-            Production backend services need far more than HTTP routing. Kora bundles battle-tested native modules for transactional email, hardened media processing, PDF &amp; Excel reporting, S3 cloud storage, structured observability, and profiling (see <code>examples/23_enterprise_reporting_media_email</code>).
+            Production backend services need far more than HTTP routing. Kora ships battle-tested, <code>#![forbid(unsafe_code)]</code> native crates for cryptography, timezone-aware dates, exact 128-bit financial money &amp; double-entry ledgers, distributed IDs, layered config &amp; feature flags, DTO validation, stampede-safe caching, outbound HTTP/1.1 clients, atomic local storage, transactional email, media hardening, PDF/Excel reporting, and Prometheus observability.
           </p>
         </div>
 
-        <h2 id="email-engine"><span class="section-num">76</span> Transactional Email Engine (<code>kora-runtime/src/email</code>)</h2>
+        <h2 id="email-engine"><span class="section-num">76</span> Cryptography, Distributed IDs &amp; Exact Financial Money (<code>kora-crypto</code>, <code>kora-id</code>, <code>kora-money</code>)</h2>
         <p>
-          Supports TLS-enforced SMTP delivery, HTML &amp; plaintext multipart templates, streaming file attachments, and built-in CRLF header-injection sanitization on recipient and subject fields.
+          Financial and security-sensitive backends must never rely on floating-point math or ad-hoc hashing. Kora provides dedicated, RFC-tested crates:
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Implemented Primitives &amp; Guarantees</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-crypto</code></td><td>SHA-256/512, HMAC-SHA256/512, RFC 5869 HKDF-SHA256, RFC 2898 PBKDF2-HMAC-SHA256 (verified against RFC 6070 vectors), OS CSPRNG (<code>getrandom</code>), constant-time compare (<code>subtle</code>), Base64 / Base64URL / Hex.</td></tr>
+              <tr><td><code>kora-id</code></td><td>UUID v4, RFC 9562 time-ordered UUID v7, Crockford Base32 ULID with timestamp decoding, unbiased NanoID, 64-bit <code>SnowflakeGenerator</code>, and Stripe-style <code>PrefixedId</code> (<code>usr_...</code>, <code>inv_...</code>).</td></tr>
+              <tr><td><code>kora-money</code></td><td>Exact 128-bit fixed-point <code>Decimal</code> with Banker's Rounding (<code>HalfEven</code>), ISO-4217 <code>Money</code> rejecting cross-currency arithmetic, penny-exact <code>allocate()</code> splitting, and double-entry <code>JournalTransaction</code> zero-sum balance validation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="media-image-pipeline"><span class="section-num">77</span> Timezones, Layered Config, Feature Flags &amp; Validation (<code>kora-time</code>, <code>kora-config</code>, <code>kora-validate</code>)</h2>
+        <p>
+          Standardized operational primitives keep business rules deterministic across environments and test suites:
+        </p>
+        <ul>
+          <li><strong><code>kora-time</code></strong>: RFC 3339 / ISO-8601 <code>KoraDateTime</code>, fixed-offset timezone formatting, duration &amp; business-day math, <code>Deadline</code>, and injectable <code>SystemClock</code> / <code>FixedClock</code> for deterministic testing.</li>
+          <li><strong><code>kora-config</code></strong>: Precedence-layered <code>ConfigStore</code> (defaults &lt; TOML &lt; <code>.env</code> &lt; OS env), required-key schema validation, automatic secret redaction (<code>[REDACTED]</code>), and deterministic SHA-256 <code>FeatureFlags</code> percentage rollouts &amp; tenant allowlists.</li>
+          <li><strong><code>kora-validate</code></strong>: Accumulating DTO <code>Validator</code> &amp; structured <code>ValidationReport</code> supporting RFC 5322 email, URL scheme pinning (blocking <code>javascript:</code>), IPv4/IPv6, UUID, E.164 phone, ISO 13616 IBAN Mod-97 checksums, Luhn card checks, and HTML escaping.</li>
+        </ul>
+
+        <h2 id="pdf-generation"><span class="section-num">78</span> Caching, Singleflight, Fencing Locks &amp; Outbound HTTP Client (<code>kora-cache</code>, <code>kora-http-client</code>)</h2>
+        <p>
+          High-throughput services rely on stampede protection and resilient upstream communication:
+        </p>
+        <ul>
+          <li><strong><code>kora-cache</code></strong>: Bounded LRU+TTL <code>TtlCache</code> with tag-based bulk invalidation (<code>invalidate_tag</code>), async <code>Singleflight</code> coalescing concurrent cache misses into one upstream call, and <code>LeaseLockManager</code> issuing monotonically increasing fencing tokens.</li>
+          <li><strong><code>kora-http-client</code></strong>: Real async outbound HTTP/1.1 client built on <code>hyper</code> + <code>tokio::net::TcpStream</code> featuring per-request timeouts, exponential-backoff retries on <code>429</code>/<code>502</code>/<code>503</code>/<code>504</code>, Bearer/API-key auth headers, and typed JSON serialization.</li>
+        </ul>
+
+        <h2 id="excel-csv-export"><span class="section-num">79</span> PDF Invoice Builder, Streaming Excel/CSV, Media &amp; Email (<code>kora-runtime</code>)</h2>
+        <p>
+          <code>kora-runtime</code> bundles native document generation (deterministic PDF invoices and multi-sheet Excel/RFC-4180 CSV with formula-injection escaping), magic-byte media inspection &amp; SVG XSS sanitization, and CRLF-hardened transactional email composition (see <code>examples/23_enterprise_reporting_media_email</code>).
         </p>
 
-        <h2 id="media-image-pipeline"><span class="section-num">77</span> Hardened Media &amp; Image Processing (<code>kora-runtime/src/media</code>)</h2>
+        <h2 id="s3-object-storage"><span class="section-num">80</span> Hardened Local Disk &amp; Object Storage (<code>kora-runtime/src/storage</code>)</h2>
         <p>
-          Inspects file headers via magic-byte validation (never trusting client filenames or extensions), strips EXIF metadata, enforces pixel dimension ceilings against decompression bombs, blocks inline SVG script payloads, and generates aspect-ratio-preserving thumbnails.
+          <code>LocalDiskStorageDriver</code> performs atomic temp-file + rename disk writes strictly jailed inside the configured root directory (blocking CWE-22 path traversal), computes real cryptographic <code>sha2::Sha256</code> integrity digests, and signs expiring pre-signed URLs with HMAC-SHA256.
         </p>
 
-        <h2 id="pdf-generation"><span class="section-num">78</span> Native PDF Invoice &amp; Report Builder (<code>kora-runtime/src/document</code>)</h2>
+        <h2 id="observability-telemetry"><span class="section-num">81</span> Observability: Redacted JSON Logs, Prometheus Metrics &amp; Health Probes (<code>kora-observability</code>)</h2>
         <p>
-          Synthesizes deterministic PDF documents directly in compiled native memory &mdash; eliminating headless Chromium memory overhead for billing invoices, compliance audit certificates, and financial statements.
+          <code>crates/kora-observability</code> emits structured JSON logs with <code>LogLevel</code> filtering and automatic PII/secret redaction, renders standard Prometheus <code>/metrics</code> text exposition (Counters, Gauges, and Latency Histograms), and tracks readiness/liveness dependencies via <code>HealthRegistry</code>.
         </p>
 
-        <h2 id="excel-csv-export"><span class="section-num">79</span> Streaming Excel &amp; CSV Spreadsheet Exporter</h2>
+        <h2 id="profiler-benchmarks"><span class="section-num">82</span> Span Profiler &amp; Real Quantitative Benchmarks (<code>kora-profiler</code>, <code>kora-bench</code>)</h2>
         <p>
-          Generates typed multi-sheet workbooks and RFC-4180 CSV streams with automatic formula-injection escaping (prefixing leading <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code> cells safely) for enterprise analytics exports.
-        </p>
-
-        <h2 id="s3-object-storage"><span class="section-num">80</span> S3-Compatible Cloud Object Storage (<code>kora-runtime/src/storage</code>)</h2>
-        <p>
-          Abstracts local disk, MinIO, AWS S3, and Cloudflare R2 behind a unified storage interface featuring pre-signed upload/download URLs, streaming chunk uploads, and CWE-22 path traversal rejection.
-        </p>
-
-        <h2 id="observability-telemetry"><span class="section-num">81</span> Observability: Structured JSON Logs, Metrics &amp; Tracing (<code>kora-observability</code>)</h2>
-        <p>
-          <code>crates/kora-observability</code> emits zero-allocation structured JSON logs with correlation trace IDs, atomic counters, latency histograms, and Prometheus-compatible <code>/metrics</code> scraping endpoints (see <code>examples/52_distributed_tracing_collector</code>).
-        </p>
-
-        <h2 id="profiler-benchmarks"><span class="section-num">82</span> Execution Profiler &amp; Quantitative Benchmarks (<code>kora-profiler</code>, <code>kora-bench</code>)</h2>
-        <p>
-          Measure hot-path CPU spans, allocation behavior, and throughput directly with <code>kora bench</code> to compare Kora services quantitatively against Rust (Axum), Go (Gin), and Node.js (Fastify).
+          <code>SpanProfiler</code> computes exact <code>p50</code>, <code>p95</code>, <code>p99</code>, min/avg/max latencies with JSON export, while <code>BenchmarkHarness::run_sync</code> powers <code>kora bench</code> with real warmup + measured throughput and <code>compare_baseline</code> regression detection.
         </p>
       </div>
     </main>

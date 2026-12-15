@@ -109,9 +109,9 @@
 }</code></pre>
         </div>
 
-        <h2 id="parameterized-query-builder"><span class="section-num">71</span> 100% Parameterized Query Builder &amp; Aggregates</h2>
+        <h2 id="parameterized-query-builder"><span class="section-num">71</span> 100% Parameterized Query Builder, Real SQLx Pools &amp; Cursor Pagination</h2>
         <p>
-          <code>crates/kora-orm/src/query.rs</code> enforces parameterized value binding for every <code>WHERE</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, and <code>LIMIT/OFFSET</code> clause. Raw string interpolation of user input into SQL is forbidden by design.
+          <code>crates/kora-orm/src/query.rs</code> enforces parameterized value binding for every <code>WHERE</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, and <code>LIMIT/OFFSET</code> clause. <code>Database</code> provides real SQLx pools via <code>connect_postgres</code> (<code>PgPool</code>), <code>connect_mysql</code> (<code>MySqlPool</code>), and <code>connect_sqlite_file</code> (WAL mode + foreign keys), alongside <code>run_sqlite_migrations</code> (<code>_kora_migrations</code> with SHA-256 checksum drift detection) and constant-time keyset <code>CursorPage&lt;T&gt;</code> pagination.
         </p>
 
         <h2 id="acid-transactions"><span class="section-num">72</span> ACID Transactions, Savepoints &amp; Rollback Safety</h2>

@@ -50,9 +50,9 @@
           Terminate TLS, enforce JWT verification, inspect request signatures, apply per-tenant rate limits, and route traffic across upstream clusters using native Kora gateways (see <code>examples/45_service_mesh_proxy</code> and <code>examples/49_api_gateway_waf</code>).
         </p>
 
-        <h2 id="domain-event-bus"><span class="section-num">99</span> Event-Driven Architecture &amp; Cloud Event Bus</h2>
+        <h2 id="domain-event-bus"><span class="section-num">99</span> Priority Job Queues, Cron Schedules &amp; Cloud Event Bus (<code>kora-queue</code>)</h2>
         <p>
-          Decouple producers and consumers through typed, immutable domain event envelopes with idempotency keys, schema versions, and partition keys (see <code>examples/12_microservice_event_driven</code> and <code>examples/47_cloud_event_bus</code>).
+          <code>kora-queue</code> provides priority queues (<code>JobPriority</code>), delayed <code>run_at_ms</code> scheduling, exponential backoff retries, deduplication keys, visibility-timeout reclamation, cancellation, <code>replay_dead_letter</code>, and a 5-field <code>CronSchedule</code> parser/matcher alongside event-driven outbox pipelines (see <code>examples/12_microservice_event_driven</code> and <code>examples/47_cloud_event_bus</code>).
         </p>
 
         <h2 id="transactional-outbox"><span class="section-num">100</span> Transactional Outbox Pattern</h2>

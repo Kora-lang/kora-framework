@@ -1,0 +1,11 @@
+// ============================================================================
+// Polymorphic Interface Layer (Compile-Time Verified Contracts)
+// ============================================================================
+
+import { OrderEntity } from "../entities/order.entity"
+
+pub interface OrderRepository {
+    fn findById(id: Int) -> Option<OrderEntity>
+    fn save(order: OrderEntity) -> Result<OrderEntity, String>
+    fn countAll() -> Int
+}

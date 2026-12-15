@@ -1,0 +1,44 @@
+// ============================================================================
+// Pure Domain Model Layer (E5002: zero executable logic allowed in models/)
+// Demonstrates all scalar primitive types and schema validation decorators.
+// ============================================================================
+
+pub model TypeSystemShowcase {
+    smallSigned: Int8
+    mediumSigned: Int16
+    standardSigned: Int32
+    largeSigned: Int64
+    unsignedSize: UInt
+    unsignedLarge: UInt64
+    singlePrecision: Float32
+    doublePrecision: Float64
+    exactAmount: Decimal
+    isActive: Bool
+    gradeLetter: Char
+    displayName: String
+}
+
+pub model AccountProfile {
+    @id
+    @unique
+    @required
+    id: Int64
+
+    @unique
+    @index
+    @required
+    @email
+    email: String
+
+    @required
+    fullName: String
+
+    @default("Customer")
+    role: String
+
+    @min(0)
+    @max(1000000)
+    loyaltyPoints: Int
+
+    isVerified: Bool
+}

@@ -1,0 +1,17 @@
+// ============================================================================
+// Immutable Domain Event Layer (Emitted ONLY after Transaction Commit)
+// ============================================================================
+
+pub model OrderCompletedEvent {
+    @required
+    eventId: String
+
+    @required
+    orderId: Int64
+
+    @required
+    tenantId: String
+
+    totalCents: Int
+    currency: String
+}

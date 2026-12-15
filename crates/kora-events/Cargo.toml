@@ -1,0 +1,16 @@
+[package]
+name = "kora-events"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Enterprise Event-Driven Architecture for Kora: Typed Domain Events, EventBus, Transactional Outbox Relay, CQRS Command/Query Buses, and SAGA Orchestrator with Compensating Rollbacks."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+
+[lints]
+workspace = true

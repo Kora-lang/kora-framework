@@ -5,6 +5,7 @@ const fs = require('fs');
 const { KoraCopilotEngine } = require('./kora-copilot-engine');
 const { KoraAssistantViewProvider } = require('./kora-webview-provider');
 const { EXAMPLES_CATALOG, getNonce, getWebviewHtml } = require('./kora-webview-html');
+const { syncKoraIconsWithMaterialTheme } = require('./kora-icon-sync');
 
 let diagnosticCollection;
 let validationTimeouts = new Map();
@@ -943,6 +944,30 @@ function activate(context) {
         vscode.commands.registerCommand('kora.rejectProposedChanges', async () => {
             if (assistantViewProvider) {
                 await assistantViewProvider.rejectActiveProposal();
+            }
+        }),
+
+        vscode.commands.registerCommand('kora.activateIconTheme', async () => {
+            await vscode.workspace.getConfiguration('workbench').update('iconTheme', 'kora-icons', vscode.ConfigurationTarget.Global);
+            vscode.window.showInformationMessage('Kora File Icons standalone theme activated.');
+        }),
+
+        vscode.commands.registerCommand('kora.syncMaterialIcons', async () => {
+            await syncKoraIconsWithMaterialTheme(vscode, context, { forceNotify: true });
+        })
+    );
+
+    // Zero-conflict icon integration: if Material Icon Theme is installed, register
+    // Kora's custom SVGs via its documented files/languages associations without
+    // changing workbench.iconTheme or touching any non-Kora file icons.
+    syncKoraIconsWithMaterialTheme(vscode, context);
+    context.subscriptions.push(
+        vscode.workspace.onDidChangeConfiguration(event => {
+            if (
+                event.affectsConfiguration('workbench.iconTheme') ||
+                event.affectsConfiguration('kora.icons.syncWithMaterialIconTheme')
+            ) {
+                syncKoraIconsWithMaterialTheme(vscode, context);
             }
         })
     );

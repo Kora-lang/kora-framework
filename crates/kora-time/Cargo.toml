@@ -1,0 +1,15 @@
+[package]
+name = "kora-time"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Timezone-aware RFC 3339 / ISO-8601 date-time, duration arithmetic, business days, and deterministic clocks for Kora."
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+
+[lints]
+workspace = true

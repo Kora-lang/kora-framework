@@ -50,9 +50,9 @@
           Group active connections into isolated tenant or feature rooms (e.g., <code>orders:tenant-42</code>, <code>chat:room-general</code>). Domain mutation events are emitted strictly <em>after</em> database transactions commit so subscribers never observe rolled-back state.
         </p>
 
-        <h2 id="presence-tracking"><span class="section-num">93</span> Channel Presence &amp; Membership State</h2>
+        <h2 id="presence-tracking"><span class="section-num">93</span> Channel Presence, Heartbeat Eviction &amp; SSE Replay</h2>
         <p>
-          Track online users, active editors, and connected IoT gateways in real time with atomic join/leave diff broadcasts and automatic stale-socket eviction when heartbeats lapse.
+          <code>RealtimeHub</code> tracks room membership via <code>join_room</code>, <code>heartbeat</code>, <code>leave_room</code>, <code>room_members</code>, and <code>evict_stale_members</code>, enforces topic ACLs through <code>ChannelAuthorizer</code>, and supports gapless Server-Sent Events reconnection with <code>SseReplayBuffer</code> (<code>Last-Event-ID</code>).
         </p>
 
         <h2 id="ws-authorization"><span class="section-num">94</span> Authenticated Subscriptions &amp; Tenant Isolation</h2>

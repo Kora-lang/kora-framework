@@ -55,7 +55,7 @@ kora test examples/01_hello_world/tests/order_processor_load.test.kora</code></p
 
         <h2 id="benchmarks-profile"><span class="section-num">132</span> Quantitative Benchmarks &amp; Memory Footprint</h2>
         <p>
-          Run <code>kora bench</code> to execute reproducible throughput, p99 latency, and RSS memory benchmarks comparing compiled Kora binaries against Axum (Rust), Gin (Go), Fastify (Node.js), and Laravel (PHP). Because Kora lowers directly to safe Rust without a garbage collector, p99 latencies remain flat under sustained load.
+          Run <code>kora bench</code> to execute real warmup + measured throughput and <code>p50</code>/<code>p95</code>/<code>p99</code> latency microbenchmarks powered by <code>BenchmarkHarness::run_sync</code> and <code>compare_baseline</code> regression detection. Zero simulated numbers are ever fabricated.
         </p>
 
         <h2 id="gap-analysis-types-memory"><span class="section-num">133</span> Honest Engineering Gap Analysis</h2>
@@ -70,7 +70,7 @@ kora test examples/01_hello_world/tests/order_processor_load.test.kora</code></p
             <tbody>
               <tr><td><strong>Type System</strong></td><td>Hindley-Milner inference, generics, ADTs, single-null</td><td>Higher-kinded traits, associated type projections</td></tr>
               <tr><td><strong>Ownership</strong></td><td>Escape analysis, automatic <code>Arc</code> promotion, zero unsafe</td><td>Region-based zero-clone borrow elision across async closures</td></tr>
-              <tr><td><strong>Stdlib</strong></td><td>Collections, ORM, HTTP, Auth, Email, Media, PDF, S3</td><td>Expanded <code>std::crypto</code>, gRPC/Protobuf native codegen</td></tr>
+              <tr><td><strong>Backend Platform (33 Crates)</strong></td><td><code>kora-backend</code> (DI Container, RequestContext, Lifecycle, Graceful Shutdown), <code>kora-events</code> (CQRS, Outbox, SAGA), <code>kora-http</code> (Route Groups, Controllers, Multipart, Content Negotiation, CSRF, OpenAPI 3.1 + Swagger UI), <code>kora-auth</code> (JWT, OAuth2/PKCE, Sessions, ABAC Policy), <code>kora-orm</code> (SQLx pools, Unit of Work, Savepoints), <code>kora-testing</code> (In-memory HTTP client, MockSpy), plus 8 stdlib crates, GraphQL/Protobuf/Service Discovery, CycloneDX SBOM/Signing/Audit, LSP Rename/DAP, SSR/WASM/FFI bindings, Property/Fuzz/Stress QA, and Cloud-Native `kora deploy` (233 passing tests, 33/33 security &amp; perf suites)</td><td>Native TLS 1.3 / HTTP/2 / HTTP/3, live S3 SigV4 &amp; SMTP network transports, external Redis/Mongo/Kafka wire drivers, RS256/EdDSA JWKS, AEAD encryption, gRPC/GraphQL</td></tr>
               <tr><td><strong>Package Ecosystem</strong></td><td><code>kora-pkg</code> SemVer + SHA-256 lockfile</td><td>Public hosted package index on <code>pkg.kora-lang.org</code></td></tr>
             </tbody>
           </table>

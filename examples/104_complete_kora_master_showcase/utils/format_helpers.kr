@@ -1,0 +1,20 @@
+// ============================================================================
+// Utility Module using the Short `.kr` Extension (100% First-Class Kora File)
+// ============================================================================
+
+pub fn formatMoneyLabel(currency: String, totalCents: Int) -> String {
+    if totalCents <= 0 {
+        return currency + " 0.00"
+    }
+    return currency + " settled"
+}
+
+pub fn clampPercent(value: Int) -> Int {
+    if value < 0 {
+        return 0
+    }
+    if value > 100 {
+        return 100
+    }
+    return value
+}

@@ -40,9 +40,23 @@
           </p>
         </div>
 
-        <h2 id="vscode-secondary-sidebar"><span class="section-num">146</span> Secondary Side Bar Layout &amp; Five-Tab Workspace</h2>
+        <h2 id="vscode-secondary-sidebar"><span class="section-num">146</span> Extension Installation, Secondary Side Bar &amp; Kora File Icons</h2>
         <p>
-          The official extension mounts inside the right-hand <strong>Secondary Side Bar</strong> so your File Explorer stays uninterrupted on the left while Kora's five engineering tabs remain docked on the right: <strong>AI Agent</strong>, <strong>Inspector</strong>, <strong>Architecture</strong>, <strong>Learning (Catalog)</strong>, and <strong>Settings</strong>.
+          Install the official Kora extension locally into VS Code, Antigravity IDE, VS Code Insiders, and Cursor in one command:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>cd integrations/vscode
+node ./scripts/install-local.js</code></pre>
+        </div>
+        <p>
+          The extension mounts inside the right-hand <strong>Secondary Side Bar</strong> so your File Explorer stays uninterrupted on the left while Kora's five engineering tabs remain docked on the right: <strong>AI Agent</strong>, <strong>Inspector</strong>, <strong>Architecture</strong>, <strong>Learning (Catalog)</strong>, and <strong>Settings</strong>.
+        </p>
+        <p>
+          <strong>Kora File Icons Theme (25 Custom SVG Icons)</strong>: To display dedicated icons for every Clean Architecture layer (<code>.kora</code>, <code>.kr</code>, <code>.controller.kora</code>, <code>.service.kora</code>, <code>.model.kora</code>, <code>.entity.kora</code>, <code>.enum.kora</code>, <code>.interface.kora</code>, <code>.repository.kora</code>, <code>.routes.kora</code>, <code>.dto.kora</code>, <code>.middleware.kora</code>, <code>.validator.kora</code>, <code>.event.kora</code>, <code>.test.kora</code>, <code>kora.toml</code>) and folders (<code>controllers/</code>, <code>services/</code>, <code>models/</code>, <code>enums/</code>, <code>entities/</code>, <code>events/</code>, <code>tests/</code>), open the Command Palette (<code>Ctrl+Shift+P</code>) and run <strong><code>Kora: Activate Kora File Icons Theme</code></strong> (or choose <em>Preferences &rarr; Theme &rarr; File Icon Theme &rarr; Kora File Icons</em>).
         </p>
 
         <h2 id="ai-agent-intent"><span class="section-num">147</span> Semantic Intent Engine &amp; Proposal-First Refactoring</h2>
@@ -76,9 +90,9 @@
           Real-time debounced validation runs <code>kora check</code> as you edit, rendering inline squiggles, architecture classification pills (Runnable Entrypoint, Test Suite, Controller, Service, Library Module), and clickable CodeLens actions for <code>kora run</code> and <code>kora test</code>.
         </p>
 
-        <h2 id="lsp-neovim-vim"><span class="section-num">151</span> JSON-RPC 2.0 Language Server (<code>kora-lsp</code>) for Neovim, Vim &amp; Helix</h2>
+        <h2 id="lsp-neovim-vim"><span class="section-num">151</span> JSON-RPC 2.0 Language Server (<code>kora-lsp</code>), Rename Refactoring &amp; DAP Debugger</h2>
         <p>
-          <code>crates/kora-lsp</code> exposes standards-compliant completion, hover documentation, go-to-definition (<code>F12</code>), document outline symbols, and formatting over <code>stdio</code>. Ready-to-use configs live in <code>integrations/nvim/kora.lsp.lua</code> and <code>integrations/vim/</code>.
+          <code>crates/kora-lsp</code> exposes standards-compliant completion, hover documentation, go-to-definition (<code>F12</code>), document outline symbols, whole-identifier symbol rename refactoring (<code>textDocument/rename</code>), Test Explorer discovery (<code>discover_kora_tests</code>), Debug Adapter Protocol session handling (<code>DapSession</code>), and formatting over <code>stdio</code>. Ready-to-use configs live in <code>integrations/nvim/kora.lsp.lua</code> and <code>integrations/vim/</code>.
         </p>
 
         <h2 id="ci-systemd-precommit"><span class="section-num">152</span> DevContainer, GitHub Action, Pre-Commit &amp; Systemd Units</h2>

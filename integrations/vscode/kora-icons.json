@@ -1,5 +1,30 @@
 {
+  "hidesExplorerArrows": false,
   "iconDefinitions": {
+    "_default_file": {
+      "iconPath": "./icons/default-file.svg"
+    },
+    "_folder": {
+      "iconPath": "./icons/folder.svg"
+    },
+    "_folder_open": {
+      "iconPath": "./icons/folder-open.svg"
+    },
+    "_rust_file": {
+      "iconPath": "./icons/rust-file.svg"
+    },
+    "_json_file": {
+      "iconPath": "./icons/json-file.svg"
+    },
+    "_md_file": {
+      "iconPath": "./icons/md-file.svg"
+    },
+    "_toml_file": {
+      "iconPath": "./icons/toml-file.svg"
+    },
+    "_web_file": {
+      "iconPath": "./icons/web-file.svg"
+    },
     "_kora_file": {
       "iconPath": "./icons/kora-file.svg"
     },
@@ -52,7 +77,45 @@
       "iconPath": "./icons/kora-module.svg"
     }
   },
-  "file": "_kora_file",
+  "file": "_default_file",
+  "folder": "_folder",
+  "folderExpanded": "_folder_open",
+  "rootFolder": "_folder",
+  "rootFolderExpanded": "_folder_open",
+  "folderNames": {
+    "controllers": "_kora_controller",
+    "services": "_kora_service",
+    "repositories": "_kora_repository",
+    "routes": "_kora_routes",
+    "entities": "_kora_entity",
+    "dto": "_kora_dto",
+    "dtos": "_kora_dto",
+    "models": "_kora_model",
+    "interfaces": "_kora_interface",
+    "enums": "_kora_enum",
+    "middleware": "_kora_middleware",
+    "validators": "_kora_validator",
+    "events": "_kora_event",
+    "tests": "_kora_test",
+    "seeders": "_kora_seeder"
+  },
+  "folderNamesExpanded": {
+    "controllers": "_kora_controller",
+    "services": "_kora_service",
+    "repositories": "_kora_repository",
+    "routes": "_kora_routes",
+    "entities": "_kora_entity",
+    "dto": "_kora_dto",
+    "dtos": "_kora_dto",
+    "models": "_kora_model",
+    "interfaces": "_kora_interface",
+    "enums": "_kora_enum",
+    "middleware": "_kora_middleware",
+    "validators": "_kora_validator",
+    "events": "_kora_event",
+    "tests": "_kora_test",
+    "seeders": "_kora_seeder"
+  },
   "fileExtensions": {
     "kora": "_kora_file",
     "kr": "_kora_file",
@@ -99,13 +162,41 @@
     "test.kora": "_kora_test",
     "test.kr": "_kora_test",
     "spec.kora": "_kora_test",
-    "spec.kr": "_kora_test"
+    "spec.kr": "_kora_test",
+    "module.kora": "_kora_module",
+    "module.kr": "_kora_module",
+    "rs": "_rust_file",
+    "json": "_json_file",
+    "md": "_md_file",
+    "toml": "_toml_file",
+    "yaml": "_toml_file",
+    "yml": "_toml_file",
+    "env": "_toml_file",
+    "html": "_web_file",
+    "css": "_web_file",
+    "js": "_web_file",
+    "ts": "_web_file"
   },
   "fileNames": {
     "kora.toml": "_kora_config",
-    "kora.lock": "_kora_config"
+    "kora.lock": "_kora_config",
+    "main.kora": "_kora_file",
+    "main.kr": "_kora_file",
+    "Cargo.toml": "_rust_file",
+    "Cargo.lock": "_rust_file",
+    "README.md": "_md_file",
+    "Dockerfile": "_toml_file"
   },
   "languageIds": {
-    "kora": "_kora_file"
+    "kora": "_kora_file",
+    "rust": "_rust_file",
+    "json": "_json_file",
+    "markdown": "_md_file",
+    "toml": "_toml_file",
+    "yaml": "_toml_file",
+    "html": "_web_file",
+    "css": "_web_file",
+    "javascript": "_web_file",
+    "typescript": "_web_file"
   }
 }

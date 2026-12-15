@@ -1,0 +1,15 @@
+[package]
+name = "kora-validate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Declarative DTO validation & input sanitization for Kora: email, URL scheme pinning, IP, UUID, E.164 phone, IBAN mod-97, Luhn, and HTML escaping."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+uuid = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,37 @@
+// ============================================================================
+// Controller Layer (Coordinates Validator, Middleware, Service & DTOs)
+// ============================================================================
+
+import { AccountRole, OrderLifecycle } from "../enums/account_role.enum"
+import { CreateOrderDto, OrderSummaryDto } from "../dto/create_order.dto"
+import { OrderValidator } from "../validators/order.validator"
+import { AuthGuardMiddleware } from "../middleware/auth.middleware"
+import { ShowcaseOrderService } from "../services/showcase.service"
+
+pub class OrderController {
+    service: ShowcaseOrderService
+    validator: OrderValidator
+    auth: AuthGuardMiddleware
+
+    init(
+        service: ShowcaseOrderService,
+        validator: OrderValidator,
+        auth: AuthGuardMiddleware
+    ) {
+        this.service = service
+        this.validator = validator
+        this.auth = auth
+    }
+
+    fn handleCreateOrder(dto: CreateOrderDto) -> OrderSummaryDto {
+        let _valid = this.validator.validateCreate(dto)
+        let total = this.service.computeFinalTotal(dto.subtotalCents, AccountRole.Merchant)
+        let statusText = this.service.describeLifecycle(OrderLifecycle.Paid(total))
+        return OrderSummaryDto {
+            orderId: 9001,
+            statusText: statusText,
+            totalCents: total,
+            currency: dto.currency,
+        }
+    }
+}

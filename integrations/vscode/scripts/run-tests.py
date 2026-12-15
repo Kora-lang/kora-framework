@@ -581,5 +581,103 @@ class TestIntelligentEngineeringAgent(unittest.TestCase):
         self.assertIn("INTENT_TESTS_OK", result.stdout)
 
 
+class TestZeroConflictFileIcons(unittest.TestCase):
+    """Verifies standalone kora-icons theme and zero-conflict Material Icon Theme sync."""
+
+    def test_all_kora_icons_json_svgs_exist_and_are_valid_xml(self):
+        import xml.etree.ElementTree as ET
+        theme_path = os.path.join(ROOT_DIR, 'kora-icons.json')
+        with open(theme_path, 'r', encoding='utf-8') as f:
+            theme = json.load(f)
+        defs = theme.get('iconDefinitions', {})
+        self.assertGreater(len(defs), 15)
+        for key, spec in defs.items():
+            rel_icon = spec.get('iconPath', '')
+            icon_file = os.path.normpath(os.path.join(ROOT_DIR, rel_icon))
+            self.assertTrue(os.path.exists(icon_file), f"Missing icon for {key}: {icon_file}")
+            tree = ET.parse(icon_file)
+            self.assertTrue(tree.getroot().tag.endswith('svg'), f"Invalid SVG root in {icon_file}")
+
+    def test_zero_conflict_material_icon_sync_behavior(self):
+        script = r"""
+        const fs = require('fs');
+        const os = require('os');
+        const path = require('path');
+        const assert = require('assert');
+        const {
+            KORA_FILE_ICON_MAP,
+            computeMaterialRelativeIconsPrefix,
+            mergeKoraAssociations
+        } = require('./client/kora-icon-sync');
+
+        // Verify every mapped icon exists in icons/
+        const realIconsDir = path.resolve('./icons');
+        for (const [pattern, iconName] of Object.entries(KORA_FILE_ICON_MAP)) {
+            assert(fs.existsSync(path.join(realIconsDir, iconName + '.svg')), 'Missing SVG for ' + pattern);
+        }
+
+        // Simulate shared extensions directory with Material Icon Theme + Kora extension
+        const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'kora-icons-sync-'));
+        try {
+            const materialExt = path.join(tmpRoot, 'pkief.material-icon-theme-5.41.0-universal');
+            const koraExt = path.join(tmpRoot, 'kora-framework.kora-vscode-0.13.0-universal');
+            fs.mkdirSync(path.join(materialExt, 'icons'), { recursive: true });
+            fs.mkdirSync(path.join(koraExt, 'icons'), { recursive: true });
+            for (const iconName of new Set(Object.values(KORA_FILE_ICON_MAP))) {
+                fs.copyFileSync(
+                    path.join(realIconsDir, iconName + '.svg'),
+                    path.join(koraExt, 'icons', iconName + '.svg')
+                );
+            }
+
+            const prefix = computeMaterialRelativeIconsPrefix(materialExt, koraExt);
+            assert.strictEqual(prefix, '../../kora-framework.kora-vscode-0.13.0-universal/icons');
+
+            const existing = {
+                '*.custom': 'document',
+                '*.kora': 'kora',
+                '*.service.kora': '../../kora-framework.kora-vscode-0.12.0-universal/icons/kora-service',
+                '*.dto.kora': 'json'
+            };
+            const { merged, changed } = mergeKoraAssociations(
+                existing,
+                KORA_FILE_ICON_MAP,
+                prefix,
+                path.join(koraExt, 'icons'),
+                path.join(materialExt, 'icons')
+            );
+
+            assert.strictEqual(changed, true);
+            // Non-Kora user associations preserved untouched
+            assert.strictEqual(merged['*.custom'], 'document');
+            // Explicit non-Kora user override on a Kora pattern preserved untouched
+            assert.strictEqual(merged['*.dto.kora'], 'json');
+            // Broken bare "kora" healed automatically
+            assert.strictEqual(merged['*.kora'], prefix + '/kora-file');
+            // Stale older Kora version path upgraded automatically
+            assert.strictEqual(merged['*.service.kora'], prefix + '/kora-service');
+            // New Kora patterns populated
+            assert.strictEqual(merged['*.controller.kora'], prefix + '/kora-controller');
+            assert.strictEqual(merged['kora.toml'], prefix + '/kora-config');
+
+            // Second run must be idempotent (no churn)
+            const second = mergeKoraAssociations(
+                merged,
+                KORA_FILE_ICON_MAP,
+                prefix,
+                path.join(koraExt, 'icons'),
+                path.join(materialExt, 'icons')
+            );
+            assert.strictEqual(second.changed, false);
+            console.log('ICON_SYNC_TESTS_OK');
+        } finally {
+            fs.rmSync(tmpRoot, { recursive: true, force: true });
+        }
+        """
+        result = subprocess.run(['node', '-e', script], cwd=ROOT_DIR, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, f"Icon sync tests failed:\n{result.stderr}\n{result.stdout}")
+        self.assertIn("ICON_SYNC_TESTS_OK", result.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()

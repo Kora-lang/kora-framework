@@ -1,0 +1,34 @@
+// ============================================================================
+// Data Access Repository Layer (Implements OrderRepository Interface)
+// Demonstrates strict interface conformance, Option/Some/null, and Result/Ok/Err.
+// ============================================================================
+
+import { OrderEntity } from "../entities/order.entity"
+import { OrderRepository } from "../interfaces/order_repository.interface"
+
+pub class InMemoryOrderRepository implements OrderRepository {
+    fn findById(id: Int) -> Option<OrderEntity> {
+        if id <= 0 {
+            return null
+        }
+        return Some(OrderEntity {
+            id: 1,
+            customerId: 1001,
+            subtotalCents: 10000,
+            taxCents: 1500,
+            currency: "USD",
+            status: "paid",
+        })
+    }
+
+    fn save(order: OrderEntity) -> Result<OrderEntity, String> {
+        if order.subtotalCents < 0 {
+            return Err("subtotal must be non-negative")
+        }
+        return Ok(order)
+    }
+
+    fn countAll() -> Int {
+        return 1
+    }
+}

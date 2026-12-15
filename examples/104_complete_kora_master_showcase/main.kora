@@ -1,0 +1,59 @@
+// ============================================================================
+// Example 104: Complete Kora Master Showcase (All File Types, Variables & Layers)
+// ============================================================================
+
+import { AccountRole } from "./enums/account_role.enum"
+import { AccountProfile } from "./models/account.model"
+import { OrderCompletedEvent } from "./events/order_completed.event"
+import { InMemoryOrderRepository } from "./repositories/order.repository"
+import { OrderValidator } from "./validators/order.validator"
+import { AuthGuardMiddleware } from "./middleware/auth.middleware"
+import { ShowcaseOrderService } from "./services/showcase.service"
+import { OrderController } from "./controllers/order.controller"
+import { ApiRoutes } from "./routes/api.routes"
+import { DemoSeeder } from "./seeders/demo.seeder"
+import { formatMoneyLabel, clampPercent } from "./utils/format_helpers"
+
+fn main() {
+    // 1. Construct Clean Architecture DI graph
+    let repo = InMemoryOrderRepository()
+    let validator = OrderValidator()
+    let auth = AuthGuardMiddleware()
+    let service = ShowcaseOrderService(repo)
+    let controller = OrderController(service, validator, auth)
+    let routes = ApiRoutes(controller)
+    let seeder = DemoSeeder(repo)
+
+    // 2. Seed initial entity & verify profile model
+    let _seeded = seeder.seedInitialOrder()
+    let profile = AccountProfile {
+        id: 1001,
+        email: "architect@kora-lang.org",
+        fullName: "Kora Platform Architect",
+        role: "Admin",
+        loyaltyPoints: 2500,
+        isVerified: true,
+    }
+
+    // 3. Execute collections, loops, try/catch, match & null-coalescing showcase
+    let score = service.demonstrateControlFlowAndCollections()
+    let routeStatus = routes.mount()
+    let label = formatMoneyLabel("USD", score)
+    let safePct = clampPercent(120)
+    let tenant = auth.resolveTenant(null)
+
+    // 4. Emit immutable domain event record
+    let event = OrderCompletedEvent {
+        eventId: "evt_01kora_master",
+        orderId: 9001,
+        tenantId: tenant,
+        totalCents: service.computeFinalTotal(20000, AccountRole.Admin),
+        currency: "USD",
+    }
+
+    print(profile.fullName)
+    print(routeStatus)
+    print(label)
+    print(safePct)
+    print(event.eventId)
+}

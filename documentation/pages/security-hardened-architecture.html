@@ -45,9 +45,9 @@
           <code>crates/kora-auth</code> hashes credentials using memory-hard <strong>Argon2id</strong> with cryptographically secure random per-user salts, resisting GPU and ASIC brute-force cracking (see <code>examples/05_jwt_auth_argon2</code>).
         </p>
 
-        <h2 id="jwt-constant-time"><span class="section-num">105</span> HMAC-SHA256 JWT Issuance &amp; Constant-Time Verification</h2>
+        <h2 id="jwt-constant-time"><span class="section-num">105</span> RFC 7519 HS256 JWT, API Keys, Webhooks &amp; Signed Cookies</h2>
         <p>
-          Token signature validation executes in constant time to defeat timing side-channel attacks. Claims verification strictly enforces <code>exp</code> (expiration), <code>nbf</code> (not-before), <code>iss</code> (issuer), and explicit algorithm pinning (blocking <code>alg: none</code> confusion attacks).
+          <code>kora-auth</code> issues and verifies standards-compliant 3-part Base64URL HS256 JWTs (<code>sign_jwt_hs256</code> / <code>verify_jwt_hs256</code>) in constant time with explicit algorithm pinning (blocking <code>alg: none</code>) and <code>exp</code>/<code>nbf</code>/<code>iss</code> checks, alongside <code>ApiKeyManager</code> for SHA-256 hashed API keys and high-entropy refresh tokens. On the HTTP boundary, <code>kora-http</code> provides <code>WebhookVerifier</code> (HMAC-SHA256 + timestamp replay tolerance), <code>IdempotencyStore</code>, and <code>SignedCookieJar</code>.
         </p>
 
         <h2 id="rbac-zero-trust"><span class="section-num">106</span> RBAC, Tenant Isolation &amp; Zero-Trust Policy Enforcement</h2>

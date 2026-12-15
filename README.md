@@ -10,21 +10,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Hwai-technology/kora-framework"><img src="https://img.shields.io/github/v/release/Hwai-technology/kora-framework?color=2563EB&label=Language%20Kora&style=for-the-badge&logo=code" alt="Language: Kora" /></a>
-  <a href="https://github.com/Hwai-technology/kora-framework"><img src="https://img.shields.io/badge/Kora-100%25-10B981?style=for-the-badge" alt="Kora 100%" /></a>
-  <a href="https://github.com/Hwai-technology/kora-framework/releases"><img src="https://img.shields.io/github/v/release/Hwai-technology/kora-framework?color=orange&label=release&style=for-the-badge" alt="Release" /></a>
+  <a href="https://www.kora-lang.org/"><img src="https://img.shields.io/badge/Official%20Portal-kora--lang.org-0047FF?style=for-the-badge" alt="Official Portal" /></a>
+  <a href="https://github.com/Kora-lang/kora-framework"><img src="https://img.shields.io/github/v/release/Kora-lang/kora-framework?color=2563EB&label=Language%20Kora&style=for-the-badge&logo=code" alt="Language: Kora" /></a>
+  <a href="https://github.com/Kora-lang/kora-framework/releases"><img src="https://img.shields.io/github/v/release/Kora-lang/kora-framework?color=orange&label=release&style=for-the-badge" alt="Release" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-AGPL--3.0-0047FF?style=for-the-badge" alt="License" /></a>
 </p>
 
 <p align="center">
   <a href="#vision"><img src="https://img.shields.io/badge/vision-TS%20%2B%20Rust%20%2B%20Go-00D2FF" alt="Vision" /></a>
-  <a href="https://github.com/Hwai-technology/kora-framework/stargazers"><img src="https://img.shields.io/github/stars/Hwai-technology/kora-framework?style=social" alt="GitHub Stars" /></a>
-  <img src="https://komarev.com/ghpvc/?username=Hwai-technology-kora-framework&label=Repository%20Views&color=0e7fc0&style=flat-square" alt="Repository Views" />
+  <a href="https://github.com/Kora-lang/kora-framework/stargazers"><img src="https://img.shields.io/github/stars/Kora-lang/kora-framework?style=social" alt="GitHub Stars" /></a>
+  <img src="https://komarev.com/ghpvc/?username=Hwai-technology-kora-framework&label=Repository%20Views&color=0047ff&style=flat-square" alt="Repository Views" />
 </p>
 
 > [!IMPORTANT]
-> **Public Beta Release ([Latest Release](https://github.com/Hwai-technology/kora-framework/releases))**
-> Kora is currently in active public beta and rapid development. While the compiler pipeline, type checker, and native runtime engine are fully functional, language features and standard libraries are evolving continuously.
+> **Public Beta Release ([Latest Release](https://github.com/Kora-lang/kora-framework/releases)) • Official Documentation: [https://www.kora-lang.org/](https://www.kora-lang.org/)**
+> Kora is currently in active public beta and rapid development, powered by **33 safe Rust crates** (`#![forbid(unsafe_code)]`), **233 passing security & performance tests**, the official **VS Code / Antigravity IDE Extension** (with 25 custom Kora File Icons), and **104 reference example projects**.
 >
 > ⭐️ **Support Kora with a GitHub Star**: If you believe in unifying the approachable developer experience of TypeScript with the raw speed of Rust and the concurrency of Go, please give this repository a star! Every star helps spread the word, attracts contributors, and accelerates Kora's evolution.
 >
@@ -76,10 +76,10 @@ Kora is engineered to be portable and accessible across all major operating syst
 
 | Platform / Environment | Method | Command |
 |---|---|---|
-| **Linux & macOS** (Bash/Zsh) | Automated One-Line Installer | `curl -fsSL https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/install.sh \| bash` |
-| **Windows** (PowerShell) | PowerShell One-Line Installer | `irm https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/install.ps1 \| iex` |
+| **Linux & macOS** (Bash/Zsh) | Automated One-Line Installer | `curl -fsSL https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.sh \| bash` |
+| **Windows** (PowerShell) | PowerShell One-Line Installer | `irm https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.ps1 \| iex` |
 | **Linux Standalone** | Portable Self-Contained AppImage | Download `kora-latest-linux-x86_64.AppImage`, `chmod +x`, and run directly |
-| **Docker / Container** | GitHub Container Registry (GHCR) | `docker run --rm -it ghcr.io/hwai-technology/kora:latest doctor` |
+| **Docker / Container** | GitHub Container Registry (GHCR) | `docker run --rm -it ghcr.io/kora-lang/kora:latest doctor` |
 | **Rust / Cargo** | Build from Source | `cargo install --path crates/kora-cli` |
 
 Detailed setup instructions, editor tooling configuration, and uninstall guides are available in [Installation & Toolchain Setup](docs/getting-started/installation.md).
@@ -307,33 +307,42 @@ flowchart TD
 
 ---
 
-## 📦 Workspace Architecture
+## Workspace Architecture (33 Safe Rust Crates)
 
-All components live in a modular Cargo workspace under `crates/`:
+All components live in a modular Cargo workspace under [`crates/`](crates/) (`#![forbid(unsafe_code)]`, verified by 233 passing tests and 33/33 security & performance test suites):
 
 | Crate | Role |
 |:---|:---|
+| `kora-span` & `kora-diagnostics` | Byte spans, source maps, and rich compiler error rendering (`E1001`–`E5004`). |
 | `kora-lexer` | High-speed tokenizer with keyword, character literal, and attribute scanning. |
 | `kora-ast` | Abstract Syntax Tree node definitions for models, enums, literals, and collections. |
-| `kora-parser` | Recursive-descent parser with lookahead generic disambiguation and rich diagnostics. |
-| `kora-hir` | High-level Intermediate Representation, prelude symbols, and lexical scoping. |
-| `kora-ty` | Hindley-Milner static type inference, collection method resolution, and purity checker. |
-| `kora-ownership` | Lifetime & concurrency planner: Arc promotion and cycle detection. |
+| `kora-parser` | Recursive-descent parser with lookahead generic disambiguation and recursion depth guards. |
+| `kora-hir` | High-level Intermediate Representation, prelude symbols, and Clean Architecture guard. |
+| `kora-ty` | Hindley-Milner static type inference, collection method resolution, and single-null check. |
+| `kora-ownership` | Lifetime & concurrency planner: Arc promotion and circular DI detection. |
 | `kora-codegen` | Transpilation from Kora AST to safe `#![forbid(unsafe_code)]` native Rust. |
-| `kora-runtime` | Async concurrency runtime, native collections (`Vector`, `HashMap`, `Set`, `Trie`, `Graph`, `LRU`), sync primitives, streams, and memory arenas. |
-| `kora-http` | Async HTTP engine powered by Axum and Tokio. |
-| `kora-orm` | Compile-time query and schema integration with SQL injection immunity. |
-| `kora-auth` | Enterprise security: Argon2id password hashing and HMAC-SHA256 JWT tokens. |
-| `kora-realtime`| WebSocket channels and domain event streaming. |
-| `kora-queue` | Bounded asynchronous task queue engine. |
-| `kora-observability` | Structured JSON logging and atomic performance metrics. |
-| `kora-fmt` | Canonical code formatting and indentation engine. |
-| `kora-lsp` | Language Server Protocol daemon for editor integrations. |
-| `kora-bench` | Concurrency and throughput benchmarking suite. |
-| `kora-profiler` | High-precision execution profiling and timeline analysis. |
-| `kora-testing` | Native unit and integration testing harness. |
-| `kora-pkg` | Distributed package manager, SemVer solver, and SHA-256 lockfile engine. |
-| `kora-cli` | Primary command-line interface (`run`, `watch`, `fmt`, `check`, `create`, `g`). |
+| `kora-runtime` | Native collections (`Vector`, `HashMap`, `Set`, `Trie`, `Graph`, `LRU`), actors, streams, PDF/Excel/CSV, email/media, and atomic `LocalDiskStorageDriver` with real SHA-256 & HMAC pre-signed URLs. |
+| `kora-backend` | Unified Backend Platform: Type-safe DI Container (`Singleton`/`Transient`/`Scoped`), Multi-Tenant `RequestContext`, Startup/Shutdown Lifecycle Hooks, Controller mounting, and Graceful Shutdown. |
+| `kora-http` | Async HTTP engine powered by Axum & Tokio with Route Groups, Controllers, Content Negotiation (JSON/XML/YAML/Text), Multipart, Pagination/Filter/Sort, CSRF, Multi-Method OpenAPI 3.1 + `/docs` Swagger UI, and Graceful Shutdown. |
+| `kora-events` | Enterprise Messaging: Typed `DomainEventEnvelope`, `EventBus`, Transactional `OutboxStore`, CQRS `CommandBus`/`QueryBus`, and `SagaOrchestrator` with reverse-order compensating rollbacks. |
+| `kora-http-client` | Async outbound HTTP/1.1 client (`hyper` + `tokio`) with per-request timeouts, exponential-backoff retries on `429`/`5xx`, Bearer/API-key auth, and JSON codecs. |
+| `kora-orm` | Parameterized multi-dialect query builder, real `PgPool`/`MySqlPool`/file-SQLite WAL connections, `_kora_migrations` with SHA-256 drift detection, and `CursorPage<T>`. |
+| `kora-auth` | Argon2id password hashing, RFC 7519 3-part Base64URL HS256 JWT (`alg` pinning), `ApiKeyManager` (SHA-256 hashed keys & refresh tokens), and RBAC. |
+| `kora-crypto` | SHA-256/512, HMAC-SHA256/512, RFC 5869 HKDF-SHA256, RFC 2898 PBKDF2-HMAC-SHA256, OS CSPRNG, constant-time compare, and Base64/Base64URL/Hex codecs. |
+| `kora-time` | RFC 3339 / ISO-8601 `KoraDateTime`, fixed-offset timezone formatting, duration & business-day arithmetic, `Deadline`, and injectable `Clock`/`FixedClock`. |
+| `kora-money` | Exact 128-bit fixed-point `Decimal` (Banker's Rounding), ISO-4217 `Money` (penny-exact `allocate`), and double-entry `JournalTransaction` balance validator. |
+| `kora-id` | UUID v4, RFC 9562 time-ordered UUID v7, Crockford Base32 ULID, unbiased NanoID, 64-bit `SnowflakeGenerator`, and Stripe-style `PrefixedId`. |
+| `kora-config` | Layered `ConfigStore` (defaults < TOML < `.env` < OS env), required-key validation, secret redaction, and deterministic SHA-256 `FeatureFlags`. |
+| `kora-validate` | Declarative DTO `Validator` (RFC 5322 email, URL scheme pinning, IP, UUID, E.164 phone, IBAN Mod-97, Luhn check, HTML escape). |
+| `kora-cache` | Bounded LRU+TTL `TtlCache` with tag-based bulk invalidation, async `Singleflight` stampede coalescer, and `LeaseLockManager` with monotonic fencing tokens. |
+| `kora-realtime` | Topic pub/sub hub, `ChannelAuthorizer`, room/presence heartbeat & stale eviction, and SSE `SseReplayBuffer` (`Last-Event-ID`). |
+| `kora-queue` | Priority async job queue (`JobPriority`), delayed scheduling, exponential backoff, dedup keys, visibility timeout, cancellation, DLQ replay, and 5-field `CronSchedule`. |
+| `kora-observability` | Structured JSON logging (`LogLevel` + PII/secret redaction), Prometheus text exposition (Counters/Gauges/Histograms), and `HealthRegistry`. |
+| `kora-fmt` & `kora-lsp` | Canonical code formatter and JSON-RPC 2.0 Language Server Protocol daemon. |
+| `kora-bench`, `kora-profiler`, `kora-testing` | Real `BenchmarkHarness::run_sync` + regression diffing, `SpanProfiler` (`p50`/`p95`/`p99`), and `TestSuite` with 10 assertions & teardown. |
+| `kora-pkg` & `kora-cli` | Package manager (`kora.toml`/`kora.lock`), unified CLI (`run`, `watch`, `fmt`, `check`, `bench`, `swagger`, `create`, `g`). |
+
+See [`crates/README.md`](crates/README.md) and [`crates/BACKEND_MISSING_FEATURES_README.md`](crates/BACKEND_MISSING_FEATURES_README.md) for the complete crate maturity matrix and roadmap.
 
 ---
 
@@ -346,7 +355,7 @@ All components live in a modular Cargo workspace under `crates/`:
 ### Building the Toolchain
 ```bash
 # Clone the repository
-git clone https://github.com/Hwai-technology/kora-framework.git
+git clone https://github.com/Kora-lang/kora-framework.git
 cd kora-framework
 
 # Build Kora CLI
@@ -423,8 +432,24 @@ Kora provides an organized catalog of numbered, self-contained examples in [`exa
 | **20** | [`20_concurrency_and_streams`](examples/20_concurrency_and_streams/) | **Concurrency, Channels & Streams** | Async channels, task actors, stream data pipelines, memory arenas | `kora run examples/20_concurrency_and_streams/main.kora` |
 | **21** | [`21_caching_and_kv_store`](examples/21_caching_and_kv_store/) | **Redis In-Memory Key-Value Caching** | Fast TTL key expiration, atomic rate-limiting counters, session cache | `kora run examples/21_caching_and_kv_store/main.kora` |
 | **22** | [`22_nosql_document_store`](examples/22_nosql_document_store/) | **MongoDB NoSQL Document Store** | Schema-free audit trails, dynamic collections, compound indexing, bulk pruning | `kora run examples/22_nosql_document_store/main.kora` |
+| **104** | [`104_complete_kora_master_showcase`](examples/104_complete_kora_master_showcase/) | **Complete All-in-One Master Showcase** | Every Clean Architecture file type (`.kora` & `.kr`, enum, model, entity, dto, interface, repository, validator, middleware, event, service, controller, routes, seeder, unit & load tests), every variable type, collections, control flow, and DI | `kora check examples/104_complete_kora_master_showcase/main.kora` |
 
-Read the full catalog documentation in the [`examples/README.md`](examples/README.md).
+Read the full **104-example** catalog documentation in [`examples/README.md`](examples/README.md) or browse interactively on **[https://www.kora-lang.org/pages/examples-catalog.html](https://www.kora-lang.org/pages/examples-catalog.html)**.
+
+---
+
+## Official IDE Extension (VS Code, Antigravity, Cursor & Neovim LSP)
+
+The official Kora IDE extension lives in [`integrations/vscode/`](integrations/vscode/) and provides:
+- **Kora File Icons Theme (25 Custom SVG Icons)**: Dedicated icons for `.kora`, `.kr`, `.controller.kora`, `.service.kora`, `.model.kora`, `.entity.kora`, `.enum.kora`, `.interface.kora`, `.repository.kora`, `.routes.kora`, `.dto.kora`, `.middleware.kora`, `.validator.kora`, `.event.kora`, `.test.kora`, `kora.toml`, and all Clean Architecture folders. Activate via Command Palette (`Ctrl+Shift+P`) -> **`Kora: Activate Kora File Icons Theme`**.
+- **Secondary Side Bar AI Engineering Agent**: Five-tab panel (`AI Agent`, `Inspector`, `Architecture`, `Learning`, `Settings`) with context-aware `@file:`/`@folder:` mentions, native Explorer drag-and-drop (`Shift + Drag`), proposal-first diff review, and offline Ollama + cloud LLM providers.
+- **Real-Time Diagnostics, CodeLens, LSP Rename & DAP**: Live `kora check` squiggles, `formatOnSave`, `textDocument/rename`, Test Explorer, and `kora deploy docker|k8s`.
+
+```bash
+# Install the Kora IDE Extension locally into VS Code, Antigravity, Insiders & Cursor
+cd integrations/vscode
+node ./scripts/install-local.js
+```
 
 ### Verifying All Examples
 ```bash
@@ -447,8 +472,9 @@ done
 ## 📖 Comprehensive Documentation & Engineering Architecture
 
 For deep-dive guides, architectural specifications, and contributor workflows:
-- **Interactive Documentation Portal**: Open [`documentation/index.html`](documentation/index.html) in your browser for a complete guide from variables, type inference, and collections to multi-engine database ORMs, HTTP routing, and the compiler pipeline.
-- **Compiler Architecture Specification**: Read [`ARCHITECTURE.md`](ARCHITECTURE.md) for the 8-stage pipeline from Lexer and Parser to Hindley-Milner Type Inference, Affine Ownership, and Rust Codegen across all 23 crates.
+- **Official Documentation Portal**: Visit **[https://www.kora-lang.org/](https://www.kora-lang.org/)** or open [`documentation/index.html`](documentation/index.html) for 162+ numbered technical sections across 21 chapters covering all 33 crates, the IDE extension, and 104 reference projects.
+- **Compiler Architecture Specification**: Read [`ARCHITECTURE.md`](ARCHITECTURE.md) for the 8-stage pipeline from Lexer and Parser to Hindley-Milner Type Inference, Affine Ownership, and Rust Codegen across all 33 crates.
+- **Backend Capabilities & Missing Features Audit**: Read [`crates/BACKEND_MISSING_FEATURES_README.md`](crates/BACKEND_MISSING_FEATURES_README.md) for the source-verified status of all backend crates and external-connector roadmap.
 - **Contributor Guide**: Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup, pre-commit standards, and branch conventions.
 - **AI Agent Governance & Standards**: Explore [`.agent/`](.agent/) for rules, subagent definitions, workflows, and quality standards.
 
@@ -469,9 +495,9 @@ Kora includes an enterprise GitHub Actions workflow suite:
 
 Kora is an evolving open-source research exploration into language design, ownership inference, and backend developer experience. We invite developers, language designers, compiler engineers, Rust specialists, and backend architects from all over the world to join forces and shape the future of high-performance backend development:
 
-- **⭐ Star the Project**: If Kora inspires you, please star our [GitHub repository](https://github.com/Hwai-technology/kora-framework). Stars help Kora reach more developers worldwide and motivate our team.
-- **🌍 Global Community**: Developers from all backgrounds and countries are welcome. Share your thoughts, use cases, and feedback in [GitHub Discussions](https://github.com/Hwai-technology/kora-framework/discussions).
-- **💡 Propose an RFC**: Have ideas for language syntax, ownership rules, or standard library APIs? [Open an RFC Issue](https://github.com/Hwai-technology/kora-framework/issues/new?template=feature_request.yml).
+- **Star the Project**: If Kora inspires you, please star our [GitHub repository](https://github.com/Kora-lang/kora-framework). Stars help Kora reach more developers worldwide and motivate our team.
+- **Global Community**: Developers from all backgrounds and countries are welcome. Share your thoughts, use cases, and feedback in [GitHub Discussions](https://github.com/Kora-lang/kora-framework/discussions).
+- **Propose an RFC**: Have ideas for language syntax, ownership rules, or standard library APIs? [Open an RFC Issue](https://github.com/Kora-lang/kora-framework/issues/new?template=feature_request.yml).
 - **🛠️ Submit Contributions**: From documentation improvements and tutorial examples to compiler passes and runtime optimizations, pull requests of all sizes are warmly welcomed!
 
 ---
@@ -484,9 +510,9 @@ A huge thank you to everyone helping build Kora into the next-generation backend
 
 The following automated tools have dedicated working branches. They are tooling identities, not human contributors, and their changes must be submitted through the normal pull request workflow:
 
-- **Claude (Anthropic)** — works from the [`claude`](https://github.com/Hwai-technology/kora-framework/tree/claude) branch.
-- **Gemini (Google)** — works from the [`gemini`](https://github.com/Hwai-technology/kora-framework/tree/gemini) branch.
-- **Renovate (Renovate Bot)** — uses the [`renovate`](https://github.com/Hwai-technology/kora-framework/tree/renovate) branch for its dedicated configuration; dependency updates are proposed as `renovate/*` pull requests targeting `main`.
+- **Claude (Anthropic)** — works from the [`claude`](https://github.com/Kora-lang/kora-framework/tree/claude) branch.
+- **Gemini (Google)** — works from the [`gemini`](https://github.com/Kora-lang/kora-framework/tree/gemini) branch.
+- **Renovate (Renovate Bot)** — uses the [`renovate`](https://github.com/Kora-lang/kora-framework/tree/renovate) branch for its dedicated configuration; dependency updates are proposed as `renovate/*` pull requests targeting `main`.
 
 <!-- CONTRIBUTORS:START -->
 <!-- Automatically maintained by GitHub Actions -->

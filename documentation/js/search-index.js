@@ -8,7 +8,7 @@ window.KORA_SEARCH_INDEX = [
     "title": "Live Telemetry - github.com/Kora-lang/kora-framework",
     "category": "Overview",
     "url": "index.html#live-telemetry",
-    "snippet": "Open Repository GitHub Stars -- Live API count Forks -- Community clones Watchers -- Active subscribers Latest Release v0.18.0 Active main Rust Crates 23 0% uns"
+    "snippet": "Open Repository &rarr; Repository Views Live visitor counter GitHub Stars -- Live API count Forks -- Community clones Latest Release v0.18.0 Active main Rust Cr"
   },
   {
     "sec": "02",
@@ -99,7 +99,7 @@ window.KORA_SEARCH_INDEX = [
     "title": "Building & Installing from Source with Cargo",
     "category": "Installation",
     "url": "pages/installation.html#install-cargo-source",
-    "snippet": "Contributor and systems engineers can compile all 23 workspace crates and install the kora CLI directly from the canonical Git repository on GitHub . bash Build"
+    "snippet": "Contributor and systems engineers can compile all 33 workspace crates and install the kora CLI directly from the canonical Git repository on GitHub . bash Build"
   },
   {
     "sec": "15",
@@ -495,10 +495,10 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "71",
-    "title": "100% Parameterized Query Builder & Aggregates",
+    "title": "100% Parameterized Query Builder, Real SQLx Pools & Cursor Pagination",
     "category": "Database & ORM",
     "url": "pages/database-orm.html#parameterized-query-builder",
-    "snippet": "crates/kora-orm/src/query.rs enforces parameterized value binding for every WHERE , JOIN , GROUP BY , HAVING , ORDER BY , and LIMIT/OFFSET clause. Raw string in"
+    "snippet": "crates/kora-orm/src/query.rs enforces parameterized value binding for every WHERE , JOIN , GROUP BY , HAVING , ORDER BY , and LIMIT/OFFSET clause. Database prov"
   },
   {
     "sec": "72",
@@ -530,52 +530,52 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "76",
-    "title": "Transactional Email Engine ( kora-runtime/src/email )",
+    "title": "Cryptography, Distributed IDs & Exact Financial Money ( kora-crypto , kora-id , kora-money )",
     "category": "Runtime Libraries",
     "url": "pages/libraries-integrations.html#email-engine",
-    "snippet": "Supports TLS-enforced SMTP delivery, HTML & plaintext multipart templates, streaming file attachments, and built-in CRLF header-injection sanitization on recipi"
+    "snippet": "Financial and security-sensitive backends must never rely on floating-point math or ad-hoc hashing. Kora provides dedicated, RFC-tested crates: Crate Implemente"
   },
   {
     "sec": "77",
-    "title": "Hardened Media & Image Processing ( kora-runtime/src/media )",
+    "title": "Timezones, Layered Config, Feature Flags & Validation ( kora-time , kora-config , kora-validate )",
     "category": "Runtime Libraries",
     "url": "pages/libraries-integrations.html#media-image-pipeline",
-    "snippet": "Inspects file headers via magic-byte validation (never trusting client filenames or extensions), strips EXIF metadata, enforces pixel dimension ceilings against"
+    "snippet": "Standardized operational primitives keep business rules deterministic across environments and test suites: kora-time : RFC 3339 / ISO-8601 KoraDateTime , fixed-"
   },
   {
     "sec": "78",
-    "title": "Native PDF Invoice & Report Builder ( kora-runtime/src/document )",
+    "title": "Caching, Singleflight, Fencing Locks & Outbound HTTP Client ( kora-cache , kora-http-client )",
     "category": "Runtime Libraries",
     "url": "pages/libraries-integrations.html#pdf-generation",
-    "snippet": "Synthesizes deterministic PDF documents directly in compiled native memory - eliminating headless Chromium memory overhead for billing invoices, compliance audi"
+    "snippet": "High-throughput services rely on stampede protection and resilient upstream communication: kora-cache : Bounded LRU+TTL TtlCache with tag-based bulk invalidatio"
   },
   {
     "sec": "79",
-    "title": "Streaming Excel & CSV Spreadsheet Exporter",
+    "title": "PDF Invoice Builder, Streaming Excel/CSV, Media & Email ( kora-runtime )",
     "category": "Runtime Libraries",
     "url": "pages/libraries-integrations.html#excel-csv-export",
-    "snippet": "Generates typed multi-sheet workbooks and RFC-4180 CSV streams with automatic formula-injection escaping (prefixing leading = , + , - , @ cells safely) for ente"
+    "snippet": "kora-runtime bundles native document generation (deterministic PDF invoices and multi-sheet Excel/RFC-4180 CSV with formula-injection escaping), magic-byte medi"
   },
   {
     "sec": "80",
-    "title": "S3-Compatible Cloud Object Storage ( kora-runtime/src/storage )",
+    "title": "Hardened Local Disk & Object Storage ( kora-runtime/src/storage )",
     "category": "Runtime Libraries",
     "url": "pages/libraries-integrations.html#s3-object-storage",
-    "snippet": "Abstracts local disk, MinIO, AWS S3, and Cloudflare R2 behind a unified storage interface featuring pre-signed upload/download URLs, streaming chunk uploads, an"
+    "snippet": "LocalDiskStorageDriver performs atomic temp-file + rename disk writes strictly jailed inside the configured root directory (blocking CWE-22 path traversal), com"
   },
   {
     "sec": "81",
-    "title": "Observability: Structured JSON Logs, Metrics & Tracing ( kora-observability )",
+    "title": "Observability: Redacted JSON Logs, Prometheus Metrics & Health Probes ( kora-observability )",
     "category": "Runtime Libraries",
     "url": "pages/libraries-integrations.html#observability-telemetry",
-    "snippet": "crates/kora-observability emits zero-allocation structured JSON logs with correlation trace IDs, atomic counters, latency histograms, and Prometheus-compatible "
+    "snippet": "crates/kora-observability emits structured JSON logs with LogLevel filtering and automatic PII/secret redaction, renders standard Prometheus /metrics text expos"
   },
   {
     "sec": "82",
-    "title": "Execution Profiler & Quantitative Benchmarks ( kora-profiler , kora-bench )",
+    "title": "Span Profiler & Real Quantitative Benchmarks ( kora-profiler , kora-bench )",
     "category": "Runtime Libraries",
     "url": "pages/libraries-integrations.html#profiler-benchmarks",
-    "snippet": "Measure hot-path CPU spans, allocation behavior, and throughput directly with kora bench to compare Kora services quantitatively against Rust (Axum), Go (Gin), "
+    "snippet": "SpanProfiler computes exact p50 , p95 , p99 , min/avg/max latencies with JSON export, while BenchmarkHarness::run_sync powers kora bench with real warmup + meas"
   },
   {
     "sec": "83",
@@ -649,10 +649,10 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "93",
-    "title": "Channel Presence & Membership State",
+    "title": "Channel Presence, Heartbeat Eviction & SSE Replay",
     "category": "Realtime",
     "url": "pages/realtime-websockets.html#presence-tracking",
-    "snippet": "Track online users, active editors, and connected IoT gateways in real time with atomic join/leave diff broadcasts and automatic stale-socket eviction when hear"
+    "snippet": "RealtimeHub tracks room membership via join_room , heartbeat , leave_room , room_members , and evict_stale_members , enforces topic ACLs through ChannelAuthoriz"
   },
   {
     "sec": "94",
@@ -691,10 +691,10 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "99",
-    "title": "Event-Driven Architecture & Cloud Event Bus",
+    "title": "Priority Job Queues, Cron Schedules & Cloud Event Bus ( kora-queue )",
     "category": "Distributed",
     "url": "pages/microservices-events.html#domain-event-bus",
-    "snippet": "Decouple producers and consumers through typed, immutable domain event envelopes with idempotency keys, schema versions, and partition keys (see examples/12_mic"
+    "snippet": "kora-queue provides priority queues ( JobPriority ), delayed run_at_ms scheduling, exponential backoff retries, deduplication keys, visibility-timeout reclamati"
   },
   {
     "sec": "100",
@@ -733,10 +733,10 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "105",
-    "title": "HMAC-SHA256 JWT Issuance & Constant-Time Verification",
+    "title": "RFC 7519 HS256 JWT, API Keys, Webhooks & Signed Cookies",
     "category": "Security",
     "url": "pages/security-hardened-architecture.html#jwt-constant-time",
-    "snippet": "Token signature validation executes in constant time to defeat timing side-channel attacks. Claims verification strictly enforces exp (expiration), nbf (not-bef"
+    "snippet": "kora-auth issues and verifies standards-compliant 3-part Base64URL HS256 JWTs ( sign_jwt_hs256 / verify_jwt_hs256 ) in constant time with explicit algorithm pin"
   },
   {
     "sec": "106",
@@ -874,44 +874,44 @@ window.KORA_SEARCH_INDEX = [
   {
     "sec": "125",
     "title": "Compiler Frontend Crates (5 Crates)",
-    "category": "23 Crates",
+    "category": "33 Crates",
     "url": "pages/crates-reference.html#crates-compiler-frontend",
     "snippet": "Crate Path Core Responsibilities & Public Types kora-span crates/kora-span Span , BytePos , SourceMap for byte-exact source locations and line/column mapping. k"
   },
   {
     "sec": "126",
     "title": "Semantic Analysis, Ownership & Codegen Crates (4 Crates)",
-    "category": "23 Crates",
+    "category": "33 Crates",
     "url": "pages/crates-reference.html#crates-semantic-backend",
     "snippet": "Crate Path Core Responsibilities & Public Types kora-hir crates/kora-hir lower_and_resolve() , lexical scopes, prelude symbols, verify_architectural_purity() . "
   },
   {
     "sec": "127",
-    "title": "Runtime, Web, ORM & Security Crates (5 Crates)",
-    "category": "23 Crates",
+    "title": "Backend Platform, Runtime, Web, ORM, Security, Events & Realtime Crates (7 Crates)",
+    "category": "33 Crates",
     "url": "pages/crates-reference.html#crates-runtime-data",
-    "snippet": "Crate Path Core Responsibilities & Modules kora-runtime crates/kora-runtime collections , sync , stream , memory , email , media , document , storage . kora-htt"
+    "snippet": "Crate Path Core Responsibilities & Modules kora-backend crates/kora-backend Unified Backend Platform: type-safe ServiceContainer (Singleton/Transient/Scoped), m"
   },
   {
     "sec": "128",
-    "title": "Async Queues, Observability & Packaging Crates (3 Crates)",
-    "category": "23 Crates",
-    "url": "pages/crates-reference.html#crates-infra-ops",
-    "snippet": "Crate Path Core Responsibilities kora-queue crates/kora-queue Bounded priority async job queues, backoff retries, dead-letter handling. kora-observability crate"
+    "title": "Essential Backend Standard Library Crates (8 Crates)",
+    "category": "33 Crates",
+    "url": "pages/crates-reference.html#crates-backend-stdlib",
+    "snippet": "Crate Path Core Production Capabilities kora-crypto crates/kora-crypto SHA-256/512, HMAC-SHA256/512, RFC 5869 HKDF-SHA256, RFC 2898 PBKDF2-HMAC-SHA256, OS CSPRN"
   },
   {
     "sec": "129",
-    "title": "Developer Tooling, Quality & CLI Crates (6 Crates)",
-    "category": "23 Crates",
+    "title": "Async Ops, Quality, Benchmarking & CLI Crates (9 Crates)",
+    "category": "33 Crates",
     "url": "pages/crates-reference.html#crates-developer-tooling",
-    "snippet": "Crate Path Core Responsibilities kora-fmt crates/kora-fmt AST-based canonical code formatter enforcing 4-space indentation and --check CI mode. kora-lsp crates/"
+    "snippet": "Crate Path Core Responsibilities kora-queue crates/kora-queue JobPriority queues, delayed scheduling, exponential backoff, dedup keys, visibility timeouts, job "
   },
   {
     "sec": "130",
     "title": "Unidirectional Dependency Discipline & Workspace Lints",
-    "category": "23 Crates",
+    "category": "33 Crates",
     "url": "pages/crates-reference.html#crates-dependency-graph",
-    "snippet": "Workspace boundaries prevent circular crate coupling: lower-level crates ( kora-span , kora-ast ) have zero dependencies on upper layers, while Cargo.toml enfor"
+    "snippet": "Workspace boundaries prevent circular crate coupling: lower-level crates ( kora-span , kora-ast ) have zero dependencies on upper layers, while root Cargo.toml "
   },
   {
     "sec": "131",
@@ -925,7 +925,7 @@ window.KORA_SEARCH_INDEX = [
     "title": "Quantitative Benchmarks & Memory Footprint",
     "category": "Roadmap & Testing",
     "url": "pages/language-gap-analysis.html#benchmarks-profile",
-    "snippet": "Run kora bench to execute reproducible throughput, p99 latency, and RSS memory benchmarks comparing compiled Kora binaries against Axum (Rust), Gin (Go), Fastif"
+    "snippet": "Run kora bench to execute real warmup + measured throughput and p50 / p95 / p99 latency microbenchmarks powered by BenchmarkHarness::run_sync and compare_baseli"
   },
   {
     "sec": "133",
@@ -1020,10 +1020,10 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "146",
-    "title": "Secondary Side Bar Layout & Five-Tab Workspace",
+    "title": "Extension Installation, Secondary Side Bar & Kora File Icons",
     "category": "IDE & LSP",
     "url": "pages/vscode-extension.html#vscode-secondary-sidebar",
-    "snippet": "The official extension mounts inside the right-hand Secondary Side Bar so your File Explorer stays uninterrupted on the left while Kora's five engineering tabs "
+    "snippet": "Install the official Kora extension locally into VS Code, Antigravity IDE, VS Code Insiders, and Cursor in one command: bash Copy cd integrations/vscode node ./"
   },
   {
     "sec": "147",
@@ -1055,10 +1055,10 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "151",
-    "title": "JSON-RPC 2.0 Language Server ( kora-lsp ) for Neovim, Vim & Helix",
+    "title": "JSON-RPC 2.0 Language Server ( kora-lsp ), Rename Refactoring & DAP Debugger",
     "category": "IDE & LSP",
     "url": "pages/vscode-extension.html#lsp-neovim-vim",
-    "snippet": "crates/kora-lsp exposes standards-compliant completion, hover documentation, go-to-definition ( F12 ), document outline symbols, and formatting over stdio . Rea"
+    "snippet": "crates/kora-lsp exposes standards-compliant completion, hover documentation, go-to-definition ( F12 ), document outline symbols, whole-identifier symbol rename "
   },
   {
     "sec": "152",
@@ -1069,10 +1069,10 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "153",
-    "title": "Core Language, Clean Architecture & Web APIs (01-14)",
+    "title": "Core Language, Clean Architecture & Master Showcase (01-14, 104)",
     "category": "103 Examples",
     "url": "pages/examples-catalog.html#domain-core-web",
-    "snippet": "Foundational REST APIs, Clean Architecture DI, CRUD with SEO/Geo, MySQL ORM, Argon2id JWT Auth, WebSockets, Actors, OpenAPI 3.1, 40+ file Enterprise Showcase, D"
+    "snippet": "Foundational REST APIs, Clean Architecture DI, CRUD with SEO/Geo, MySQL ORM, Argon2id JWT Auth, WebSockets, Actors, OpenAPI 3.1, Enterprise Showcase, DTO defens"
   },
   {
     "sec": "154",

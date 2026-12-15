@@ -12,19 +12,19 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Hwai-technology/kora-framework.git",
+    "url": "https://github.com/Kora-lang/kora-framework.git",
     "directory": "integrations/vscode"
   },
-  "homepage": "https://kora-lang.dev",
+  "homepage": "https://www.kora-lang.org/",
   "bugs": {
-    "url": "https://github.com/Hwai-technology/kora-framework/issues"
+    "url": "https://github.com/Kora-lang/kora-framework/issues"
   },
   "scripts": {
     "test": "python3 ./scripts/run-tests.py",
     "package": "python3 ./scripts/package-vsix.py",
     "install:local": "node ./scripts/install-local.js",
-    "publish:vscode": "vsce publish --baseImagesUrl https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/integrations/vscode/",
-    "publish:ovsx": "ovsx publish --baseImagesUrl https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/integrations/vscode/",
+    "publish:vscode": "vsce publish --baseImagesUrl https://raw.githubusercontent.com/Kora-lang/kora-framework/main/integrations/vscode/",
+    "publish:ovsx": "ovsx publish --baseImagesUrl https://raw.githubusercontent.com/Kora-lang/kora-framework/main/integrations/vscode/",
     "publish:all": "npm run publish:vscode && npm run publish:ovsx"
   },
   "engines": {
@@ -58,7 +58,9 @@
     "onCommand:kora.autoFixRefactor",
     "onCommand:kora.focusChat",
     "onCommand:kora.acceptProposedChanges",
-    "onCommand:kora.rejectProposedChanges"
+    "onCommand:kora.rejectProposedChanges",
+    "onCommand:kora.activateIconTheme",
+    "onCommand:kora.syncMaterialIcons"
   ],
   "categories": [
     "Programming Languages",
@@ -235,6 +237,16 @@
         "command": "kora.rejectProposedChanges",
         "title": "Kora AI: Reject All Proposed Changes",
         "category": "Kora"
+      },
+      {
+        "command": "kora.activateIconTheme",
+        "title": "Kora: Activate Standalone Kora File Icons Theme",
+        "category": "Kora"
+      },
+      {
+        "command": "kora.syncMaterialIcons",
+        "title": "Kora: Sync File Icons with Material Icon Theme (Zero Conflict)",
+        "category": "Kora"
       }
     ],
     "menus": {
@@ -319,6 +331,11 @@
           "type": "boolean",
           "default": true,
           "description": "Automatically run canonical code formatting on save for .kora and .kr files."
+        },
+        "kora.icons.syncWithMaterialIconTheme": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically register Kora's custom SVG file icons inside Material Icon Theme (material-icon-theme.files.associations) without switching workbench.iconTheme or affecting other file types."
         },
         "kora.copilot.provider": {
           "type": "string",

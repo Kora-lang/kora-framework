@@ -1,0 +1,16 @@
+[package]
+name = "kora-master-showcase"
+version = "1.0.0"
+edition = "2024"
+description = "Complete all-in-one Kora reference project demonstrating every file type, variable type, data structure, control flow, Clean Architecture layer, and test suite."
+license = "AGPL-3.0-only"
+
+[server]
+host = "0.0.0.0"
+port = 7582
+
+[dependencies]
+kora-http = "0.4.1"
+kora-orm = "0.4.1"
+kora-auth = "0.4.1"
+kora-events = "0.4.1"

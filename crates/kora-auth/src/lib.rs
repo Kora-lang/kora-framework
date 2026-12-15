@@ -1,15 +1,19 @@
 //! Contextual Security, Authentication, RBAC, and Token Signing for Kora.
 //! Uses Argon2id password hashing, HMAC-SHA256 JWT, and Rate Limiting.
 
+pub mod oauth_policy;
+pub use oauth_policy::*;
+
 use argon2::{
     Argon2,
     password_hash::{
         PasswordHash, PasswordHasher as _, PasswordVerifier as _, SaltString, rand_core::OsRng,
+        rand_core::RngCore,
     },
 };
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
-use sha2::Sha256;
+use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 
 type HmacSha256 = Hmac<Sha256>;
@@ -131,6 +135,165 @@ impl JwtSigner {
 
         Ok(claims)
     }
+
+    /// Signs standard RFC 7519 3-part Base64URL JWT (`header.payload.signature`) using HS256.
+    pub fn sign_jwt_hs256(secret: &[u8], claims: &StandardClaims) -> Result<String, String> {
+        let header_json = r#"{"alg":"HS256","typ":"JWT"}"#;
+        let payload_json = serde_json::to_string(claims).map_err(|e| e.to_string())?;
+        let header_b64 = base64url_encode(header_json.as_bytes());
+        let payload_b64 = base64url_encode(payload_json.as_bytes());
+        let signing_input = format!("{header_b64}.{payload_b64}");
+
+        let mut mac =
+            HmacSha256::new_from_slice(secret).map_err(|e| format!("hmac init failed: {e}"))?;
+        mac.update(signing_input.as_bytes());
+        let sig_b64 = base64url_encode(&mac.finalize().into_bytes());
+        Ok(format!("{signing_input}.{sig_b64}"))
+    }
+
+    /// Verifies a standard RFC 7519 3-part Base64URL JWT with algorithm pinning (`HS256` only)
+    /// to prevent `alg: none` bypass attacks, constant-time HMAC validation, and expiration checks.
+    pub fn verify_jwt_hs256(
+        secret: &[u8],
+        token: &str,
+        clock_skew_secs: u64,
+    ) -> Result<StandardClaims, String> {
+        let parts: Vec<&str> = token.split('.').collect();
+        if parts.len() != 3 {
+            return Err("invalid JWT format: expected 3 Base64URL segments".to_string());
+        }
+
+        let header_bytes = base64url_decode(parts[0])?;
+        let header_val: serde_json::Value = serde_json::from_slice(&header_bytes)
+            .map_err(|e| format!("invalid JWT header JSON: {e}"))?;
+        let alg = header_val
+            .get("alg")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if alg != "HS256" {
+            return Err(format!("unsupported or forbidden JWT algorithm: `{alg}`"));
+        }
+
+        let signing_input = format!("{}.{}", parts[0], parts[1]);
+        let mut mac =
+            HmacSha256::new_from_slice(secret).map_err(|e| format!("hmac init failed: {e}"))?;
+        mac.update(signing_input.as_bytes());
+        let expected_sig = base64url_encode(&mac.finalize().into_bytes());
+        if !constant_time_compare(expected_sig.as_bytes(), parts[2].as_bytes()) {
+            return Err("JWT cryptographic signature verification failed".to_string());
+        }
+
+        let payload_bytes = base64url_decode(parts[1])?;
+        let claims: StandardClaims = serde_json::from_slice(&payload_bytes)
+            .map_err(|e| format!("failed to parse JWT claims: {e}"))?;
+        if claims.is_expired(clock_skew_secs) {
+            return Err("JWT token has expired".to_string());
+        }
+
+        Ok(claims)
+    }
+}
+
+/// Cryptographic API Key & Opaque Refresh Token Manager (CSPRNG + SHA-256).
+pub struct ApiKeyManager;
+
+impl ApiKeyManager {
+    /// Generates a cryptographically secure API key with a prefix (e.g. `kora_live_<hex>`)
+    /// and returns `(plaintext_key, sha256_hash_hex)`. Store only the hash in persistence.
+    pub fn generate_api_key(prefix: &str) -> (String, String) {
+        let mut entropy = [0u8; 32];
+        OsRng.fill_bytes(&mut entropy);
+        let raw = format!("{prefix}_{}", hex_encode(&entropy));
+        let hash = Self::hash_token_sha256(&raw);
+        (raw, hash)
+    }
+
+    /// Generates a 256-bit cryptographically secure opaque refresh token and its SHA-256 digest.
+    pub fn generate_refresh_token() -> (String, String) {
+        let mut entropy = [0u8; 32];
+        OsRng.fill_bytes(&mut entropy);
+        let raw = base64url_encode(&entropy);
+        let hash = Self::hash_token_sha256(&raw);
+        (raw, hash)
+    }
+
+    /// Computes standard SHA-256 hex digest of a secret token or API key.
+    pub fn hash_token_sha256(token: &str) -> String {
+        let mut hasher = Sha256::new();
+        hasher.update(token.as_bytes());
+        hex_encode(&hasher.finalize())
+    }
+
+    /// Constant-time verification of a plaintext API key or refresh token against its SHA-256 digest.
+    pub fn verify_token_sha256(token: &str, expected_hash_hex: &str) -> bool {
+        let computed = Self::hash_token_sha256(token);
+        constant_time_compare(computed.as_bytes(), expected_hash_hex.as_bytes())
+    }
+}
+
+const B64URL_CHARS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+fn base64url_encode(input: &[u8]) -> String {
+    let mut out = String::with_capacity((input.len() * 4).div_ceil(3));
+    let mut i = 0;
+    while i < input.len() {
+        let b0 = input[i] as u32;
+        let b1 = if i + 1 < input.len() { input[i + 1] as u32 } else { 0 };
+        let b2 = if i + 2 < input.len() { input[i + 2] as u32 } else { 0 };
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+
+        out.push(B64URL_CHARS[((triple >> 18) & 0x3f) as usize] as char);
+        out.push(B64URL_CHARS[((triple >> 12) & 0x3f) as usize] as char);
+        if i + 1 < input.len() {
+            out.push(B64URL_CHARS[((triple >> 6) & 0x3f) as usize] as char);
+        }
+        if i + 2 < input.len() {
+            out.push(B64URL_CHARS[(triple & 0x3f) as usize] as char);
+        }
+        i += 3;
+    }
+    out
+}
+
+fn base64url_val(c: u8) -> Result<u32, String> {
+    match c {
+        b'A'..=b'Z' => Ok((c - b'A') as u32),
+        b'a'..=b'z' => Ok((c - b'a' + 26) as u32),
+        b'0'..=b'9' => Ok((c - b'0' + 52) as u32),
+        b'-' => Ok(62),
+        b'_' => Ok(63),
+        _ => Err(format!("invalid Base64URL byte: {c}")),
+    }
+}
+
+fn base64url_decode(input: &str) -> Result<Vec<u8>, String> {
+    let bytes = input.as_bytes();
+    if bytes.len() % 4 == 1 {
+        return Err("invalid Base64URL length".to_string());
+    }
+    let mut out = Vec::with_capacity((bytes.len() * 3) / 4);
+    let mut i = 0;
+    while i < bytes.len() {
+        let rem = bytes.len() - i;
+        let v0 = base64url_val(bytes[i])?;
+        let v1 = base64url_val(bytes[i + 1])?;
+        if rem == 2 {
+            out.push(((v0 << 2) | (v1 >> 4)) as u8);
+            break;
+        }
+        let v2 = base64url_val(bytes[i + 2])?;
+        if rem == 3 {
+            out.push(((v0 << 2) | (v1 >> 4)) as u8);
+            out.push((((v1 & 0x0f) << 4) | (v2 >> 2)) as u8);
+            break;
+        }
+        let v3 = base64url_val(bytes[i + 3])?;
+        out.push(((v0 << 2) | (v1 >> 4)) as u8);
+        out.push((((v1 & 0x0f) << 4) | (v2 >> 2)) as u8);
+        out.push((((v2 & 0x03) << 6) | v3) as u8);
+        i += 4;
+    }
+    Ok(out)
 }
 
 /// Constant-time byte slice comparison to mitigate timing attacks.
@@ -300,5 +463,110 @@ mod tests {
         let res = JwtSigner::verify_token_claims(&secret, &expired_token, 0);
         assert!(res.is_err());
         assert!(res.unwrap_err().contains("token has expired"));
+    }
+
+    #[test]
+    fn rfc7519_jwt_signs_verifies_and_rejects_alg_none() {
+        let secret = test_secret_key();
+        let claims = StandardClaims::new("user_rfc7519", 3600).with_role("owner");
+        let jwt = JwtSigner::sign_jwt_hs256(&secret, &claims).unwrap();
+        assert_eq!(jwt.split('.').count(), 3);
+
+        let parsed = JwtSigner::verify_jwt_hs256(&secret, &jwt, 0).unwrap();
+        assert_eq!(parsed.sub, "user_rfc7519");
+        assert_eq!(parsed.role.as_deref(), Some("owner"));
+
+        // Reject alg: none attack
+        let fake_header = base64url_encode(br#"{"alg":"none","typ":"JWT"}"#);
+        let parts: Vec<&str> = jwt.split('.').collect();
+        let forged = format!("{}.{}.{}", fake_header, parts[1], parts[2]);
+        let err = JwtSigner::verify_jwt_hs256(&secret, &forged, 0).unwrap_err();
+        assert!(err.contains("forbidden JWT algorithm"));
+    }
+
+    #[test]
+    fn api_key_and_refresh_token_generation_and_verification() {
+        let (key, hash) = ApiKeyManager::generate_api_key("kora_live");
+        assert!(key.starts_with("kora_live_"));
+        assert_eq!(hash.len(), 64);
+        assert!(ApiKeyManager::verify_token_sha256(&key, &hash));
+        assert!(!ApiKeyManager::verify_token_sha256("kora_live_wrong", &hash));
+
+        let (rt, rt_hash) = ApiKeyManager::generate_refresh_token();
+        assert!(ApiKeyManager::verify_token_sha256(&rt, &rt_hash));
+    }
+
+    #[test]
+    fn oauth2_pkce_sessions_and_abac_policy_guards_work() {
+        let secret = test_secret_key();
+        let pkce = PkcePair::generate_s256();
+        let flow = OAuth2CodeFlow::new(secret);
+        let code = flow.issue_authorization_code(
+            "web-app",
+            "https://app.kora-lang.org/callback",
+            "usr_42",
+            &pkce.code_challenge,
+            120,
+        );
+        // Wrong PKCE verifier fails
+        assert!(
+            flow.exchange_code(
+                &code,
+                "web-app",
+                "https://app.kora-lang.org/callback",
+                "wrong-verifier",
+                3600
+            )
+            .is_err()
+        );
+        // Replay on already-consumed code fails
+        let code2 = flow.issue_authorization_code(
+            "web-app",
+            "https://app.kora-lang.org/callback",
+            "usr_42",
+            &pkce.code_challenge,
+            120,
+        );
+        let tok = flow
+            .exchange_code(
+                &code2,
+                "web-app",
+                "https://app.kora-lang.org/callback",
+                &pkce.code_verifier,
+                3600,
+            )
+            .unwrap();
+        assert_eq!(tok.subject, "usr_42");
+        assert!(JwtSigner::verify_jwt_hs256(&secret, &tok.access_token, 0).is_ok());
+
+        // Session creation, rotation & revocation
+        let sessions = SessionStore::new();
+        let s1 = sessions.create("usr_42", Some("t1".into()), ["user".to_string()], 3600);
+        let s2 = sessions.rotate(&s1.session_id, 3600).unwrap();
+        assert_ne!(s1.session_id, s2.session_id);
+        assert!(sessions.get(&s1.session_id).is_none());
+        assert!(sessions.get(&s2.session_id).is_some());
+
+        // ABAC Policy Engine
+        let engine = PolicyEngine::new()
+            .with_guard(RouteGuard::RequireAuthenticated)
+            .with_guard(RouteGuard::RequireSameTenant)
+            .with_guard(RouteGuard::RequireOwnerOrRole("admin".to_string()));
+
+        let ok_ctx = PolicyContext {
+            subject_id: Some("usr_42".into()),
+            subject_tenant: Some("acme".into()),
+            roles: HashSet::new(),
+            permissions: HashSet::new(),
+            resource_owner_id: Some("usr_42".into()),
+            resource_tenant: Some("acme".into()),
+            action: "update".into(),
+            resource: "invoice:1".into(),
+        };
+        assert!(engine.authorize(&ok_ctx).is_allowed());
+
+        let mut cross_tenant = ok_ctx.clone();
+        cross_tenant.resource_tenant = Some("other".into());
+        assert!(!engine.authorize(&cross_tenant).is_allowed());
     }
 }

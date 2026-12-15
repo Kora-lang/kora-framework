@@ -1,0 +1,26 @@
+// ============================================================================
+// Database Entity Layer (@table ORM mapping isolated from HTTP DTOs)
+// ============================================================================
+
+@table("orders")
+pub model OrderEntity {
+    @id
+    @unique
+    id: Int64
+
+    @index
+    @required
+    customerId: Int64
+
+    @min(0)
+    subtotalCents: Int
+
+    @min(0)
+    taxCents: Int
+
+    @default("USD")
+    currency: String
+
+    @default("draft")
+    status: String
+}

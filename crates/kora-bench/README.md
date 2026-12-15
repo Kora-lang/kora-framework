@@ -1,39 +1,37 @@
 # kora-bench
 
-> **Kora Quantitative Benchmark Suite**
+> **Kora Real Statistical Quantitative Benchmark Engine**
 
-Reproducible quantitative benchmarking framework comparing Kora against Rust (Axum), Go (Gin), Node.js (Fastify), and PHP (Laravel).
-
----
-
-## 🏛️ Architectural Role & Pipeline
-
-* **Pipeline Placement:** Performance Verification — Powers kora bench CLI command.
-* **License:** GNU Affero General Public License v3 (AGPL-3.0)
-* **File Support:** Fully supports `.kora` and `.kr` file extensions.
+Executes real warmup + measured benchmark iterations, computes throughput (`ops/sec`) and latency percentiles (`p50`, `p95`, `p99`), and detects performance regressions against saved baselines.
 
 ---
 
-## 🧩 Key Types & Public API
+## Architectural Role & Pipeline
 
-- `BenchmarkHarness`
-- `BenchmarkResult`
-- `simulate_run`
-
----
-
-## 🛡️ Security & Invariants
-
-* **Memory Safety:** 100% safe Rust. Compiles under `#[forbid(unsafe_code)]`.
-* **Security Guarantees:** Deterministic warmup cycles and statistical outlier rejection prevent thermal throttling bias.
+- **Pipeline Placement:** Performance Verification — powers the `kora bench` CLI command.
+- **License:** GNU Affero General Public License v3 (AGPL-3.0)
+- **File Support:** Fully supports `.kora` and `.kr` projects.
 
 ---
 
-## 🚀 How to Contribute & Improve
+## Key Types & Public API
 
-Add real HTTP load generation against live running server processes using wrk or autocannon.
+- `BenchmarkHarness::run_sync(name, warmup_iters, measured_iters, f)`
+- `BenchmarkHarness::compare_baseline(baseline, current, max_drop_percent)`
+- `BenchmarkReport`
+- `RegressionResult`
+
+---
+
+## Security & Invariants
+
+- **Memory Safety:** 100% safe Rust. Compiles under `#![forbid(unsafe_code)]`.
+- **Anti-Stub Guarantee:** Zero simulated or hardcoded benchmark numbers; every reported throughput and percentile value comes from real `Instant` execution timing.
+
+---
 
 ### Testing this Crate
+
 ```bash
 cargo test -p kora-bench
 cargo clippy -p kora-bench --all-targets -- -D warnings

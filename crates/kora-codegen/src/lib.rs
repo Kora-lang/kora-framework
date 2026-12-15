@@ -3,6 +3,14 @@
 
 #![allow(clippy::single_match, clippy::collapsible_if)]
 
+pub mod fullstack_interop;
+pub mod incremental;
+pub use fullstack_interop::{
+    VNode, emit_c_header, emit_python_bindings, emit_typescript_bindings, emit_wasm_bindgen_shim,
+    render_ssr_document,
+};
+pub use incremental::{CachedBuildUnit, IncrementalBuildCache};
+
 use std::fmt::Write;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -498,13 +506,39 @@ pub fn generate_rust(
         let _ = writeln!(out, "}}\n");
     }
 
-    let runtime_path = if let Ok(p) = std::fs::canonicalize("crates/kora-runtime") {
-        p.display().to_string()
-    } else if let Ok(p) = std::fs::canonicalize("../crates/kora-runtime") {
-        p.display().to_string()
+    let crates_root = if let Ok(p) = std::fs::canonicalize("crates") {
+        p
+    } else if let Ok(p) = std::fs::canonicalize("../crates") {
+        p
     } else {
-        "/home/ahmet-asaad/Escritorio/kora-framework/crates/kora-runtime".to_string()
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap_or_else(|| Path::new("crates"))
+            .to_path_buf()
     };
+
+    let mut extra_deps = String::new();
+    for dep in [
+        "kora-runtime",
+        "kora-http",
+        "kora-backend",
+        "kora-auth",
+        "kora-orm",
+        "kora-events",
+        "kora-validate",
+        "kora-money",
+        "kora-time",
+        "kora-id",
+        "kora-crypto",
+        "kora-config",
+        "kora-cache",
+        "kora-observability",
+    ] {
+        let dep_dir = crates_root.join(dep);
+        if dep_dir.exists() {
+            let _ = writeln!(extra_deps, "{dep} = {{ path = \"{}\" }}", dep_dir.display());
+        }
+    }
 
     let cargo_toml = format!(
         r#"[package]
@@ -518,8 +552,7 @@ edition = "2024"
 serde = {{ version = "1.0", features = ["derive"] }}
 serde_json = "1.0"
 tokio = {{ version = "1.40", features = ["full"] }}
-kora-runtime = {{ path = "{runtime_path}" }}
-"#
+{extra_deps}"#
     );
 
     CodegenOutput {
@@ -534,7 +567,10 @@ fn has_http_routes(ast: &Module) -> bool {
         if let Item::Stmt(Stmt::Expr { expr, .. }) = item {
             if let Expr::Call { callee, .. } = expr {
                 if let Expr::Ident(id) = callee.as_ref() {
-                    if matches!(id.name.as_str(), "run" | "get" | "post" | "put" | "delete") {
+                    if matches!(
+                        id.name.as_str(),
+                        "run" | "get" | "post" | "put" | "patch" | "delete" | "head" | "options"
+                    ) {
                         return true;
                     }
                 }

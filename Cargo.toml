@@ -24,6 +24,16 @@ members = [
     "crates/kora-testing",
     "crates/kora-profiler",
     "crates/kora-bench",
+    "crates/kora-crypto",
+    "crates/kora-time",
+    "crates/kora-money",
+    "crates/kora-id",
+    "crates/kora-config",
+    "crates/kora-validate",
+    "crates/kora-cache",
+    "crates/kora-http-client",
+    "crates/kora-backend",
+    "crates/kora-events",
     "crates/kora-cli",
 ]
 
@@ -32,7 +42,7 @@ version = "0.4.1"
 edition = "2024"
 license = "AGPL-3.0-only"
 authors = ["Kora Contributors"]
-repository = "https://github.com/Hwai-technology/kora-framework"
+repository = "https://github.com/Kora-lang/kora-framework"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -68,3 +78,13 @@ kora-lsp = { path = "crates/kora-lsp" }
 kora-testing = { path = "crates/kora-testing" }
 kora-profiler = { path = "crates/kora-profiler" }
 kora-bench = { path = "crates/kora-bench" }
+kora-crypto = { path = "crates/kora-crypto" }
+kora-time = { path = "crates/kora-time" }
+kora-money = { path = "crates/kora-money" }
+kora-id = { path = "crates/kora-id" }
+kora-config = { path = "crates/kora-config" }
+kora-validate = { path = "crates/kora-validate" }
+kora-cache = { path = "crates/kora-cache" }
+kora-http-client = { path = "crates/kora-http-client" }
+kora-backend = { path = "crates/kora-backend" }
+kora-events = { path = "crates/kora-events" }

@@ -5,6 +5,12 @@
 
 #![allow(clippy::collapsible_if)]
 
+pub mod dap_refactor;
+pub use dap_refactor::{
+    DapBreakpoint, DapSession, DiscoveredTest, discover_kora_tests, extract_word_at,
+    rename_symbol_in_document,
+};
+
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
@@ -67,6 +73,7 @@ impl LanguageServer {
                         "referencesProvider": true,
                         "documentSymbolProvider": true,
                         "documentFormattingProvider": true,
+                        "renameProvider": true,
                         "diagnosticProvider": {
                             "interFileDependencies": true,
                             "workspaceDiagnostics": false
@@ -241,6 +248,34 @@ impl LanguageServer {
                     jsonrpc: "2.0".into(),
                     id: req.id,
                     result: Some(hover_val),
+                    error: None,
+                }
+            }
+            "textDocument/rename" => {
+                let mut edit_val = serde_json::Value::Null;
+                if let Some(params) = &req.params {
+                    if let (Some(uri), Some(pos), Some(new_name)) = (
+                        params
+                            .get("textDocument")
+                            .and_then(|d| d.get("uri"))
+                            .and_then(|u| u.as_str()),
+                        params.get("position"),
+                        params.get("newName").and_then(|n| n.as_str()),
+                    ) {
+                        let line = pos.get("line").and_then(|l| l.as_u64()).unwrap_or(0) as usize;
+                        let character =
+                            pos.get("character").and_then(|c| c.as_u64()).unwrap_or(0) as usize;
+                        if let Some(src) = get_doc_text(uri) {
+                            if let Some(word) = extract_word_at(&src, line, character) {
+                                edit_val = rename_symbol_in_document(uri, &src, &word, new_name);
+                            }
+                        }
+                    }
+                }
+                LspResponse {
+                    jsonrpc: "2.0".into(),
+                    id: req.id,
+                    result: Some(edit_val),
                     error: None,
                 }
             }

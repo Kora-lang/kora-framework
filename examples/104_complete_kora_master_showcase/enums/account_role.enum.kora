@@ -1,0 +1,19 @@
+// ============================================================================
+// Pure Enum Layer (E5001: zero functions or routes allowed in enums/)
+// Demonstrates unit variants and algebraic data type (ADT) variants with payloads.
+// ============================================================================
+
+pub enum AccountRole {
+    Guest
+    Customer
+    Merchant
+    Admin
+}
+
+pub enum OrderLifecycle {
+    Draft
+    PendingPayment
+    Paid(Int)
+    Shipped(String)
+    Cancelled(String)
+}

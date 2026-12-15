@@ -1,0 +1,20 @@
+[package]
+name = "kora-http-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Async outbound HTTP/1.1 client for Kora with timeouts, exponential-backoff retries, Bearer/API-key auth, and JSON codecs."
+
+[dependencies]
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["net", "time", "rt", "macros"] }
+
+[lints]
+workspace = true

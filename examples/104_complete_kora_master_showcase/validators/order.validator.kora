@@ -1,0 +1,20 @@
+// ============================================================================
+// Validation Layer (Explicit Verification — Zero Silent Fallback Guessing)
+// ============================================================================
+
+import { CreateOrderDto } from "../dto/create_order.dto"
+
+pub class OrderValidator {
+    fn validateCreate(dto: CreateOrderDto) -> Result<Bool, String> {
+        if dto.customerEmail == "" {
+            return Err("customerEmail is required")
+        }
+        if dto.subtotalCents <= 0 {
+            return Err("subtotalCents must be greater than zero")
+        }
+        if dto.currency == "" {
+            return Err("currency code is required")
+        }
+        return Ok(true)
+    }
+}

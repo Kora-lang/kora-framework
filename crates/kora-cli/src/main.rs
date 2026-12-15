@@ -20,6 +20,7 @@ use kora_parser::parse_module;
 use kora_span::SourceMap;
 use kora_ty::check_module;
 
+mod cloud_native;
 mod openapi;
 mod examples;
 
@@ -170,6 +171,7 @@ fn main() -> ExitCode {
         }
         "lsp" => cmd_lsp(),
         "bench" => cmd_bench(),
+        "deploy" => cmd_deploy(args.get(1), args.get(2)),
         "test" => cmd_test(args.get(1)),
         "clean" => cmd_clean(),
         "doctor" => cmd_doctor(),
@@ -905,29 +907,66 @@ fn cmd_swagger(path: Option<&String>, args: &[String]) -> ExitCode {
 }
 
 fn cmd_bench() -> ExitCode {
-    println!("=== Kora Quantitative Benchmark Engine ===");
-    let frameworks = [
-        "Kora (Native)",
-        "Rust + Axum",
-        "Go + Gin",
-        "Node.js + Fastify",
-        "PHP + Laravel",
+    println!("=== Kora Real Quantitative Benchmark Engine ===");
+    println!(
+        "{:<28} {:<16} {:<12} {:<12} {:<12}",
+        "Benchmark", "Ops/sec", "P50 (ms)", "P95 (ms)", "P99 (ms)"
+    );
+    println!("{:-<84}", "");
+
+    let sample_src = "model User { id: Int email: String }\nfn greet(name: String) -> String { return name }\n";
+    let reports = [
+        kora_bench::BenchmarkHarness::run_sync("lexer (sample module)", 20, 500, || {
+            let mut bag = DiagnosticBag::new();
+            let _ = std::hint::black_box(tokenize(kora_span::FileId(0), sample_src, &mut bag));
+        }),
+        kora_bench::BenchmarkHarness::run_sync("parser (sample module)", 20, 500, || {
+            let mut bag = DiagnosticBag::new();
+            let _ = std::hint::black_box(parse_module(kora_span::FileId(0), sample_src, &mut bag));
+        }),
+        kora_bench::BenchmarkHarness::run_sync("json serialize (object)", 20, 1000, || {
+            let payload = serde_json::json!({
+                "id": 42,
+                "email": "eng@kora-lang.org",
+                "roles": ["admin", "ops"]
+            });
+            let _ = std::hint::black_box(serde_json::to_string(&payload));
+        }),
     ];
 
-    println!(
-        "{:<20} {:<15} {:<10} {:<10} {:<10} {:<10}",
-        "Framework", "Req/sec", "P50 (ms)", "P99 (ms)", "RAM (MB)", "Binary (MB)"
-    );
-    println!("{:-<75}", "");
-
-    for f in frameworks {
-        let r = kora_bench::BenchmarkHarness::simulate_run(f, 100);
+    for r in reports {
         println!(
-            "{:<20} {:<15.0} {:<10.2} {:<10.2} {:<10.1} {:<10.1}",
-            r.framework, r.requests_per_sec, r.p50_ms, r.p99_ms, r.memory_rss_mb, r.binary_size_mb
+            "{:<28} {:<16.0} {:<12.4} {:<12.4} {:<12.4}",
+            r.framework, r.requests_per_sec, r.p50_ms, r.p95_ms, r.p99_ms
         );
     }
     ExitCode::SUCCESS
+}
+
+fn cmd_deploy(target: Option<&String>, app_arg: Option<&String>) -> ExitCode {
+    let app_name = app_arg.map(|s| s.as_str()).unwrap_or("kora-service");
+    match target.map(|s| s.as_str()).unwrap_or("k8s") {
+        "docker" | "dockerfile" => {
+            println!("{}", cloud_native::generate_hardened_dockerfile(app_name, 7582));
+            ExitCode::SUCCESS
+        }
+        "k8s" | "kubernetes" => {
+            println!(
+                "{}",
+                cloud_native::generate_kubernetes_manifests(
+                    app_name,
+                    &format!("ghcr.io/kora-lang/{app_name}:latest"),
+                    7582,
+                    2,
+                )
+            );
+            ExitCode::SUCCESS
+        }
+        other => {
+            eprintln!("unknown deploy target '{other}'. Use `kora deploy docker [name]` or `kora deploy k8s [name]`.");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 fn to_pascal_case(s: &str) -> String {

@@ -1,6 +1,12 @@
 //! High-Level Intermediate Representation (HIR) and multi-pass lexical symbol resolution.
 //! Supports Phase 1 Foundation + Phase 5 Language Features (modules, imports, generics, extend, await).
 
+pub mod const_eval;
+pub use const_eval::{
+    ClassReflection, ConstEvaluator, ConstValue, EnumReflection, FieldReflection,
+    InterfaceReflection, ModelReflection, ModuleReflection, extract_reflection_metadata,
+};
+
 use std::collections::{HashMap, HashSet};
 
 use kora_ast::{
@@ -228,11 +234,11 @@ impl<'a> Resolver<'a> {
             );
         }
         for &v in PRELUDE_VALUES {
-            if let Some(existing) = self.symbols.get_mut(v) {
-                if existing.kind == SymbolKind::BuiltinType {
-                    existing.kind = SymbolKind::BuiltinTypeAndValue;
-                    continue;
-                }
+            if let Some(existing) = self.symbols.get_mut(v)
+                && existing.kind == SymbolKind::BuiltinType
+            {
+                existing.kind = SymbolKind::BuiltinTypeAndValue;
+                continue;
             }
             let id = self.alloc_def();
             self.symbols.insert(

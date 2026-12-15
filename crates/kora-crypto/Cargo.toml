@@ -1,0 +1,20 @@
+[package]
+name = "kora-crypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Safe Rust cryptography primitives for Kora: SHA-2, HMAC, HKDF, PBKDF2, CSPRNG, constant-time comparison, and encodings."
+
+[dependencies]
+base64 = "0.22"
+getrandom = "0.2"
+hex = "0.4"
+hkdf = "0.12"
+hmac = "0.12"
+sha2 = "0.10"
+subtle = "2.6"
+
+[lints]
+workspace = true

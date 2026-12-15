@@ -1,0 +1,26 @@
+// ============================================================================
+// Database Seeder Layer (Idempotent Development Seed Data)
+// ============================================================================
+
+import { OrderEntity } from "../entities/order.entity"
+import { OrderRepository } from "../interfaces/order_repository.interface"
+
+pub class DemoSeeder {
+    repo: OrderRepository
+
+    init(repo: OrderRepository) {
+        this.repo = repo
+    }
+
+    fn seedInitialOrder() -> Result<OrderEntity, String> {
+        let initial = OrderEntity {
+            id: 1,
+            customerId: 1001,
+            subtotalCents: 15000,
+            taxCents: 2250,
+            currency: "USD",
+            status: "paid",
+        }
+        return this.repo.save(initial)
+    }
+}

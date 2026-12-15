@@ -1,0 +1,23 @@
+// ============================================================================
+// HTTP Request & Response DTO Layer (auto-serialized to kebab-case JSON)
+// ============================================================================
+
+pub model CreateOrderDto {
+    @required
+    @email
+    customerEmail: String
+
+    @min(1)
+    @max(10000000)
+    subtotalCents: Int
+
+    @default("USD")
+    currency: String
+}
+
+pub model OrderSummaryDto {
+    orderId: Int64
+    statusText: String
+    totalCents: Int
+    currency: String
+}

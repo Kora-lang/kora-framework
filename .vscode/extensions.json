@@ -1,5 +1,6 @@
 {
   "recommendations": [
+    "kora-framework.kora-vscode",
     "rust-lang.rust-analyzer",
     "tamasfe.even-better-toml",
     "pkief.material-icon-theme"

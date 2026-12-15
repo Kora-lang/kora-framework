@@ -1,0 +1,19 @@
+// ============================================================================
+// HTTP Security Middleware & Tenant Guard Layer
+// ============================================================================
+
+pub class AuthGuardMiddleware {
+    fn verifyBearer(authHeader: Option<String>) -> Result<String, String> {
+        if authHeader == null {
+            return Err("missing Authorization header")
+        }
+        return match authHeader {
+            Some(token) => Ok(token),
+            null => Err("empty Authorization header"),
+        }
+    }
+
+    fn resolveTenant(headerTenant: Option<String>) -> String {
+        return headerTenant ?? "default-tenant"
+    }
+}

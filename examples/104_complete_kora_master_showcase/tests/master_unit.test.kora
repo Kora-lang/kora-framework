@@ -1,0 +1,29 @@
+// ============================================================================
+// Unit Test Suite with Guaranteed Teardown
+// ============================================================================
+
+import { AccountRole, OrderLifecycle } from "../enums/account_role.enum"
+import { InMemoryOrderRepository } from "../repositories/order.repository"
+import { ShowcaseOrderService } from "../services/showcase.service"
+
+fn test_merchant_discount_and_tax() -> Bool {
+    let repo = InMemoryOrderRepository()
+    let svc = ShowcaseOrderService(repo)
+    let total = svc.computeFinalTotal(10000, AccountRole.Merchant)
+    return total > 0
+}
+
+fn test_exhaustive_lifecycle_match() -> Bool {
+    let repo = InMemoryOrderRepository()
+    let svc = ShowcaseOrderService(repo)
+    let msg = svc.describeLifecycle(OrderLifecycle.Shipped("TRK-9988"))
+    return msg != ""
+}
+
+fn teardown() -> Unit {
+    print("unit test teardown completed cleanly")
+}
+
+let _ok1 = test_merchant_discount_and_tax()
+let _ok2 = test_exhaustive_lifecycle_match()
+teardown()

@@ -7,6 +7,7 @@ pub mod kv;
 pub mod migration;
 pub mod nosql;
 pub mod query;
+pub mod repository;
 pub mod transaction;
 
 pub use dialect::SqlDialect;
@@ -14,14 +15,53 @@ pub use kv::KeyValueStore;
 pub use migration::{ColumnDef, ColumnType, TableBlueprint};
 pub use nosql::{Collection, Document, DocumentStore};
 pub use query::{FilterClause, FilterOp, JoinClause, JoinType, LogicalOp, QueryBuilder, SqlValue};
+pub use repository::{DatabaseError, Repository, SqliteUnitOfWork};
 pub use transaction::{IsolationLevel, TransactionContext};
 
-use sqlx::{Pool, Sqlite, SqlitePool};
+use sha2::{Digest, Sha256};
+use sqlx::{MySql, MySqlPool, Pool, Postgres, PgPool, Sqlite, SqlitePool};
+use sqlx::mysql::MySqlPoolOptions;
+use sqlx::postgres::PgPoolOptions;
+use sqlx::sqlite::SqlitePoolOptions;
 
-/// Unified Database Connection Pool Wrapper
+/// Cursor-based pagination envelope for constant-time deep paging.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CursorPage<T> {
+    pub items: Vec<T>,
+    pub next_cursor: Option<String>,
+    pub has_more: bool,
+}
+
+/// Persistent SQL Migration Specification verified via SHA-256 checksums.
+#[derive(Debug, Clone)]
+pub struct SqlMigration {
+    pub version: i64,
+    pub name: String,
+    pub up_sql: String,
+}
+
+impl SqlMigration {
+    pub fn new(version: i64, name: impl Into<String>, up_sql: impl Into<String>) -> Self {
+        Self {
+            version,
+            name: name.into(),
+            up_sql: up_sql.into(),
+        }
+    }
+
+    pub fn checksum_sha256(&self) -> String {
+        let mut h = Sha256::new();
+        h.update(self.up_sql.as_bytes());
+        h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+    }
+}
+
+/// Unified Multi-Engine Database Connection Pool Wrapper (PostgreSQL, MySQL, SQLite, NoSQL, Redis-KV).
 #[derive(Clone)]
 pub struct Database {
     sqlite_pool: Option<Pool<Sqlite>>,
+    postgres_pool: Option<Pool<Postgres>>,
+    mysql_pool: Option<Pool<MySql>>,
     dialect: SqlDialect,
     document_store: DocumentStore,
     cache_store: KeyValueStore,
@@ -34,7 +74,68 @@ impl Database {
             .map_err(|e| format!("sqlite connection failed: {e}"))?;
         Ok(Self {
             sqlite_pool: Some(pool),
+            postgres_pool: None,
+            mysql_pool: None,
             dialect: SqlDialect::Sqlite,
+            document_store: DocumentStore::new(),
+            cache_store: KeyValueStore::new(),
+        })
+    }
+
+    /// Connects to a real file-backed SQLite database with WAL journal mode and foreign keys enabled.
+    pub async fn connect_sqlite_file(url: &str, max_connections: u32) -> Result<Self, String> {
+        let pool = SqlitePoolOptions::new()
+            .max_connections(max_connections.max(1))
+            .connect(url)
+            .await
+            .map_err(|e| format!("sqlite file connection failed: {e}"))?;
+        sqlx::query("PRAGMA journal_mode = WAL;")
+            .execute(&pool)
+            .await
+            .map_err(|e| format!("failed enabling WAL mode: {e}"))?;
+        sqlx::query("PRAGMA foreign_keys = ON;")
+            .execute(&pool)
+            .await
+            .map_err(|e| format!("failed enabling foreign keys: {e}"))?;
+        Ok(Self {
+            sqlite_pool: Some(pool),
+            postgres_pool: None,
+            mysql_pool: None,
+            dialect: SqlDialect::Sqlite,
+            document_store: DocumentStore::new(),
+            cache_store: KeyValueStore::new(),
+        })
+    }
+
+    /// Connects to a real PostgreSQL cluster using SQLx + Rustls connection pooling.
+    pub async fn connect_postgres(url: &str, max_connections: u32) -> Result<Self, String> {
+        let pool: PgPool = PgPoolOptions::new()
+            .max_connections(max_connections.max(1))
+            .connect(url)
+            .await
+            .map_err(|e| format!("postgres connection failed: {e}"))?;
+        Ok(Self {
+            sqlite_pool: None,
+            postgres_pool: Some(pool),
+            mysql_pool: None,
+            dialect: SqlDialect::Postgres,
+            document_store: DocumentStore::new(),
+            cache_store: KeyValueStore::new(),
+        })
+    }
+
+    /// Connects to a real MySQL 8.x / MariaDB cluster using SQLx connection pooling.
+    pub async fn connect_mysql(url: &str, max_connections: u32) -> Result<Self, String> {
+        let pool: MySqlPool = MySqlPoolOptions::new()
+            .max_connections(max_connections.max(1))
+            .connect(url)
+            .await
+            .map_err(|e| format!("mysql connection failed: {e}"))?;
+        Ok(Self {
+            sqlite_pool: None,
+            postgres_pool: None,
+            mysql_pool: Some(pool),
+            dialect: SqlDialect::MySql,
             document_store: DocumentStore::new(),
             cache_store: KeyValueStore::new(),
         })
@@ -43,6 +144,8 @@ impl Database {
     pub fn new_with_dialect(dialect: SqlDialect) -> Self {
         Self {
             sqlite_pool: None,
+            postgres_pool: None,
+            mysql_pool: None,
             dialect,
             document_store: DocumentStore::new(),
             cache_store: KeyValueStore::new(),
@@ -55,6 +158,82 @@ impl Database {
 
     pub fn sqlite(&self) -> Option<&Pool<Sqlite>> {
         self.sqlite_pool.as_ref()
+    }
+
+    pub fn postgres(&self) -> Option<&Pool<Postgres>> {
+        self.postgres_pool.as_ref()
+    }
+
+    pub fn mysql(&self) -> Option<&Pool<MySql>> {
+        self.mysql_pool.as_ref()
+    }
+
+    /// Runs ordered, idempotent, SHA-256 checksum-verified migrations against SQLite using `_kora_migrations`.
+    pub async fn run_sqlite_migrations(&self, migrations: &[SqlMigration]) -> Result<usize, String> {
+        let pool = self
+            .sqlite_pool
+            .as_ref()
+            .ok_or_else(|| "sqlite pool is not connected".to_string())?;
+        sqlx::query(
+            "CREATE TABLE IF NOT EXISTS _kora_migrations (
+                version INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                checksum TEXT NOT NULL,
+                applied_at INTEGER NOT NULL
+            )",
+        )
+        .execute(pool)
+        .await
+        .map_err(|e| format!("failed creating _kora_migrations: {e}"))?;
+
+        let mut applied = 0usize;
+        for m in migrations {
+            let expected_sum = m.checksum_sha256();
+            let existing: Option<(String,)> =
+                sqlx::query_as("SELECT checksum FROM _kora_migrations WHERE version = ?1")
+                    .bind(m.version)
+                    .fetch_optional(pool)
+                    .await
+                    .map_err(|e| format!("failed checking migration {}: {e}", m.version))?;
+
+            if let Some((stored_sum,)) = existing {
+                if stored_sum != expected_sum {
+                    return Err(format!(
+                        "migration checksum drift on version {} ({}): stored={} vs current={}",
+                        m.version, m.name, stored_sum, expected_sum
+                    ));
+                }
+                continue;
+            }
+
+            let mut tx = pool
+                .begin()
+                .await
+                .map_err(|e| format!("migration transaction start failed: {e}"))?;
+            sqlx::query(&m.up_sql)
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| format!("migration {} failed: {e}", m.name))?;
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs() as i64;
+            sqlx::query(
+                "INSERT INTO _kora_migrations (version, name, checksum, applied_at) VALUES (?1, ?2, ?3, ?4)",
+            )
+            .bind(m.version)
+            .bind(&m.name)
+            .bind(&expected_sum)
+            .bind(now)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| format!("failed recording migration {}: {e}", m.version))?;
+            tx.commit()
+                .await
+                .map_err(|e| format!("migration commit failed: {e}"))?;
+            applied += 1;
+        }
+        Ok(applied)
     }
 
     /// Access NoSQL Document Collections (MongoDB-style).
@@ -253,5 +432,73 @@ mod tests {
             assert_eq!(binds.len(), 1);
             assert_eq!(binds[0], SqlValue::String(payload.to_string()));
         }
+    }
+
+    #[tokio::test]
+    async fn verifies_sqlite_migrations_idempotency_and_drift_detection() {
+        let db = Database::connect_sqlite_memory().await.unwrap();
+        let migrations = vec![
+            SqlMigration {
+                version: 1,
+                name: "create_accounts".to_string(),
+                up_sql: "CREATE TABLE accounts (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL)".to_string(),
+            },
+            SqlMigration {
+                version: 2,
+                name: "add_currency".to_string(),
+                up_sql: "ALTER TABLE accounts ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'".to_string(),
+            },
+        ];
+
+        let applied_first = db.run_sqlite_migrations(&migrations).await.unwrap();
+        assert_eq!(applied_first, 2);
+
+        let applied_second = db.run_sqlite_migrations(&migrations).await.unwrap();
+        assert_eq!(applied_second, 0);
+
+        let tampered = vec![SqlMigration {
+            version: 1,
+            name: "create_accounts".to_string(),
+            up_sql: "CREATE TABLE accounts (id INTEGER PRIMARY KEY)".to_string(),
+        }];
+        let err = db.run_sqlite_migrations(&tampered).await.unwrap_err();
+        assert!(err.contains("checksum drift"));
+    }
+
+    #[tokio::test]
+    async fn unit_of_work_supports_real_savepoints_and_unique_error_mapping() {
+        let db = Database::connect_sqlite_memory().await.unwrap();
+        let pool = db.sqlite().unwrap();
+
+        sqlx::query("CREATE TABLE ledger (id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL)")
+            .execute(pool)
+            .await
+            .unwrap();
+
+        let mut uow = SqliteUnitOfWork::begin(pool).await.unwrap();
+        uow.execute_sql("INSERT INTO ledger (id, code) VALUES (1, 'TX-001')")
+            .await
+            .unwrap();
+        uow.savepoint("sp_second").await.unwrap();
+        uow.execute_sql("INSERT INTO ledger (id, code) VALUES (2, 'TX-002')")
+            .await
+            .unwrap();
+        uow.rollback_to_savepoint("sp_second").await.unwrap();
+        uow.release_savepoint("sp_second").await.unwrap();
+
+        // Duplicate unique key maps cleanly to DatabaseError::UniqueViolation
+        let dup_err = uow
+            .execute_sql("INSERT INTO ledger (id, code) VALUES (3, 'TX-001')")
+            .await
+            .unwrap_err();
+        assert!(matches!(dup_err, DatabaseError::UniqueViolation(_)));
+
+        uow.commit().await.unwrap();
+
+        let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM ledger")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+        assert_eq!(count, 1);
     }
 }

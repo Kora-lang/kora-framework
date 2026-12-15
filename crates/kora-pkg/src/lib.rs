@@ -2,6 +2,13 @@
 //! Implements dependency resolution, semantic versioning (SemVer),
 //! lockfile generation with SHA-256 integrity hashes, and package publishing.
 
+pub mod supply_chain;
+pub use supply_chain::{
+    AdvisorySeverity, AuditFinding, AuditReport, BuildProvenance, PackageSigner,
+    SecurityAdvisory, SecurityAuditor, SignedProvenance, WorkspaceMember, WorkspaceResolver,
+    generate_cyclonedx_sbom,
+};
+
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};

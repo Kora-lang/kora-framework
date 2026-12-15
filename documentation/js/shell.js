@@ -50,19 +50,19 @@
       ]
     },
     {
-      title: 'Compiler & 23 Crates',
+      title: 'Compiler & 33 Crates',
       items: [
         { file: 'pages/compiler-internals.html', title: 'Compiler Pipeline & Errors', sections: '117-124' },
-        { file: 'pages/crates-reference.html', title: '23 Workspace Crates', sections: '125-130' },
+        { file: 'pages/crates-reference.html', title: '33 Workspace Crates', sections: '125-130' },
         { file: 'pages/language-gap-analysis.html', title: 'Testing, Gaps & Roadmap', sections: '131-135' }
       ]
     },
     {
-      title: 'Tooling & 103 Examples',
+      title: 'Tooling & 104 Examples',
       items: [
         { file: 'pages/cli-tooling.html', title: 'CLI & Package Manager', sections: '136-145' },
         { file: 'pages/vscode-extension.html', title: 'IDE Extension, LSP & AI Agent', sections: '146-152' },
-        { file: 'pages/examples-catalog.html', title: '103 Production Examples', sections: '153-162' }
+        { file: 'pages/examples-catalog.html', title: '104 Production Examples', sections: '153-162' }
       ]
     }
   ];
@@ -124,9 +124,10 @@
           <nav class="hidden lg:flex items-center gap-1 ml-4 border-l border-[var(--border)] pl-4" aria-label="Primary Navigation">
             <a href="${resolveHref('pages/installation.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">Install</a>
             <a href="${resolveHref('pages/language-fundamentals.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">Docs</a>
-            <a href="${resolveHref('pages/crates-reference.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">23 Crates</a>
+            <a href="${resolveHref('pages/crates-reference.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">33 Crates</a>
+            <a href="${resolveHref('pages/vscode-extension.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">Extension</a>
             <a href="${resolveHref('pages/cli-tooling.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">CLI</a>
-            <a href="${resolveHref('pages/examples-catalog.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">103 Examples</a>
+            <a href="${resolveHref('pages/examples-catalog.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">104 Examples</a>
           </nav>
         </div>
 
@@ -209,7 +210,7 @@
         <div>
           <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink)] mb-4">Kora Language</div>
           <p class="text-[13.5px] leading-relaxed text-[var(--ink-secondary)] mb-4">
-            Compiled, statically typed backend language and Clean Architecture framework powered by safe Rust and LLVM. Zero GC pauses, single-null discipline, 23 workspace crates.
+            Compiled, statically typed backend language and Clean Architecture platform powered by safe Rust and LLVM. Zero GC pauses, single-null discipline, 33 workspace crates.
           </p>
           <a href="${GITHUB_REPO}" target="_blank" rel="noopener" class="inline-block">
             <img src="https://komarev.com/ghpvc/?username=Hwai-technology-kora-framework&label=Repository+Views&color=0047ff&style=flat-square" alt="Repository Views" class="h-5">
@@ -228,9 +229,10 @@
           <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--ink)] mb-4">Engineering</div>
           <ul class="space-y-2.5 list-none p-0 m-0 text-[13.5px]">
             <li><a href="${resolveHref('pages/compiler-internals.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">8-Stage Compiler Pipeline</a></li>
-            <li><a href="${resolveHref('pages/crates-reference.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">23 Workspace Crates</a></li>
+            <li><a href="${resolveHref('pages/crates-reference.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">33 Workspace Crates</a></li>
             <li><a href="${resolveHref('pages/cli-tooling.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">CLI &amp; Package Manager</a></li>
-            <li><a href="${resolveHref('pages/examples-catalog.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">103 Production Examples</a></li>
+            <li><a href="${resolveHref('pages/vscode-extension.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">VS Code &amp; IDE Extension</a></li>
+            <li><a href="${resolveHref('pages/examples-catalog.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">104 Production Examples</a></li>
           </ul>
         </div>
         <div>
@@ -321,7 +323,7 @@
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
         <input type="search" id="search-input" autofocus autocomplete="off"
-          placeholder="Search 162 sections, crates, CLI, E5001, LRUCache, or 103 examples..."
+          placeholder="Search 162 sections, crates, extension, CLI, E5001, LRUCache, or 104 examples..."
           class="flex-1 bg-transparent border-0 text-[14px] font-mono text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]">
         <form method="dialog">
           <button type="submit" class="px-2 py-0.5 text-[11px] font-mono border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:text-[var(--ink)] rounded-[2px] cursor-pointer">ESC</button>

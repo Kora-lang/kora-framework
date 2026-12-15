@@ -1,0 +1,14 @@
+[package]
+name = "kora-cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Bounded TTL L1 cache with tag invalidation, async Singleflight stampede protection, and fencing-token lease locks for Kora."
+
+[dependencies]
+tokio = { version = "1", features = ["sync", "time", "macros", "rt"] }
+
+[lints]
+workspace = true
