@@ -66,12 +66,76 @@
   --toc-w: 240px;
 }
 
-/* Reflect explicit <meta name="color-scheme"> override in CSS */
+/* Explicit user theme override (works across Firefox, Chrome, Safari, Edge — zero :has(<meta>) invalidation bugs) */
+:root[data-theme="dark"],
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
+  --bg: #09090b;
+  --bg-subtle: #0e0e11;
+  --bg-surface: #141418;
+  --bg-hover: #1c1c22;
+  --bg-header: rgba(9, 9, 11, 0.94);
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --ink: #fafafa;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
+  --cta-bg: #fafafa;
+  --cta-ink: #09090b;
+  --cta-hover: #e4e4e7;
+  --accent: #1a73ff;
+  --accent-bright: #4da6ff;
+  --accent-soft: rgba(0, 71, 255, 0.16);
+  --accent-border: rgba(41, 130, 255, 0.4);
+  --warn: #f59e0b;
+  --danger: #f43f5e;
+  --code-bg: #0d0d10;
+  --code-header: #141418;
+  --inline-code-bg: #18181b;
+  --inline-code-ink: #60a5fa;
+  --syn-kw: #fb7185;
+  --syn-type: #4da6ff;
+  --syn-str: #38bdf8;
+  --syn-num: #fbbf24;
+  --syn-comment: #6b7280;
+  --syn-decorator: #a5b4fc;
+  --syn-fn: #e4e4e7;
+  --syn-prop: #d4d4d8;
 }
+:root[data-theme="light"],
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
+  --bg: #ffffff;
+  --bg-subtle: #fafafa;
+  --bg-surface: #f4f4f5;
+  --bg-hover: #ececef;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --ink: #09090b;
+  --ink-secondary: #3f3f46;
+  --ink-muted: #71717a;
+  --cta-bg: #09090b;
+  --cta-ink: #ffffff;
+  --cta-hover: #27272a;
+  --accent: #0047ff;
+  --accent-bright: #0047ff;
+  --accent-soft: rgba(0, 71, 255, 0.08);
+  --accent-border: rgba(0, 71, 255, 0.28);
+  --warn: #b45309;
+  --danger: #be123c;
+  --code-bg: #f8f8fa;
+  --code-header: #f1f1f4;
+  --inline-code-bg: #f4f4f5;
+  --inline-code-ink: #0047ff;
+  --syn-kw: #be123c;
+  --syn-type: #0047ff;
+  --syn-str: #0369a1;
+  --syn-num: #b45309;
+  --syn-comment: #71717a;
+  --syn-decorator: #4338ca;
+  --syn-fn: #0f172a;
+  --syn-prop: #27272a;
 }
 
 @layer base {

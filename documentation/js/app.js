@@ -5,7 +5,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Two-State Color Scheme Toggle synced with <meta name="color-scheme">
+  // 1. Two-State Color Scheme Toggle synced with data-theme, style.colorScheme & <meta name="color-scheme">
   const metaColorScheme = document.querySelector('meta[name="color-scheme"]') || (() => {
     const m = document.createElement('meta');
     m.name = 'color-scheme';
@@ -15,13 +15,14 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   const mqlDark = window.matchMedia('(prefers-color-scheme: dark)');
+  let memoryScheme = null;
 
   function getStoredScheme() {
     try {
-      return localStorage.getItem('color-scheme');
-    } catch {
-      return null;
-    }
+      const val = localStorage.getItem('color-scheme');
+      if (val === 'dark' || val === 'light') return val;
+    } catch {}
+    return memoryScheme;
   }
 
   function getRenderedScheme() {
@@ -32,40 +33,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncThemeUI() {
     const stored = getStoredScheme();
-    metaColorScheme.content = (stored === 'dark' || stored === 'light') ? stored : 'light dark';
     const rendered = getRenderedScheme();
+    metaColorScheme.content = (stored === 'dark' || stored === 'light') ? stored : 'light dark';
+    document.documentElement.setAttribute('data-theme', rendered);
+    document.documentElement.style.colorScheme = rendered;
+
     const btn = document.getElementById('theme-toggle');
     if (!btn) return;
+    btn.setAttribute('aria-pressed', rendered === 'dark' ? 'true' : 'false');
     btn.setAttribute('aria-label', rendered === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    btn.setAttribute('title', rendered === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode');
     btn.innerHTML = rendered === 'dark'
       ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
       : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
   }
 
-  syncThemeUI();
-
-  const themeToggle = document.getElementById('theme-toggle');
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const rendered = getRenderedScheme();
-      const target = rendered === 'dark' ? 'light' : 'dark';
-      const systemPref = mqlDark.matches ? 'dark' : 'light';
-      try {
-        if (target === systemPref) {
-          localStorage.removeItem('color-scheme');
-        } else {
-          localStorage.setItem('color-scheme', target);
-        }
-      } catch {
-        // Apply in-memory even if storage is blocked
-        metaColorScheme.content = target;
-      }
-      syncThemeUI();
-    });
+  function toggleTheme() {
+    const rendered = getRenderedScheme();
+    const target = rendered === 'dark' ? 'light' : 'dark';
+    memoryScheme = target;
+    try {
+      localStorage.setItem('color-scheme', target);
+    } catch {}
+    syncThemeUI();
   }
 
+  syncThemeUI();
+
+  // Event delegation guarantees clicks work even if header re-renders
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('#theme-toggle') : null;
+    if (btn) {
+      e.preventDefault();
+      toggleTheme();
+    }
+  });
+
   window.addEventListener('storage', (e) => {
-    if (e.key === 'color-scheme') syncThemeUI();
+    if (e.key === 'color-scheme') {
+      memoryScheme = (e.newValue === 'dark' || e.newValue === 'light') ? e.newValue : null;
+      syncThemeUI();
+    }
   });
 
   mqlDark.addEventListener('change', () => {

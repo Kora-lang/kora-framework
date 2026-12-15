@@ -554,7 +554,12 @@ def sync_examples_catalog_html(examples: List[Dict]) -> bool:
   <script>
     try {{
       const s = localStorage.getItem('color-scheme');
-      if (s === 'dark' || s === 'light') document.querySelector('meta[name="color-scheme"]').content = s;
+      if (s === 'dark' || s === 'light') {{
+        document.documentElement.setAttribute('data-theme', s);
+        document.documentElement.style.colorScheme = s;
+        const m = document.querySelector('meta[name="color-scheme"]');
+        if (m) m.content = s;
+      }}
     }} catch {{}}
   </script>
   <title>{total} Production Examples Catalog — Kora Documentation</title>
