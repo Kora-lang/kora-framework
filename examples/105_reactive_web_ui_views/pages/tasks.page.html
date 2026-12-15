@@ -1,0 +1,13 @@
+<section class="card">
+  <h1>Live Task Board</h1>
+  <input class="input" type="text" @bind="newTask" placeholder="Add a new task..." />
+  <div class="row">
+    <button class="btn" @click="addTask">Add Task</button>
+    <button class="btn-ghost" @click="clearTasks">Clear All</button>
+  </div>
+  <ul>
+    @for task in tasks {
+      <li>{{task}}</li>
+    }
+  </ul>
+</section>

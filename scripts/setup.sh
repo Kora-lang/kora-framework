@@ -1,15 +1,25 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Kora Programming Language & Framework — Automated Setup & System Installer
+# Official Repo: https://github.com/Kora-lang/kora-framework
+# Official Site: https://www.kora-lang.org/
+#
+# Usage:
+#   curl -fsSL https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.sh | bash
+#   ./install.sh [--yes | --clean | --uninstall]
 #
 # Installs:
-#  1. `kora` release binary into ~/.local/bin (and /usr/local/bin if available)
+#  1. `kora` native release binary into ~/.local/bin (and /usr/local/bin if root)
 #  2. Linux FreeDesktop Shared MIME database (text/x-kora for *.kora & *.kr)
-#  3. Shell Auto-Completions (Bash & Zsh)
-#  4. Editor tooling for Antigravity IDE and Visual Studio Code
+#  3. Shell Auto-Completions (Bash, Zsh, Fish)
+#  4. Editor extension (kora-framework.kora-vscode) for VS Code, Cursor & Antigravity
 # ==============================================================================
 
-set -e
+set -euo pipefail
+
+KORA_REPO="Kora-lang/kora-framework"
+KORA_RELEASES_BASE="https://github.com/${KORA_REPO}/releases/latest/download"
+KORA_RAW_BASE="https://raw.githubusercontent.com/${KORA_REPO}/main"
 
 COLOR_BLUE='\033[0;34m'
 COLOR_GREEN='\033[0;32m'
@@ -18,96 +28,121 @@ COLOR_YELLOW='\033[1;33m'
 COLOR_RED='\033[0;31m'
 COLOR_RESET='\033[0m'
 
-# Resolve root directory following symlinks
-SOURCE="${BASH_SOURCE[0]}"
-while [ -h "$SOURCE" ]; do
-  DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
-  SOURCE="$(readlink "$SOURCE")"
-  [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
-done
-SCRIPT_DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
-if [[ -f "$SCRIPT_DIR/../Cargo.toml" ]]; then
-    ROOT_DIR="$( cd -P "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd )"
-elif [[ -f "$SCRIPT_DIR/Cargo.toml" ]]; then
-    ROOT_DIR="$SCRIPT_DIR"
-else
-    ROOT_DIR="$( cd -P "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd )"
+TMP_WORK_DIR=""
+cleanup() {
+    if [[ -n "$TMP_WORK_DIR" && -d "$TMP_WORK_DIR" ]]; then
+        rm -rf "$TMP_WORK_DIR"
+    fi
+}
+trap cleanup EXIT
+
+# Resolve repository root safely (handles both local execution and `curl | bash`)
+ROOT_DIR=""
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+    SOURCE="${BASH_SOURCE[0]}"
+    while [[ -h "$SOURCE" ]]; do
+        DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+        SOURCE="$(readlink "$SOURCE")"
+        [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+    done
+    SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+    if [[ -f "$SCRIPT_DIR/Cargo.toml" && -f "$SCRIPT_DIR/crates/kora-cli/Cargo.toml" ]]; then
+        ROOT_DIR="$SCRIPT_DIR"
+    elif [[ -f "$SCRIPT_DIR/../Cargo.toml" && -f "$SCRIPT_DIR/../crates/kora-cli/Cargo.toml" ]]; then
+        ROOT_DIR="$(cd -P "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd)"
+    fi
 fi
 
 BIN_TARGET_DIR="$HOME/.local/bin"
 MIME_TARGET_DIR="$HOME/.local/share/mime/packages"
 COMPLETION_TARGET_DIR="$HOME/.local/share/bash-completion/completions"
+OS_NAME="$(uname -s | tr '[:upper:]' '[:lower:]')"
+ARCH_RAW="$(uname -m)"
+ARG1="${1:-}"
 
 do_uninstall() {
-    if [[ -f "$ROOT_DIR/scripts/uninstall.sh" ]]; then
+    if [[ -n "$ROOT_DIR" && -f "$ROOT_DIR/scripts/uninstall.sh" ]]; then
         "$ROOT_DIR/scripts/uninstall.sh"
-    else
-        echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
-        echo -e "${COLOR_RED}  🗑️  Kora Language & Framework — System Uninstaller           ${COLOR_RESET}"
-        echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
-        echo -e "\n${COLOR_BLUE}[1/4] Removing Kora binaries...${COLOR_RESET}"
-        rm -f "$HOME/.local/bin/kora"
-        if [[ $EUID -eq 0 ]]; then
-            rm -f "/usr/local/bin/kora"
-        fi
-        echo -e "${COLOR_GREEN}✓ Binary removed from ~/.local/bin/kora${COLOR_RESET}"
-        echo -e "\n${COLOR_BLUE}[2/4] Removing shell auto-completions...${COLOR_RESET}"
-        rm -f "$HOME/.local/share/bash-completion/completions/kora"
-        rm -f "$HOME/.zsh/completion/_kora"
-        rm -f "$HOME/.config/fish/completions/kora.fish"
-        echo -e "${COLOR_GREEN}✓ Shell completions removed (Bash, Zsh, Fish).${COLOR_RESET}"
-        echo -e "\n${COLOR_BLUE}[3/4] Removing Linux Shared MIME registrations...${COLOR_RESET}"
-        rm -f "$HOME/.local/share/mime/packages/kora.xml"
-        if command -v update-mime-database &>/dev/null; then
-            update-mime-database "$HOME/.local/share/mime" &>/dev/null || true
-            echo -e "${COLOR_GREEN}✓ MIME database updated.${COLOR_RESET}"
-        fi
-        echo -e "\n${COLOR_BLUE}[4/4] Removing editor extensions...${COLOR_RESET}"
-        rm -rf "$HOME/.antigravity-ide/extensions/kora-lang."*
-        rm -rf "$HOME/.vscode/extensions/kora-vscode"
-        echo -e "${COLOR_GREEN}✓ Editor extensions removed.${COLOR_RESET}"
-        echo -e "\n${COLOR_GREEN}✓ Kora has been cleanly uninstalled from your system.${COLOR_RESET}"
+        return
     fi
+    echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
+    echo -e "${COLOR_RED}  Kora Language & Framework — System Uninstaller${COLOR_RESET}"
+    echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
+    echo -e "\n${COLOR_BLUE}[1/4] Removing Kora binaries...${COLOR_RESET}"
+    rm -f "$HOME/.local/bin/kora"
+    if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+        rm -f "/usr/local/bin/kora"
+    fi
+    echo -e "${COLOR_GREEN}OK: Binary removed from ~/.local/bin/kora${COLOR_RESET}"
+
+    echo -e "\n${COLOR_BLUE}[2/4] Removing shell auto-completions...${COLOR_RESET}"
+    rm -f "$HOME/.local/share/bash-completion/completions/kora"
+    rm -f "$HOME/.zsh/completion/_kora"
+    rm -f "$HOME/.config/fish/completions/kora.fish"
+    echo -e "${COLOR_GREEN}OK: Shell completions removed (Bash, Zsh, Fish).${COLOR_RESET}"
+
+    echo -e "\n${COLOR_BLUE}[3/4] Removing Linux Shared MIME registrations...${COLOR_RESET}"
+    rm -f "$HOME/.local/share/mime/packages/kora.xml"
+    if [[ "$OS_NAME" == "linux" ]] && command -v update-mime-database &>/dev/null; then
+        update-mime-database "$HOME/.local/share/mime" &>/dev/null || true
+    fi
+    echo -e "${COLOR_GREEN}OK: MIME registration cleaned.${COLOR_RESET}"
+
+    echo -e "\n${COLOR_BLUE}[4/4] Removing editor extensions...${COLOR_RESET}"
+    for EXT_ROOT in \
+        "$HOME/.vscode/extensions" \
+        "$HOME/.vscode-insiders/extensions" \
+        "$HOME/.cursor/extensions" \
+        "$HOME/.windsurf/extensions" \
+        "$HOME/.antigravity/extensions" \
+        "$HOME/.antigravity-ide/extensions"; do
+        if [[ -d "$EXT_ROOT" ]]; then
+            rm -rf "$EXT_ROOT"/kora-framework.kora-vscode* "$EXT_ROOT"/kora-lang.kora-vscode* "$EXT_ROOT"/kora-vscode
+        fi
+    done
+    echo -e "${COLOR_GREEN}OK: Kora has been cleanly uninstalled from your system.${COLOR_RESET}"
 }
 
 # Ensure cargo is accessible if installed via rustup
 if ! command -v cargo &>/dev/null; then
     if [[ -f "$HOME/.cargo/env" ]]; then
+        # shellcheck disable=SC1090
         . "$HOME/.cargo/env"
     elif [[ -d "$HOME/.cargo/bin" ]]; then
         export PATH="$HOME/.cargo/bin:$PATH"
     fi
 fi
 
+# Handle explicit uninstall flag even if binary is already missing
+if [[ "$ARG1" == "--uninstall" ]]; then
+    do_uninstall
+    exit 0
+fi
+
 # Check if Kora is already installed
 if [[ -f "$BIN_TARGET_DIR/kora" ]] || command -v kora &>/dev/null; then
-    INSTALLED_VER=$("$BIN_TARGET_DIR/kora" --version 2>/dev/null || kora --version 2>/dev/null || echo "kora")
+    INSTALLED_VER="$("$BIN_TARGET_DIR/kora" --version 2>/dev/null || kora --version 2>/dev/null || echo "kora")"
 
-    # Handle explicit command line flags
-    if [[ "$1" == "--uninstall" ]]; then
-        do_uninstall
-        exit 0
-    elif [[ "$1" == "--clean" || "$1" == "--reinstall" ]]; then
+    if [[ "$ARG1" == "--clean" || "$ARG1" == "--reinstall" ]]; then
         echo -e "${COLOR_CYAN}Performing clean fresh reinstall...${COLOR_RESET}"
         do_uninstall
-    elif [[ "$1" != "--yes" && "$1" != "-y" ]]; then
+    elif [[ "$ARG1" != "--yes" && "$ARG1" != "-y" ]]; then
         echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
-        echo -e "${COLOR_YELLOW}  ⚠️  Kora is already installed on this system (${INSTALLED_VER})${COLOR_RESET}"
+        echo -e "${COLOR_YELLOW}  Kora is already installed on this system (${INSTALLED_VER})${COLOR_RESET}"
         echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
-        echo -e "Choose an action:"
-        echo -e "  [1] 🔄 Update / Refresh installation  (rebuild binary, update MIME & completions)"
-        echo -e "  [2] 🔨 Clean Reinstall from scratch   (uninstall and perform fresh build)"
-        echo -e "  [3] 🗑️  Uninstall Kora from system     (remove binary, completions, and IDE tools)"
-        echo -e "  [4] ❌ Exit / Cancel                  (abort operation and exit)"
-        echo ""
-        
-        CHOICE=""
-        if [ -t 0 ]; then
-            read -rp "Enter choice [1-4] (default: 1): " CHOICE
-        elif [ -r /dev/stdin ]; then
-            read -r CHOICE || CHOICE="1"
+        if [[ -t 0 ]]; then
+            echo -e "Choose an action:"
+            echo -e "  [1] Update / Refresh installation  (update binary, completions & IDE extension)"
+            echo -e "  [2] Clean Reinstall from scratch   (uninstall and perform fresh install)"
+            echo -e "  [3] Uninstall Kora from system     (remove binary, completions & IDE tools)"
+            echo -e "  [4] Exit / Cancel                  (abort operation)"
+            echo ""
+            read -rp "Enter choice [1-4] (default: 1): " CHOICE || CHOICE="1"
+            CHOICE="${CHOICE:-1}"
+        else
+            echo -e "${COLOR_CYAN}Non-interactive session detected — updating existing installation automatically.${COLOR_RESET}"
+            CHOICE="1"
         fi
-        CHOICE="${CHOICE:-1}"
 
         case "$CHOICE" in
             1)
@@ -126,61 +161,58 @@ if [[ -f "$BIN_TARGET_DIR/kora" ]] || command -v kora &>/dev/null; then
                 exit 0
                 ;;
             *)
-                echo -e "${COLOR_RED}Invalid choice. Proceeding with standard update.${COLOR_RESET}"
+                echo -e "${COLOR_YELLOW}Invalid choice. Proceeding with standard update.${COLOR_RESET}"
                 ;;
         esac
     fi
 fi
 
 echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
-echo -e "${COLOR_CYAN}  ⚡ Kora Language & Framework — System Installer & Setup      ${COLOR_RESET}"
+echo -e "${COLOR_CYAN}  Kora Language & Framework — System Installer (${OS_NAME}/${ARCH_RAW})${COLOR_RESET}"
 echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
 
-# 1. Compile or Download Release Binary
+TMP_WORK_DIR="$(mktemp -d)"
+RELEASE_BIN=""
+
+# 1. Compile Locally (inside repo) or Download Official Release Binary
 echo -e "\n${COLOR_BLUE}[1/5] Preparing Kora release binary...${COLOR_RESET}"
-if [[ -f "$ROOT_DIR/Cargo.toml" ]] && [[ -f "$ROOT_DIR/crates/kora-cli/Cargo.toml" ]]; then
+if [[ -n "$ROOT_DIR" && -f "$ROOT_DIR/Cargo.toml" && -f "$ROOT_DIR/crates/kora-cli/Cargo.toml" ]]; then
     if ! command -v cargo &>/dev/null; then
-        echo -e "${COLOR_YELLOW}  ⚠️  Cargo is not installed or not in PATH.${COLOR_RESET}"
-        AUTO_INSTALL=""
-        if [ -t 0 ]; then
-            read -rp "  Would you like to install Rust and Cargo via rustup automatically? [Y/n] " AUTO_INSTALL
-        elif [ -r /dev/stdin ]; then
-            read -r AUTO_INSTALL || AUTO_INSTALL="y"
+        echo -e "${COLOR_YELLOW}  Cargo is not installed or not in PATH.${COLOR_RESET}"
+        AUTO_INSTALL="y"
+        if [[ -t 0 ]]; then
+            read -rp "  Install Rust and Cargo via rustup automatically? [Y/n] " AUTO_INSTALL || AUTO_INSTALL="y"
+            AUTO_INSTALL="${AUTO_INSTALL:-y}"
         fi
-        AUTO_INSTALL="${AUTO_INSTALL:-y}"
         if [[ "$AUTO_INSTALL" =~ ^[Yy] ]]; then
             echo -e "${COLOR_CYAN}  Installing Rust toolchain (rustup)...${COLOR_RESET}"
             if command -v curl &>/dev/null; then
                 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
             elif command -v wget &>/dev/null; then
                 wget -qO- https://sh.rustup.rs | sh -s -- -y
-            else
-                echo -e "${COLOR_RED}  error: neither curl nor wget found to download rustup.${COLOR_RESET}"
             fi
             if [[ -f "$HOME/.cargo/env" ]]; then
+                # shellcheck disable=SC1090
                 . "$HOME/.cargo/env"
             fi
         fi
     fi
 
     if command -v cargo &>/dev/null; then
-        echo -e "${COLOR_CYAN}  Building native release binary from source with Cargo...${COLOR_RESET}"
-        cd "$ROOT_DIR"
-        cargo build --release -p kora-cli
+        echo -e "${COLOR_CYAN}  Building native release binary from local workspace with Cargo...${COLOR_RESET}"
+        (cd "$ROOT_DIR" && cargo build --release -p kora-cli)
         RELEASE_BIN="$ROOT_DIR/target/release/kora"
     else
-        echo -e "${COLOR_YELLOW}  Cargo unavailable. Attempting to fetch precompiled release binary...${COLOR_RESET}"
+        echo -e "${COLOR_YELLOW}  Cargo unavailable. Fetching precompiled release binary...${COLOR_RESET}"
     fi
 fi
 
 if [[ -z "$RELEASE_BIN" || ! -f "$RELEASE_BIN" ]]; then
     echo -e "${COLOR_CYAN}  Fetching precompiled release binary from GitHub Releases...${COLOR_RESET}"
-    OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
-    ARCH="$(uname -m)"
-    case "$ARCH" in
+    case "$ARCH_RAW" in
         x86_64|amd64) ARCH="x86_64" ;;
         aarch64|arm64)
-            if [[ "$OS" == "darwin" ]]; then
+            if [[ "$OS_NAME" == "darwin" ]]; then
                 ARCH="arm64"
             else
                 ARCH="aarch64"
@@ -189,33 +221,42 @@ if [[ -z "$RELEASE_BIN" || ! -f "$RELEASE_BIN" ]]; then
         *) ARCH="x86_64" ;;
     esac
 
-    TMP_DIR="$(mktemp -d)"
-    TARBALL="kora-latest-${OS}-${ARCH}.tar.gz"
-    DOWNLOAD_URL="https://github.com/Hwai-technology/kora-framework/releases/latest/download/${TARBALL}"
+    TARBALL="kora-latest-${OS_NAME}-${ARCH}.tar.gz"
+    DOWNLOAD_URL="${KORA_RELEASES_BASE}/${TARBALL}"
 
-    if curl -fsSL "$DOWNLOAD_URL" -o "$TMP_DIR/$TARBALL" 2>/dev/null; then
-        tar -xzf "$TMP_DIR/$TARBALL" -C "$TMP_DIR"
-        RELEASE_BIN="$TMP_DIR/kora"
-    elif command -v cargo &>/dev/null; then
-        echo -e "${COLOR_YELLOW}  Release binary download unavailable; compiling from git source...${COLOR_RESET}"
-        git clone --depth 1 https://github.com/Hwai-technology/kora-framework.git "$TMP_DIR/kora-src"
-        cd "$TMP_DIR/kora-src"
-        cargo build --release -p kora-cli
-        RELEASE_BIN="$TMP_DIR/kora-src/target/release/kora"
-        ROOT_DIR="$TMP_DIR/kora-src"
-    else
-        echo -e "${COLOR_RED}error: could not download precompiled binary and cargo is not installed.${COLOR_RESET}"
-        echo -e "${COLOR_YELLOW}Please install Rust/Cargo (https://rustup.rs) or download a release from:${COLOR_RESET}"
-        echo -e "${COLOR_CYAN}https://github.com/Hwai-technology/kora-framework/releases${COLOR_RESET}"
-        exit 1
+    if command -v curl &>/dev/null && curl -fsSL "$DOWNLOAD_URL" -o "$TMP_WORK_DIR/$TARBALL" 2>/dev/null; then
+        tar -xzf "$TMP_WORK_DIR/$TARBALL" -C "$TMP_WORK_DIR"
+        if [[ -f "$TMP_WORK_DIR/kora" ]]; then
+            RELEASE_BIN="$TMP_WORK_DIR/kora"
+        fi
+    elif command -v wget &>/dev/null && wget -qO "$TMP_WORK_DIR/$TARBALL" "$DOWNLOAD_URL" 2>/dev/null; then
+        tar -xzf "$TMP_WORK_DIR/$TARBALL" -C "$TMP_WORK_DIR"
+        if [[ -f "$TMP_WORK_DIR/kora" ]]; then
+            RELEASE_BIN="$TMP_WORK_DIR/kora"
+        fi
+    fi
+
+    if [[ -z "$RELEASE_BIN" || ! -f "$RELEASE_BIN" ]]; then
+        if command -v cargo &>/dev/null && command -v git &>/dev/null; then
+            echo -e "${COLOR_YELLOW}  Precompiled archive for ${OS_NAME}-${ARCH} unavailable; building from git source...${COLOR_RESET}"
+            git clone --depth 1 "https://github.com/${KORA_REPO}.git" "$TMP_WORK_DIR/kora-src"
+            (cd "$TMP_WORK_DIR/kora-src" && cargo build --release -p kora-cli)
+            RELEASE_BIN="$TMP_WORK_DIR/kora-src/target/release/kora"
+            ROOT_DIR="$TMP_WORK_DIR/kora-src"
+        else
+            echo -e "${COLOR_RED}error: could not download ${DOWNLOAD_URL} and cargo/git is not installed.${COLOR_RESET}"
+            echo -e "${COLOR_YELLOW}Install Rust (https://rustup.rs) or download a release manually from:${COLOR_RESET}"
+            echo -e "${COLOR_CYAN}https://github.com/${KORA_REPO}/releases${COLOR_RESET}"
+            exit 1
+        fi
     fi
 fi
 
 if [[ ! -f "$RELEASE_BIN" ]]; then
-    echo -e "${COLOR_RED}error: build failed, $RELEASE_BIN not found${COLOR_RESET}"
+    echo -e "${COLOR_RED}error: release binary missing at $RELEASE_BIN${COLOR_RESET}"
     exit 1
 fi
-echo -e "${COLOR_GREEN}✓ Release binary ready: $RELEASE_BIN${COLOR_RESET}"
+echo -e "${COLOR_GREEN}OK: Release binary ready: $RELEASE_BIN${COLOR_RESET}"
 
 # 2. Install Binary into ~/.local/bin
 echo -e "\n${COLOR_BLUE}[2/5] Installing 'kora' into user path ($BIN_TARGET_DIR)...${COLOR_RESET}"
@@ -223,199 +264,154 @@ mkdir -p "$BIN_TARGET_DIR"
 cp -f "$RELEASE_BIN" "$BIN_TARGET_DIR/kora"
 chmod +x "$BIN_TARGET_DIR/kora"
 
-# Ensure ~/.local/bin is in PATH across all active shell configs
+if [[ "$OS_NAME" == "darwin" ]] && command -v xattr &>/dev/null; then
+    xattr -d com.apple.quarantine "$BIN_TARGET_DIR/kora" 2>/dev/null || true
+fi
+
+# Ensure ~/.local/bin is in PATH across shell configs (idempotent)
 if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
-    echo -e "${COLOR_CYAN}  Adding ~/.local/bin to PATH...${COLOR_RESET}"
-    if [[ -f "$HOME/.zshrc" ]] || [[ "$SHELL" == *"zsh"* ]]; then
-        echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
-    fi
-    if [[ -f "$HOME/.bashrc" ]]; then
-        echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
-    fi
-    if [[ -f "$HOME/.bash_profile" ]]; then
-        echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bash_profile"
-    fi
+    echo -e "${COLOR_CYAN}  Adding ~/.local/bin to shell PATH configuration...${COLOR_RESET}"
+    PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
+    for RC_FILE in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"; do
+        if [[ -f "$RC_FILE" ]] && ! grep -Fq '$HOME/.local/bin' "$RC_FILE"; then
+            echo "$PATH_LINE" >> "$RC_FILE"
+        fi
+    done
     export PATH="$HOME/.local/bin:$PATH"
 fi
-echo -e "${COLOR_GREEN}✓ Binary installed at: $BIN_TARGET_DIR/kora${COLOR_RESET}"
+echo -e "${COLOR_GREEN}OK: Binary installed at: $BIN_TARGET_DIR/kora${COLOR_RESET}"
 
-# Optional /usr/local/bin copy if root or passwordless sudo
-if [[ $EUID -eq 0 ]]; then
+if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
     cp -f "$RELEASE_BIN" /usr/local/bin/kora
     chmod +x /usr/local/bin/kora
-    echo -e "${COLOR_GREEN}✓ Global system binary installed at: /usr/local/bin/kora${COLOR_RESET}"
+    echo -e "${COLOR_GREEN}OK: Global system binary installed at: /usr/local/bin/kora${COLOR_RESET}"
 fi
 
 # 3. Register Linux Shared MIME Database for .kora & .kr
-echo -e "\n${COLOR_BLUE}[3/5] Registering Linux Shared-MIME type for .kora & .kr...${COLOR_RESET}"
-mkdir -p "$MIME_TARGET_DIR"
-if [[ -f "$ROOT_DIR/integrations/linux/kora.xml" ]]; then
-    cp -f "$ROOT_DIR/integrations/linux/kora.xml" "$MIME_TARGET_DIR/kora.xml"
-    if command -v update-mime-database &>/dev/null; then
-        update-mime-database "$HOME/.local/share/mime" &>/dev/null || true
-        echo -e "${COLOR_GREEN}✓ MIME database updated: text/x-kora (*.kora, *.kr).${COLOR_RESET}"
+echo -e "\n${COLOR_BLUE}[3/5] Registering file-type metadata for .kora & .kr...${COLOR_RESET}"
+if [[ "$OS_NAME" == "linux" ]]; then
+    mkdir -p "$MIME_TARGET_DIR"
+    if [[ -n "$ROOT_DIR" && -f "$ROOT_DIR/integrations/linux/kora.xml" ]]; then
+        cp -f "$ROOT_DIR/integrations/linux/kora.xml" "$MIME_TARGET_DIR/kora.xml"
+    elif command -v curl &>/dev/null; then
+        curl -fsSL "${KORA_RAW_BASE}/integrations/linux/kora.xml" -o "$MIME_TARGET_DIR/kora.xml" 2>/dev/null || true
     fi
+    if [[ -f "$MIME_TARGET_DIR/kora.xml" ]] && command -v update-mime-database &>/dev/null; then
+        update-mime-database "$HOME/.local/share/mime" &>/dev/null || true
+        echo -e "${COLOR_GREEN}OK: MIME database updated: text/x-kora (*.kora, *.kr).${COLOR_RESET}"
+    fi
+else
+    echo -e "${COLOR_CYAN}  Skipping Linux FreeDesktop MIME database on ${OS_NAME}.${COLOR_RESET}"
 fi
 
 # 4. Install Shell Completions (Bash, Zsh, Fish)
-echo -e "\n${COLOR_BLUE}[4/5] Installing Shell completions...${COLOR_RESET}"
+echo -e "\n${COLOR_BLUE}[4/5] Installing shell completions...${COLOR_RESET}"
 mkdir -p "$COMPLETION_TARGET_DIR"
-if [[ -f "$ROOT_DIR/integrations/completions/kora.bash" ]]; then
+if [[ -n "$ROOT_DIR" && -f "$ROOT_DIR/integrations/completions/kora.bash" ]]; then
     cp -f "$ROOT_DIR/integrations/completions/kora.bash" "$COMPLETION_TARGET_DIR/kora"
-    echo -e "${COLOR_GREEN}✓ Bash completion installed.${COLOR_RESET}"
-fi
-
-# Zsh completions
-ZSH_COMPLETION_DIR="$HOME/.zsh/completion"
-if [[ -f "$ROOT_DIR/integrations/completions/_kora" ]]; then
-    mkdir -p "$ZSH_COMPLETION_DIR"
-    cp -f "$ROOT_DIR/integrations/completions/_kora" "$ZSH_COMPLETION_DIR/_kora"
-    echo -e "${COLOR_GREEN}✓ Zsh completion installed at $ZSH_COMPLETION_DIR/_kora.${COLOR_RESET}"
-fi
-
-# Fish completions
-FISH_COMPLETION_DIR="$HOME/.config/fish/completions"
-if [[ -f "$ROOT_DIR/integrations/completions/kora.fish" ]]; then
-    mkdir -p "$FISH_COMPLETION_DIR"
-    cp -f "$ROOT_DIR/integrations/completions/kora.fish" "$FISH_COMPLETION_DIR/kora.fish"
-    echo -e "${COLOR_GREEN}✓ Fish completion installed.${COLOR_RESET}"
-fi
-
-# 5. Install / Update Antigravity IDE, VS Code, and Cursor Extensions
-echo -e "\n${COLOR_BLUE}[5/5] Installing & Synchronizing editor extensions for VS Code, Cursor, and Antigravity IDE...${COLOR_RESET}"
-
-mkdir -p "$ROOT_DIR/dist"
-EXT_VERSION="$(python3 -c "import json; print(json.load(open('$ROOT_DIR/integrations/vscode/package.json'))['version'])" 2>/dev/null || echo "0.8.0")"
-EXT_PUBLISHER="$(python3 -c "import json; print(json.load(open('$ROOT_DIR/integrations/vscode/package.json'))['publisher'])" 2>/dev/null || echo "kora-framework")"
-VSIX_PATH="$ROOT_DIR/dist/kora-vscode-${EXT_VERSION}.vsix"
-
-# Always refresh and package VSIX with all current icons and assets
-if [[ -d "$ROOT_DIR/integrations/vscode" ]]; then
-    if command -v python3 &>/dev/null; then
-        python3 -c "
-import os, zipfile
-vsix_path = '$VSIX_PATH'
-base_dir = '$ROOT_DIR/integrations/vscode'
-manifest = '''<?xml version=\"1.0\" encoding=\"utf-8\"?>
-<PackageManifest Version=\"2.0.0\" xmlns=\"http://schemas.microsoft.com/developer/vsx-schema/2011\" xmlns:d=\"http://schemas.microsoft.com/developer/vsx-schema-design/2011\">
-  <Metadata>
-    <Identity Language=\"en-US\" Id=\"kora-vscode\" Version=\"$EXT_VERSION\" Publisher=\"$EXT_PUBLISHER\"/>
-    <DisplayName>Kora Language Support</DisplayName>
-    <Description xml:space=\"preserve\">Official syntax highlighting, rich language configuration, snippets, and real-time compiler diagnostics for the Kora programming language and framework.</Description>
-    <Tags>kora,rust,backend,syntax,framework</Tags>
-    <Categories>Programming Languages,Snippets,Linters</Categories>
-  </Metadata>
-  <Installation>
-    <InstallationTarget Id=\"Microsoft.VisualStudio.Code\"/>
-  </Installation>
-  <Dependencies/>
-  <Assets>
-    <Asset Type=\"Microsoft.VisualStudio.Code.Manifest\" Path=\"extension/package.json\" Addressable=\"true\"/>
-  </Assets>
-</PackageManifest>
-'''
-content_types = '''<?xml version=\"1.0\" encoding=\"utf-8\"?>
-<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">
-  <Default Extension=\"json\" ContentType=\"application/json\" />
-  <Default Extension=\"vsixmanifest\" ContentType=\"text/xml\" />
-  <Default Extension=\"js\" ContentType=\"application/javascript\" />
-  <Default Extension=\"svg\" ContentType=\"image/svg+xml\" />
-  <Default Extension=\"png\" ContentType=\"image/png\" />
-  <Default Extension=\"md\" ContentType=\"text/markdown\" />
-</Types>
-'''
-with zipfile.ZipFile(vsix_path, 'w', zipfile.ZIP_DEFLATED) as z:
-    z.writestr('[Content_Types].xml', content_types)
-    z.writestr('extension.vsixmanifest', manifest)
-    for root, dirs, files in os.walk(base_dir):
-        for f in files:
-            if f.endswith('.vsix'): continue
-            fp = os.path.join(root, f)
-            arcname = os.path.join('extension', os.path.relpath(fp, base_dir))
-            z.write(fp, arcname)
-" 2>/dev/null || true
+    echo -e "${COLOR_GREEN}OK: Bash completion installed.${COLOR_RESET}"
+elif command -v curl &>/dev/null; then
+    if curl -fsSL "${KORA_RAW_BASE}/integrations/completions/kora.bash" -o "$COMPLETION_TARGET_DIR/kora" 2>/dev/null; then
+        echo -e "${COLOR_GREEN}OK: Bash completion downloaded.${COLOR_RESET}"
     fi
 fi
 
-# 5.1 Execute extension install command via CLI if available
-for EDITOR_BIN in code code-insiders cursor codium windsurf; do
+ZSH_COMPLETION_DIR="$HOME/.zsh/completion"
+if [[ -n "$ROOT_DIR" && -f "$ROOT_DIR/integrations/completions/_kora" ]]; then
+    mkdir -p "$ZSH_COMPLETION_DIR"
+    cp -f "$ROOT_DIR/integrations/completions/_kora" "$ZSH_COMPLETION_DIR/_kora"
+    echo -e "${COLOR_GREEN}OK: Zsh completion installed.${COLOR_RESET}"
+elif command -v curl &>/dev/null && [[ -d "$HOME/.zsh" || "${SHELL:-}" == *"zsh"* ]]; then
+    mkdir -p "$ZSH_COMPLETION_DIR"
+    curl -fsSL "${KORA_RAW_BASE}/integrations/completions/_kora" -o "$ZSH_COMPLETION_DIR/_kora" 2>/dev/null && \
+        echo -e "${COLOR_GREEN}OK: Zsh completion downloaded.${COLOR_RESET}" || true
+fi
+
+FISH_COMPLETION_DIR="$HOME/.config/fish/completions"
+if [[ -n "$ROOT_DIR" && -f "$ROOT_DIR/integrations/completions/kora.fish" ]]; then
+    mkdir -p "$FISH_COMPLETION_DIR"
+    cp -f "$ROOT_DIR/integrations/completions/kora.fish" "$FISH_COMPLETION_DIR/kora.fish"
+    echo -e "${COLOR_GREEN}OK: Fish completion installed.${COLOR_RESET}"
+elif command -v curl &>/dev/null && command -v fish &>/dev/null; then
+    mkdir -p "$FISH_COMPLETION_DIR"
+    curl -fsSL "${KORA_RAW_BASE}/integrations/completions/kora.fish" -o "$FISH_COMPLETION_DIR/kora.fish" 2>/dev/null && \
+        echo -e "${COLOR_GREEN}OK: Fish completion downloaded.${COLOR_RESET}" || true
+fi
+
+# 5. Install / Update VS Code, Cursor, Windsurf & Antigravity Extension
+# Note: Material Icon Theme compatibility is handled non-destructively inside
+# `kora-icon-sync.js` via VS Code User Settings — never mutating third-party extension dirs.
+echo -e "\n${COLOR_BLUE}[5/5] Installing Kora IDE extension (kora-framework.kora-vscode)...${COLOR_RESET}"
+
+EXT_PUBLISHER="kora-framework"
+EXT_ID="kora-framework.kora-vscode"
+EXT_VERSION="0.13.0"
+VSIX_PATH="$TMP_WORK_DIR/kora-vscode-latest.vsix"
+
+if [[ -n "$ROOT_DIR" && -f "$ROOT_DIR/integrations/vscode/package.json" ]]; then
+    if command -v python3 &>/dev/null; then
+        EXT_VERSION="$(python3 -c "import json; print(json.load(open('$ROOT_DIR/integrations/vscode/package.json'))['version'])" 2>/dev/null || echo "0.13.0")"
+        EXT_PUBLISHER="$(python3 -c "import json; print(json.load(open('$ROOT_DIR/integrations/vscode/package.json'))['publisher'])" 2>/dev/null || echo "kora-framework")"
+        EXT_ID="${EXT_PUBLISHER}.kora-vscode"
+    fi
+    if [[ -f "$ROOT_DIR/integrations/vscode/scripts/install-local.py" ]] && command -v python3 &>/dev/null; then
+        python3 "$ROOT_DIR/integrations/vscode/scripts/install-local.py" || true
+    fi
+    if [[ -f "$ROOT_DIR/integrations/vscode/kora-vscode-${EXT_VERSION}.vsix" ]]; then
+        VSIX_PATH="$ROOT_DIR/integrations/vscode/kora-vscode-${EXT_VERSION}.vsix"
+    fi
+else
+    # Remote install: download official pre-packaged .vsix from GitHub Releases
+    if command -v curl &>/dev/null; then
+        curl -fsSL "${KORA_RELEASES_BASE}/kora-vscode-latest.vsix" -o "$VSIX_PATH" 2>/dev/null || true
+    elif command -v wget &>/dev/null; then
+        wget -qO "$VSIX_PATH" "${KORA_RELEASES_BASE}/kora-vscode-latest.vsix" 2>/dev/null || true
+    fi
+fi
+
+# 5.1 Install via editor CLI when available
+for EDITOR_BIN in code code-insiders cursor codium windsurf antigravity; do
     if command -v "$EDITOR_BIN" &>/dev/null; then
         echo -e "${COLOR_CYAN}  Found editor CLI: $EDITOR_BIN${COLOR_RESET}"
         if [[ -f "$VSIX_PATH" ]]; then
-            echo -e "${COLOR_CYAN}  Executing: $EDITOR_BIN --install-extension \"$VSIX_PATH\" --force${COLOR_RESET}"
-            "$EDITOR_BIN" --install-extension "$VSIX_PATH" --force 2>/dev/null && {
-                echo -e "${COLOR_GREEN}✓ Extension successfully installed into $EDITOR_BIN.${COLOR_RESET}"
-            } || true
+            "$EDITOR_BIN" --install-extension "$VSIX_PATH" --force &>/dev/null && \
+                echo -e "${COLOR_GREEN}OK: Extension installed into $EDITOR_BIN via VSIX.${COLOR_RESET}" || true
         else
-            "$EDITOR_BIN" --install-extension "kora-lang.kora-vscode" --force 2>/dev/null || true
+            "$EDITOR_BIN" --install-extension "$EXT_ID" --force &>/dev/null && \
+                echo -e "${COLOR_GREEN}OK: Extension installed into $EDITOR_BIN via Marketplace.${COLOR_RESET}" || true
         fi
     fi
 done
 
-# 5.2 Direct directory installation for Antigravity IDE, VS Code, and Cursor
-TARGET_EXT_DIRS=(
-    "$HOME/.antigravity-ide/extensions/kora-lang.kora-vscode-0.4.1"
-    "$HOME/.antigravity-ide/extensions/kora-lang.kora-vscode-0.1.0"
-    "$HOME/.antigravity/extensions/kora-lang.kora-vscode-0.4.1"
-    "$HOME/.antigravity/extensions/kora-lang.kora-vscode-0.1.0"
-    "$HOME/.vscode/extensions/kora-lang.kora-vscode-0.4.1"
-    "$HOME/.vscode/extensions/kora-lang.kora-vscode-0.1.0"
-    "$HOME/.vscode/extensions/kora-vscode"
-    "$HOME/.vscode-insiders/extensions/kora-vscode"
-    "$HOME/.cursor/extensions/kora-vscode"
-    "$HOME/.cursor/extensions/kora-lang.kora-vscode-0.4.1"
-    "$HOME/.cursor/extensions/kora-lang.kora-vscode-0.1.0"
-    "$HOME/.windsurf/extensions/kora-vscode"
-)
-
-# Direct directory deployment for all IDE profiles
-for EXT_PATH in "${TARGET_EXT_DIRS[@]}"; do
-    mkdir -p "$EXT_PATH" 2>/dev/null || true
-    if [[ -d "$ROOT_DIR/integrations/vscode" ]]; then
-        mkdir -p "$EXT_PATH/client" "$EXT_PATH/icons" "$EXT_PATH/snippets" "$EXT_PATH/syntaxes" 2>/dev/null || true
-        cp -f "$ROOT_DIR/integrations/vscode/package.json" "$EXT_PATH/package.json" 2>/dev/null || true
-        cp -f "$ROOT_DIR/integrations/vscode/kora-icons.json" "$EXT_PATH/kora-icons.json" 2>/dev/null || true
-        cp -f "$ROOT_DIR/integrations/vscode/language-configuration.json" "$EXT_PATH/language-configuration.json" 2>/dev/null || true
-        cp -f "$ROOT_DIR/integrations/vscode/client/extension.js" "$EXT_PATH/client/extension.js" 2>/dev/null || true
-        cp -rf "$ROOT_DIR/integrations/vscode/icons/"* "$EXT_PATH/icons/" 2>/dev/null || true
-        cp -rf "$ROOT_DIR/integrations/vscode/snippets/"* "$EXT_PATH/snippets/" 2>/dev/null || true
-        cp -rf "$ROOT_DIR/integrations/vscode/syntaxes/"* "$EXT_PATH/syntaxes/" 2>/dev/null || true
-    elif [[ -f "$VSIX_PATH" ]] && command -v unzip &>/dev/null; then
-        TMP_EXT="$(mktemp -d)"
-        if unzip -q -o "$VSIX_PATH" -d "$TMP_EXT" 2>/dev/null && [[ -d "$TMP_EXT/extension" ]]; then
-            cp -rf "$TMP_EXT/extension/"* "$EXT_PATH/" 2>/dev/null || true
-        fi
-        rm -rf "$TMP_EXT"
-    else
-        # Remote fallback
-        BASE_RAW="https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/integrations/vscode"
-        mkdir -p "$EXT_PATH/client" "$EXT_PATH/icons" "$EXT_PATH/syntaxes" "$EXT_PATH/snippets" 2>/dev/null || true
-        curl -fsSL "$BASE_RAW/package.json" -o "$EXT_PATH/package.json" 2>/dev/null || true
-        curl -fsSL "$BASE_RAW/kora-icons.json" -o "$EXT_PATH/kora-icons.json" 2>/dev/null || true
-        curl -fsSL "$BASE_RAW/language-configuration.json" -o "$EXT_PATH/language-configuration.json" 2>/dev/null || true
-        curl -fsSL "$BASE_RAW/client/extension.js" -o "$EXT_PATH/client/extension.js" 2>/dev/null || true
-        curl -fsSL "$BASE_RAW/syntaxes/kora.tmLanguage.json" -o "$EXT_PATH/syntaxes/kora.tmLanguage.json" 2>/dev/null || true
-        curl -fsSL "$BASE_RAW/snippets/kora.snippets.json" -o "$EXT_PATH/snippets/kora.snippets.json" 2>/dev/null || true
+# 5.2 Extract VSIX cleanly into existing IDE extension directories if CLI was unavailable
+if [[ -f "$VSIX_PATH" ]] && command -v unzip &>/dev/null; then
+    TMP_EXT="$TMP_WORK_DIR/vsix-unpacked"
+    mkdir -p "$TMP_EXT"
+    if unzip -q -o "$VSIX_PATH" -d "$TMP_EXT" 2>/dev/null && [[ -d "$TMP_EXT/extension" ]]; then
+        for EXT_ROOT in \
+            "$HOME/.vscode/extensions" \
+            "$HOME/.vscode-insiders/extensions" \
+            "$HOME/.cursor/extensions" \
+            "$HOME/.windsurf/extensions" \
+            "$HOME/.antigravity/extensions" \
+            "$HOME/.antigravity-ide/extensions"; do
+            if [[ -d "$EXT_ROOT" ]]; then
+                rm -rf "$EXT_ROOT"/kora-lang.kora-vscode* 2>/dev/null || true
+                DEST="$EXT_ROOT/${EXT_ID}-${EXT_VERSION}"
+                mkdir -p "$DEST"
+                cp -rf "$TMP_EXT/extension/"* "$DEST/" 2>/dev/null || true
+            fi
+        done
+        echo -e "${COLOR_GREEN}OK: Extension synchronized across detected IDE profiles.${COLOR_RESET}"
     fi
-done
-echo -e "${COLOR_GREEN}✓ Editor extension automatically deployed to all IDE profiles.${COLOR_RESET}"
-
-# 5.3 Automatically integrate with Material Icon Theme to prevent conflicts
-if [[ -d "$ROOT_DIR/integrations/vscode/icons" ]]; then
-    while IFS= read -r MAT_DIR; do
-        if [[ -d "$MAT_DIR/icons" ]]; then
-            cp -rf "$ROOT_DIR/integrations/vscode/icons/"*.svg "$MAT_DIR/icons/" 2>/dev/null || true
-            cp -f "$ROOT_DIR/integrations/vscode/icons/kora-file.svg" "$MAT_DIR/icons/kora.svg" 2>/dev/null || true
-            echo -e "${COLOR_GREEN}✓ Seamlessly integrated all Kora icons into Material Icon Theme (${MAT_DIR##*/}).${COLOR_RESET}"
-        fi
-    done < <(find "$HOME" -maxdepth 5 -type d -name "pkief.material-icon-theme*" 2>/dev/null)
 fi
 
 # Verification
 echo -e "\n${COLOR_CYAN}================================================================${COLOR_RESET}"
-echo -e "${COLOR_GREEN}  🎉 Kora Environment Setup Completed Successfully!            ${COLOR_RESET}"
+echo -e "${COLOR_GREEN}  Kora Environment Setup Completed Successfully${COLOR_RESET}"
 echo -e "${COLOR_CYAN}================================================================${COLOR_RESET}"
-echo -e "Installed Version: $(${BIN_TARGET_DIR}/kora version)"
-echo -e "Available Commands: check, types, ast, tokens, codegen, build, run, bench, db, pkg, init, version"
-echo -e "File Extensions: .kora and .kr are now recognized system-wide."
-echo -e "\nRun 'kora help' or 'kora version' in your terminal."
+echo -e "Installed Version: $("${BIN_TARGET_DIR}/kora" --version 2>/dev/null || echo "kora")"
+echo -e "Available Commands: check, run, build, watch, fmt, test, bench, db, pkg, init, doctor, version"
+echo -e "File Extensions: .kora, .kr, and Angular-style .page/.component/.layout/.view templates"
+echo -e "Official Portal: https://www.kora-lang.org/"
+echo -e "\nRun 'kora doctor' or 'kora --help' in your terminal."

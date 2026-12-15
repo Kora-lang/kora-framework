@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Realtime Systems &amp; WebSockets — Kora Documentation</title>
+  <meta name="description" content="kora-realtime architecture: WebSocket lifecycle, topic and room pub/sub broadcasting, presence tracking, IoT telemetry ingestion, CRDT collaboration, and WebRTC signaling.">
+  <meta name="kora-route" content="/realtime-websockets">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="kora-realtime architecture: WebSocket lifecycle, topic and room pub/sub broadcasting, presence tracking, IoT telemetry ingestion, CRDT collaboration, and WebRTC signaling.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Realtime &amp; Streaming</span>
+            <span class="badge badge-emerald">crates/kora-realtime</span>
+            <span class="badge badge-purple">Sections 91&ndash;96</span>
+          </div>
+          <h1>Realtime Systems &amp; WebSockets</h1>
+          <p class="lead">
+            Full-duplex low-latency WebSocket channels, authenticated topic rooms, presence state synchronization, and industrial telemetry ingestion powered by <code>kora-realtime</code>.
+          </p>
+        </div>
+
+        <h2 id="realtime-engine"><span class="section-num">91</span> <code>kora-realtime</code> Bidirectional Socket Architecture</h2>
+        <p>
+          <code>crates/kora-realtime</code> integrates directly with <code>kora-http</code> to upgrade HTTP/1.1 and HTTP/2 connections into multiplexed WebSocket sessions with heartbeat ping/pong timeouts, frame size limits, and graceful disconnect cleanup (see <code>examples/06_realtime_websockets</code>).
+        </p>
+
+        <h2 id="topic-pubsub"><span class="section-num">92</span> Topic &amp; Room Pub/Sub Broadcasting</h2>
+        <p>
+          Group active connections into isolated tenant or feature rooms (e.g., <code>orders:tenant-42</code>, <code>chat:room-general</code>). Domain mutation events are emitted strictly <em>after</em> database transactions commit so subscribers never observe rolled-back state.
+        </p>
+
+        <h2 id="presence-tracking"><span class="section-num">93</span> Channel Presence, Heartbeat Eviction &amp; SSE Replay</h2>
+        <p>
+          <code>RealtimeHub</code> tracks room membership via <code>join_room</code>, <code>heartbeat</code>, <code>leave_room</code>, <code>room_members</code>, and <code>evict_stale_members</code>, enforces topic ACLs through <code>ChannelAuthorizer</code>, and supports gapless Server-Sent Events reconnection with <code>SseReplayBuffer</code> (<code>Last-Event-ID</code>).
+        </p>
+
+        <h2 id="ws-authorization"><span class="section-num">94</span> Authenticated Subscriptions &amp; Tenant Isolation</h2>
+        <p>
+          Every WebSocket handshake and channel subscription validates JWT bearer tokens and tenant ownership rules through <code>kora-auth</code>, preventing cross-tenant channel eavesdropping.
+        </p>
+
+        <h2 id="iot-telemetry"><span class="section-num">95</span> High-Throughput IoT Telemetry &amp; MQTT Bridging</h2>
+        <p>
+          Ingest thousands of sensor frames per second using bounded ingestion queues, ring buffers, and windowed anomaly detection (see <code>examples/14_realtime_iot_telemetry</code>, <code>examples/63_mqtt_industrial_broker</code>, and <code>examples/65_fleet_telematics_geofencing</code>).
+        </p>
+
+        <h2 id="crdt-webrtc"><span class="section-num">96</span> Collaborative CRDTs, Gaming Sync &amp; WebRTC Signaling</h2>
+        <p>
+          Reference implementations in the catalog demonstrate conflict-free replicated data types (<code>examples/91_collaborative_crdt_doc</code>), WebRTC SFU signaling (<code>examples/90_webrtc_signaling_sfu</code>), interactive whiteboards (<code>examples/94_interactive_whiteboard_mesh</code>), and low-latency state sync (<code>examples/95_gaming_state_synchronizer</code>).
+        </p>
+      </div>
+</body>
+</html>

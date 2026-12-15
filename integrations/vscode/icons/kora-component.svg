@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="kora_compGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="6" fill="url(#kora_compGrad)"/>
+  <polygon points="16,6 25,11 16,16 7,11" fill="#FFFFFF"/>
+  <polygon points="7,14 15,18.5 15,26 7,21.5" fill="#FFFFFF" opacity="0.86"/>
+  <polygon points="25,14 17,18.5 17,26 25,21.5" fill="#FFFFFF" opacity="0.68"/>
+</svg>

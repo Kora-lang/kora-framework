@@ -1,0 +1,19 @@
+<section class="card">
+  <h1>Hello, {{username}}</h1>
+  <p>Active role: <strong>{{role}}</strong> &middot; Edge GEO Region: <strong>{{geoCountry}}</strong></p>
+  <label>Edit your name (updates instantly):</label>
+  <input class="input" type="text" @bind="username" placeholder="Type your name..." />
+  <label>Edit your role:</label>
+  <input class="input" type="text" @bind="role" placeholder="Type your role..." />
+</section>
+<section class="card">
+  <h2>Reactive Counter: {{count}}</h2>
+  <div class="row">
+    <button class="btn" @click="increment">+1 Increment</button>
+    <button class="btn-ghost" @click="decrement">-1 Decrement</button>
+    <button class="btn-ghost" @click="reset">Reset</button>
+  </div>
+  @if count > 5 {
+    <p>Threshold reached: count is now greater than 5.</p>
+  }
+</section>

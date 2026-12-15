@@ -1,0 +1,5 @@
+[package]
+name = "reactive_web_ui_views"
+version = "0.1.0"
+edition = "2026"
+description = "Kora Native Reactive Web UI showcase demonstrating *.view.kora, *.page.kora, *.component.kora, and *.layout.kora with instant variable reactivity"

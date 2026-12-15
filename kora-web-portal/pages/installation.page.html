@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Installation &amp; Toolchain Setup — Kora Documentation</title>
+  <meta name="description" content="Complete multi-platform installation guide for Kora on Linux, macOS, Windows, AppImage, Docker, Cargo, and npm, including shell completions and uninstallation.">
+  <meta name="kora-route" content="/installation">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Complete multi-platform installation guide for Kora on Linux, macOS, Windows, AppImage, Docker, Cargo, and npm, including shell completions and uninstallation.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Getting Started</span>
+            <span class="badge badge-emerald">Linux &middot; macOS &middot; Windows &middot; Docker</span>
+            <span class="badge badge-purple">Sections 09&ndash;20</span>
+          </div>
+          <h1>Installation &amp; Toolchain Setup</h1>
+          <p class="lead">
+            Complete engineering instructions for installing, verifying, updating, and cleanly uninstalling the Kora compiler, CLI toolchain, shell completions, MIME associations, and IDE integrations across every major operating system.
+          </p>
+        </div>
+
+        <section aria-label="Smart Operating System Installer" style="margin: 1.5rem 0 2.25rem 0;">
+          <div data-kora-os-installer="full">
+            <div class="border border-[var(--border-strong)] bg-[var(--bg)] p-5 rounded-[2px]">
+              <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink)] mb-3">Quick Download &mdash; Select Your Operating System</div>
+              <div class="code-block" style="margin:0 0 1rem 0;">
+                <div class="code-header">
+                  <div class="code-header-left"><span class="code-lang">bash</span><span class="code-filename">Linux &amp; macOS</span></div>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>curl -fsSL https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.sh | bash
+kora doctor</code></pre>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-linux-x86_64.tar.gz" class="inline-flex items-center h-9 px-4 bg-[var(--accent)] text-white font-mono text-[12px] font-semibold rounded-[2px] hover:no-underline">Linux .tar.gz</a>
+                <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-darwin-arm64.tar.gz" class="inline-flex items-center h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] font-mono text-[12px] rounded-[2px] hover:no-underline">macOS arm64</a>
+                <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-windows-x86_64.zip" class="inline-flex items-center h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] font-mono text-[12px] rounded-[2px] hover:no-underline">Windows .zip</a>
+                <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-vscode-latest.vsix" class="inline-flex items-center h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] font-mono text-[12px] rounded-[2px] hover:no-underline">IDE Extension (.vsix)</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <h2 id="system-prerequisites"><span class="section-num">09</span> System Prerequisites &amp; Supported Platforms</h2>
+        <p>
+          Because Kora compiles source code into native <code>#![forbid(unsafe_code)]</code> Rust binaries optimized by LLVM, the Rust stable toolchain (<code>rustc</code> and <code>cargo</code>) is required for building native targets.
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Architecture</th>
+                <th>Required Toolchain</th>
+                <th>Default Binary Path</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Linux</strong> (Fedora, Ubuntu, Debian, Arch)</td>
+                <td>x86_64, aarch64</td>
+                <td>Rust 1.85+ (Edition 2024), Cargo, C linker (gcc/clang)</td>
+                <td><code>~/.local/bin/kora</code> or <code>/usr/local/bin/kora</code></td>
+              </tr>
+              <tr>
+                <td><strong>macOS</strong> (Apple Silicon &amp; Intel)</td>
+                <td>arm64, x86_64</td>
+                <td>Xcode Command Line Tools, Rust 1.85+</td>
+                <td><code>~/.local/bin/kora</code></td>
+              </tr>
+              <tr>
+                <td><strong>Windows 10 / 11</strong></td>
+                <td>x86_64, arm64</td>
+                <td>PowerShell 5.1+, Rust MSVC or GNU toolchain</td>
+                <td><code>%USERPROFILE%\.kora\bin\kora.exe</code></td>
+              </tr>
+              <tr>
+                <td><strong>Containers / CI</strong></td>
+                <td>linux/amd64, linux/arm64</td>
+                <td>Docker or Podman (zero host dependencies)</td>
+                <td><code>ghcr.io/kora-lang/kora:latest</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="alert alert-note">
+          <div class="alert-title">Installing Rust if Missing</div>
+          If <code>kora check</code> or <code>kora run</code> reports <code>error[E1005]: Rust compiler (cargo) not found</code>, install Rust via the official rustup script: <code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code>.
+        </div>
+
+        <h2 id="install-linux-macos"><span class="section-num">10</span> Automated Installer for Linux &amp; macOS</h2>
+        <p>
+          The official shell installer downloads or builds the release binary, configures your shell <code>PATH</code>, installs Bash/Zsh/Fish completions, registers Linux MIME types for <code>.kora</code> and <code>.kr</code> files, and syncs the VS Code / Antigravity IDE extension automatically.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">bash</span>
+              <span class="code-filename">One-line automated install</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Download and run the official installer from Kora-lang/kora-framework</span>
+curl -fsSL https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.sh | bash
+
+<span class="syn-comment"># Reload your shell configuration (choose your shell)</span>
+source ~/.bashrc    <span class="syn-comment"># Bash</span>
+source ~/.zshrc     <span class="syn-comment"># Zsh</span></code></pre>
+        </div>
+        <p>If you have already cloned the repository locally, run the interactive setup script directly from the repository root:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>./install.sh
+<span class="syn-comment"># Or directly:</span>
+./scripts/setup.sh</code></pre>
+        </div>
+
+        <h2 id="install-windows"><span class="section-num">11</span> Automated Installer for Windows (PowerShell)</h2>
+        <p>
+          On Windows 10 and 11, run the official PowerShell installer. It creates <code>%USERPROFILE%\.kora\bin</code>, updates the User <code>PATH</code> environment variable, registers <code>.kora</code> and <code>.kr</code> file associations, and installs the IDE extension if VS Code is detected.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">powershell</span>
+              <span class="code-filename">PowerShell Terminal</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Automated online installation</span>
+irm https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.ps1 | iex
+
+<span class="syn-comment"># Or from a local git clone in Command Prompt:</span>
+scripts\setup.bat</code></pre>
+        </div>
+        <p>Open a fresh PowerShell or Windows Terminal window after installation so the updated <code>PATH</code> takes effect, then run <code>kora --version</code>.</p>
+
+        <h2 id="install-appimage"><span class="section-num">12</span> Portable Linux AppImage (Zero-Install)</h2>
+        <p>
+          For air-gapped environments, CI runners, or Linux distributions where you prefer a single self-contained binary with zero global installation steps, download the latest AppImage from GitHub Releases.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">bash</span>
+              <span class="code-filename">Portable AppImage</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># 1. Download latest x86_64 AppImage</span>
+curl -LO https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-linux-x86_64.AppImage
+
+<span class="syn-comment"># 2. Grant execution permission</span>
+chmod +x kora-latest-linux-x86_64.AppImage
+
+<span class="syn-comment"># 3. Execute directly or move onto PATH</span>
+./kora-latest-linux-x86_64.AppImage doctor
+mkdir -p ~/.local/bin
+mv kora-latest-linux-x86_64.AppImage ~/.local/bin/kora</code></pre>
+        </div>
+
+        <h2 id="install-docker"><span class="section-num">13</span> Containerized Execution via Docker (GHCR)</h2>
+        <p>
+          Run Kora inside a deterministic, reproducible container image published to GitHub Container Registry. Ideal for CI/CD pipelines, Kubernetes build agents, and sandboxed evaluations.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">bash</span>
+              <span class="code-filename">Docker / Podman</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Pull the official Kora container image</span>
+docker pull ghcr.io/kora-lang/kora:latest
+
+<span class="syn-comment"># Verify environment inside the container</span>
+docker run --rm -it ghcr.io/kora-lang/kora:latest doctor
+
+<span class="syn-comment"># Type-check and run a local project mounted into /workspace</span>
+docker run --rm -it -p 7582:7582 -v "$(pwd):/workspace" -w /workspace \
+  ghcr.io/kora-lang/kora:latest run src/main.kora</code></pre>
+        </div>
+
+        <h2 id="install-cargo-source"><span class="section-num">14</span> Building &amp; Installing from Source with Cargo</h2>
+        <p>
+          Contributor and systems engineers can compile all 33 workspace crates and install the <code>kora</code> CLI directly from the canonical Git repository on <a href="https://github.com/Kora-lang/kora-framework" target="_blank" rel="noopener">GitHub</a>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">bash</span>
+              <span class="code-filename">Build from Source</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># 1. Clone the official Kora-lang repository</span>
+git clone https://github.com/Kora-lang/kora-framework.git
+cd kora-framework
+
+<span class="syn-comment"># 2. Build the release binary for kora-cli</span>
+cargo build --release -p kora-cli
+
+<span class="syn-comment"># 3. Install globally via Cargo or copy to ~/.local/bin</span>
+cargo install --path crates/kora-cli
+<span class="syn-comment"># OR:</span>
+mkdir -p ~/.local/bin &amp;&amp; cp target/release/kora ~/.local/bin/kora
+
+<span class="syn-comment"># 4. Run full Rust workspace test suite</span>
+cargo test --workspace</code></pre>
+        </div>
+
+        <h2 id="install-npm"><span class="section-num">15</span> Node.js &amp; npm Wrapper Package</h2>
+        <p>
+          Teams running polyglot TypeScript/JavaScript monorepos can also invoke Kora through the wrapper package located in <code>packages/npm/</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Link locally from a cloned repository</span>
+cd packages/npm
+npm link
+kora --version</code></pre>
+        </div>
+
+        <h2 id="shell-completions"><span class="section-num">16</span> Shell Auto-Completions (Bash, Zsh &amp; Fish)</h2>
+        <p>
+          Kora ships official completion definitions inside <code>integrations/completions/</code> for Bash, Zsh, and Fish so subcommands, flags, and file paths autocomplete natively in your terminal.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Bash</span>
+mkdir -p ~/.local/share/bash-completion/completions
+cp integrations/completions/kora.bash ~/.local/share/bash-completion/completions/kora
+
+<span class="syn-comment"># Zsh</span>
+mkdir -p ~/.zsh/completion
+cp integrations/completions/_kora ~/.zsh/completion/_kora
+<span class="syn-comment"># Ensure fpath=(~/.zsh/completion $fpath) and autoload -Uz compinit &amp;&amp; compinit are in ~/.zshrc</span>
+
+<span class="syn-comment"># Fish</span>
+mkdir -p ~/.config/fish/completions
+cp integrations/completions/kora.fish ~/.config/fish/completions/kora.fish</code></pre>
+        </div>
+
+        <h2 id="mime-and-ide"><span class="section-num">17</span> Linux MIME Associations &amp; IDE Extension Sync</h2>
+        <p>
+          On Linux desktops, Kora registers the <code>text/x-kora</code> MIME type from <code>integrations/linux/kora.xml</code> so file managers and editors automatically recognize <code>.kora</code> and <code>.kr</code> source files.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Register .kora and .kr MIME definitions on Linux</span>
+mkdir -p ~/.local/share/mime/packages
+cp integrations/linux/kora.xml ~/.local/share/mime/packages/
+update-mime-database ~/.local/share/mime
+
+<span class="syn-comment"># Build and install the Kora VS Code / Antigravity IDE extension locally</span>
+cd integrations/vscode
+python3 ./scripts/package-vsix.py
+python3 ./scripts/install-local.py</code></pre>
+        </div>
+
+        <h2 id="verify-doctor"><span class="section-num">18</span> Verifying Your Installation with <code>kora doctor</code></h2>
+        <p>
+          Run <code>kora doctor</code> immediately after installation to inspect your compiler version, Rust toolchain availability, supported database engines, security runtime, and workspace validity.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">text</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>$ kora doctor
+Kora Environment &amp; Toolchain Diagnostics
+
+  [OK] Kora Toolchain: ready
+  [OK] Rust Toolchain: rustc &amp; cargo available
+  [OK] Database Engines Supported: PostgreSQL, MySQL 8.x, SQLite, Spanner, MongoDB NoSQL, Redis KV
+  [OK] Security Engine: Argon2id, HMAC-SHA256 JWT, Memory-Safe Sandboxing (#![forbid(unsafe_code)])
+  [OK] Realtime Engine: Native WebSocket Pub/Sub &amp; Actor Mailboxes
+  [OK] Project Root: Valid kora.toml detected</code></pre>
+        </div>
+
+        <h2 id="updating-kora"><span class="section-num">19</span> Updating &amp; Cleanly Uninstalling Kora</h2>
+        <p>
+          Keep your local compiler, shell completions, and IDE extension synchronized in a single command, or cleanly remove all installed artifacts whenever needed.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Update globally installed toolchain</span>
+kora update
+<span class="syn-comment"># Or from the repository root:</span>
+./scripts/update.sh
+
+<span class="syn-comment"># Cleanly uninstall on Linux / macOS (removes binary, completions, MIME, IDE extension)</span>
+./scripts/uninstall.sh
+
+<span class="syn-comment"># Cleanly uninstall on Windows (PowerShell)</span>
+Remove-Item -Recurse -Force "$env:USERPROFILE\.kora"</code></pre>
+        </div>
+
+        <h2 id="install-troubleshooting"><span class="section-num">20</span> Installation Troubleshooting &amp; First Project</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Symptom / Error</th>
+                <th>Root Cause</th>
+                <th>Verified Remedy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>kora: command not found</code></td>
+                <td><code>~/.local/bin</code> is not exported in your shell <code>PATH</code></td>
+                <td>Add <code>export PATH="$HOME/.local/bin:$PATH"</code> to <code>~/.bashrc</code> or <code>~/.zshrc</code> and open a new terminal.</td>
+              </tr>
+              <tr>
+                <td><code>error[E1005]: cargo not found</code></td>
+                <td>Rust toolchain not installed or <code>~/.cargo/bin</code> missing from <code>PATH</code></td>
+                <td>Install Rust via <code>rustup.rs</code> and source <code>$HOME/.cargo/env</code>.</td>
+              </tr>
+              <tr>
+                <td>Linker error (<code>cc not found</code>) on Linux</td>
+                <td>System C compiler/linker missing</td>
+                <td>Install <code>build-essential</code> (Debian/Ubuntu) or <code>gcc</code> (Fedora/RHEL).</td>
+              </tr>
+              <tr>
+                <td>Port <code>7582</code> already in use</td>
+                <td>Another Kora server instance is running</td>
+                <td>Stop the previous instance or pass a custom port in <code>app.listen(8080)</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Once <code>kora doctor</code> reports all checks passing, scaffold and launch your first Clean Architecture service:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora create my-service
+cd my-service
+kora g feature products
+kora check src/main.kora
+kora run</code></pre>
+        </div>
+      </div>
+</body>
+</html>

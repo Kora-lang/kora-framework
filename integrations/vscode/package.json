@@ -1,7 +1,7 @@
 {
   "name": "kora-vscode",
   "displayName": "Kora Language Support",
-  "description": "Official syntax highlighting, rich language configuration, snippets, and real-time compiler diagnostics for the Kora programming language and framework.",
+  "description": "Official Kora Language & Full-Stack IDE Extension: syntax highlighting (including reactive *.view.kora, *.page.kora, dynamic [id].page.kora routes, render/style blocks), 29 zero-conflict file icons (Material Icon Theme sync), Clean Code formatting, real-time compiler diagnostics, and AI Engineering Agent.",
   "version": "0.13.0",
   "publisher": "kora-framework",
   "license": "AGPL-3.0-or-later",

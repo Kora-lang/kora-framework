@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Security-Hardened Architecture &amp; Audits — Kora Documentation</title>
+  <meta name="description" content="Enterprise security in Kora: kora-auth Argon2id &amp; HMAC-SHA256 JWT, RBAC &amp; Zero-Trust, #![forbid(unsafe_code)], parser DoS defense, CWE-22, SQLi, XSS, CRLF, and CodeQL hardening.">
+  <meta name="kora-route" content="/security-hardened-architecture">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Enterprise security in Kora: kora-auth Argon2id &amp; HMAC-SHA256 JWT, RBAC &amp; Zero-Trust, #![forbid(unsafe_code)], parser DoS defense, CWE-22, SQLi, XSS, CRLF, and CodeQL hardening.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-rose">Security &amp; Hardening</span>
+            <span class="badge badge-emerald">crates/kora-auth &middot; Zero Unsafe</span>
+            <span class="badge badge-purple">Sections 104&ndash;110</span>
+          </div>
+          <h1>Security-Hardened Architecture &amp; Audits</h1>
+          <p class="lead">
+            Defense-in-depth engineered from the compiler root up to HTTP edge boundaries: memory-safe codegen, OWASP Argon2id password hashing, constant-time JWT verification, and hardened defenses against OWASP Top 10 and CWE threat classes.
+          </p>
+        </div>
+
+        <h2 id="argon2id-hashing"><span class="section-num">104</span> OWASP Argon2id Password Hashing (<code>kora-auth</code>)</h2>
+        <p>
+          <code>crates/kora-auth</code> hashes credentials using memory-hard <strong>Argon2id</strong> with cryptographically secure random per-user salts, resisting GPU and ASIC brute-force cracking (see <code>examples/05_jwt_auth_argon2</code>).
+        </p>
+
+        <h2 id="jwt-constant-time"><span class="section-num">105</span> RFC 7519 HS256 JWT, API Keys, Webhooks &amp; Signed Cookies</h2>
+        <p>
+          <code>kora-auth</code> issues and verifies standards-compliant 3-part Base64URL HS256 JWTs (<code>sign_jwt_hs256</code> / <code>verify_jwt_hs256</code>) in constant time with explicit algorithm pinning (blocking <code>alg: none</code>) and <code>exp</code>/<code>nbf</code>/<code>iss</code> checks, alongside <code>ApiKeyManager</code> for SHA-256 hashed API keys and high-entropy refresh tokens. On the HTTP boundary, <code>kora-http</code> provides <code>WebhookVerifier</code> (HMAC-SHA256 + timestamp replay tolerance), <code>IdempotencyStore</code>, and <code>SignedCookieJar</code>.
+        </p>
+
+        <h2 id="rbac-zero-trust"><span class="section-num">106</span> RBAC, Tenant Isolation &amp; Zero-Trust Policy Enforcement</h2>
+        <p>
+          Backend services remain the sole authoritative enforcement point for roles, ownership boundaries, and prices. Frontend-supplied roles or totals are never trusted. See <code>examples/82_oauth2_oidc_identity_server</code> and <code>examples/83_zero_trust_policy_enforcer</code>.
+        </p>
+
+        <h2 id="memory-safety-no-unsafe"><span class="section-num">107</span> Compile-Time Memory Safety (<code>#![forbid(unsafe_code)]</code>)</h2>
+        <p>
+          Both the Kora workspace (<code>Cargo.toml</code> lints) and every Rust crate emitted by <code>kora-codegen</code> enforce <code>unsafe_code = "forbid"</code>. Buffer overflows, use-after-free, double-free, and data races are eliminated at compile time without runtime garbage collector overhead.
+        </p>
+
+        <h2 id="parser-dos-sqli"><span class="section-num">108</span> Parser DoS Limits &amp; SQL Injection Immunity</h2>
+        <p>
+          <code>kora-parser</code> bounds nesting recursion depth to defeat stack-overflow DoS inputs, while <code>kora-orm</code> requires parameterized queries and strict dialect identifier quoting across PostgreSQL, MySQL, SQLite, and Spanner.
+        </p>
+
+        <h2 id="cwe-defenses"><span class="section-num">109</span> Defenses Against CWE-22, SVG XSS, Decompression Bombs &amp; CRLF</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Vulnerability Class</th>
+                <th>Hardened Defense in Kora</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>CWE-22 Path Traversal</strong></td><td>Canonical path containment checks against workspace/storage root boundaries</td></tr>
+              <tr><td><strong>Decompression Bombs</strong></td><td>Strict byte-cap &amp; pixel-dimension validation prior to image/archive decoding</td></tr>
+              <tr><td><strong>SVG &amp; Client XSS</strong></td><td>Magic-byte content verification, full HTML entity escaping, safe DOM <code>textContent</code></td></tr>
+              <tr><td><strong>SMTP CRLF Injection</strong></td><td>Strips/rejects <code>\r</code> and <code>\n</code> control sequences in email headers</td></tr>
+              <tr><td><strong>URL Substring Bypass</strong></td><td>Strict <code>URL</code> parser hostname matching instead of substring <code>.includes()</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="codeql-ci-audits"><span class="section-num">110</span> Continuous CodeQL Scanning &amp; Compliance Ledgers</h2>
+        <p>
+          The repository enforces automated GitHub CodeQL static analysis, Rust <code>clippy</code> verification, and cryptographic audit trails (see <code>examples/85_secret_management_vault</code>, <code>examples/86_siem_log_ingestion_pipeline</code>, and <code>examples/89_compliance_audit_ledger</code>).
+        </p>
+      </div>
+</body>
+</html>

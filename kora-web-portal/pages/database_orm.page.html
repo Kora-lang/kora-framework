@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Multi-Engine Database &amp; ORM — Kora Documentation</title>
+  <meta name="description" content="kora-orm complete guide: PostgreSQL, MySQL, SQLite, Spanner SQL dialects, parameterized query builder, ACID transactions, schema migrations, MongoDB NoSQL DocumentStore, and Redis KeyValueStore.">
+  <meta name="kora-route" content="/database-orm">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="kora-orm complete guide: PostgreSQL, MySQL, SQLite, Spanner SQL dialects, parameterized query builder, ACID transactions, schema migrations, MongoDB NoSQL DocumentStore, and Redis KeyValueStore.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Persistence Layer</span>
+            <span class="badge badge-emerald">crates/kora-orm</span>
+            <span class="badge badge-purple">Sections 68&ndash;75</span>
+          </div>
+          <h1>Multi-Engine Database &amp; ORM</h1>
+          <p class="lead">
+            <code>kora-orm</code> unifies three storage paradigms under a single compile-time verified interface: Relational SQL (<code>dialect.rs</code>, <code>query.rs</code>, <code>transaction.rs</code>), NoSQL Documents (<code>nosql.rs</code>), and In-Memory Key-Value Caching (<code>kv.rs</code>).
+          </p>
+        </div>
+
+        <h2 id="orm-three-tiers"><span class="section-num">68</span> Unified Three-Tier Persistence Architecture</h2>
+        <div class="cards-grid grid-3">
+          <div class="card">
+            <h3>Tier 1: Relational SQL</h3>
+            <p>PostgreSQL, MySQL 8.x, SQLite, and Spanner with dialect-aware parameterized query generation and ACID transactions.</p>
+          </div>
+          <div class="card">
+            <h3>Tier 2: NoSQL DocumentStore</h3>
+            <p>MongoDB-compatible schema-free collections (<code>@collection</code>), dot-path nested filters, compound indexes, and atomic operators.</p>
+          </div>
+          <div class="card">
+            <h3>Tier 3: Redis KeyValueStore</h3>
+            <p>Sub-millisecond TTL key expiration, atomic counters (<code>incr</code>/<code>decr</code>), hashes, lists, and session caching.</p>
+          </div>
+        </div>
+
+        <h2 id="sql-dialects"><span class="section-num">69</span> Dialect Adaptation &amp; Identifier Escaping</h2>
+        <p>
+          <code>crates/kora-orm/src/dialect.rs</code> automatically adapts parameter bind placeholders and identifier quoting to eliminate dialect lock-in and SQL injection vectors:
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Database Engine</th>
+                <th>Placeholder Syntax</th>
+                <th>Identifier Quoting</th>
+                <th>Example Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>PostgreSQL</strong></td><td><code>$1, $2, $3</code></td><td>Double quotes <code>"users"</code></td><td><code>examples/09_enterprise_clean_architecture</code></td></tr>
+              <tr><td><strong>MySQL 8.x</strong></td><td><code>?, ?, ?</code></td><td>Backticks <code>`users`</code></td><td><code>examples/04_mysql_database_orm</code></td></tr>
+              <tr><td><strong>SQLite</strong></td><td><code>?1, ?2, ?3</code></td><td>Double quotes <code>"users"</code></td><td>Embedded unit &amp; local integration suites</td></tr>
+              <tr><td><strong>Cloud Spanner</strong></td><td><code>@p1, @p2</code></td><td>Backticks <code>`users`</code></td><td>Multi-region strongly consistent clusters</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="entity-models"><span class="section-num">70</span> Declaring Relational Entities (<code>@table</code> &amp; <code>@id</code>)</h2>
+        <p>
+          Database table entities are isolated inside <code>entities/</code> and never mixed with HTTP transport DTOs in <code>models/</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">kora</span>
+              <span class="code-filename">entities/order.entity.kora</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-decorator">@table</span>(<span class="syn-str">"orders"</span>)
+<span class="syn-kw">pub</span> <span class="syn-kw">model</span> <span class="syn-type">OrderEntity</span> {
+    <span class="syn-decorator">@id</span>
+    <span class="syn-decorator">@unique</span>
+    id: <span class="syn-type">Int64</span>
+
+    <span class="syn-decorator">@index</span>
+    <span class="syn-decorator">@required</span>
+    customerId: <span class="syn-type">Int64</span>
+
+    <span class="syn-decorator">@min</span>(<span class="syn-num">0</span>)
+    totalCents: <span class="syn-type">Int64</span>
+
+    <span class="syn-decorator">@default</span>(<span class="syn-str">"pending"</span>)
+    status: <span class="syn-type">String</span>
+}</code></pre>
+        </div>
+
+        <h2 id="parameterized-query-builder"><span class="section-num">71</span> 100% Parameterized Query Builder, Real SQLx Pools &amp; Cursor Pagination</h2>
+        <p>
+          <code>crates/kora-orm/src/query.rs</code> enforces parameterized value binding for every <code>WHERE</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, and <code>LIMIT/OFFSET</code> clause. <code>Database</code> provides real SQLx pools via <code>connect_postgres</code> (<code>PgPool</code>), <code>connect_mysql</code> (<code>MySqlPool</code>), and <code>connect_sqlite_file</code> (WAL mode + foreign keys), alongside <code>run_sqlite_migrations</code> (<code>_kora_migrations</code> with SHA-256 checksum drift detection) and constant-time keyset <code>CursorPage&lt;T&gt;</code> pagination.
+        </p>
+
+        <h2 id="acid-transactions"><span class="section-num">72</span> ACID Transactions, Savepoints &amp; Rollback Safety</h2>
+        <p>
+          Financial transfers, inventory reservations, and invoice creations execute inside atomic transactions managed by <code>crates/kora-orm/src/transaction.rs</code>. Any error or early return triggers an automatic rollback so partial writes never persist.
+        </p>
+
+        <h2 id="migrations-cli"><span class="section-num">73</span> Schema Auto-Sync, Migrations &amp; Seeders (<code>kora db</code>)</h2>
+        <p>
+          Manage relational schema evolution directly from the CLI using <code>crates/kora-orm/src/migration.rs</code>:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora db migrate     <span class="syn-comment"># Execute pending SQL migrations in order</span>
+kora db sync        <span class="syn-comment"># Auto-synchronize schema with @table entity definitions</span>
+kora db seed        <span class="syn-comment"># Run deterministic seeders for dev/staging</span>
+kora db truncate    <span class="syn-comment"># Safely clear table rows for test teardown</span>
+kora db refresh     <span class="syn-comment"># Reset schema and re-run migrations + seeds</span></code></pre>
+        </div>
+
+        <h2 id="nosql-document-store"><span class="section-num">74</span> NoSQL Document Store (MongoDB-Compatible <code>@collection</code>)</h2>
+        <p>
+          <code>crates/kora-orm/src/nosql.rs</code> provides a native document engine supporting schema-free JSON/BSON documents, dot-path nested field queries (<code>user.profile.country</code>), atomic update operators (<code>$set</code>, <code>$inc</code>), compound unique indexes, and bulk pruning (see <code>examples/22_nosql_document_store</code>).
+        </p>
+
+        <h2 id="redis-kv-store"><span class="section-num">75</span> In-Memory Key-Value &amp; Caching Tier (Redis-Compatible)</h2>
+        <p>
+          <code>crates/kora-orm/src/kv.rs</code> delivers thread-safe key-value storage with millisecond TTL expiration, atomic rate-limit counters (<code>incr</code>, <code>decr</code>), structured hash maps (<code>hset</code>, <code>hget</code>), and queues (<code>lpush</code>, <code>rpop</code>) (see <code>examples/21_caching_and_kv_store</code>).
+        </p>
+      </div>
+</body>
+</html>

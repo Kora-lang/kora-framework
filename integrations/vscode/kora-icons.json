@@ -75,6 +75,18 @@
     },
     "_kora_module": {
       "iconPath": "./icons/kora-module.svg"
+    },
+    "_kora_view": {
+      "iconPath": "./icons/kora-view.svg"
+    },
+    "_kora_page": {
+      "iconPath": "./icons/kora-page.svg"
+    },
+    "_kora_component": {
+      "iconPath": "./icons/kora-component.svg"
+    },
+    "_kora_layout": {
+      "iconPath": "./icons/kora-layout.svg"
     }
   },
   "file": "_default_file",
@@ -97,7 +109,11 @@
     "validators": "_kora_validator",
     "events": "_kora_event",
     "tests": "_kora_test",
-    "seeders": "_kora_seeder"
+    "seeders": "_kora_seeder",
+    "views": "_kora_view",
+    "pages": "_kora_page",
+    "components": "_kora_component",
+    "layouts": "_kora_layout"
   },
   "folderNamesExpanded": {
     "controllers": "_kora_controller",
@@ -114,7 +130,11 @@
     "validators": "_kora_validator",
     "events": "_kora_event",
     "tests": "_kora_test",
-    "seeders": "_kora_seeder"
+    "seeders": "_kora_seeder",
+    "views": "_kora_view",
+    "pages": "_kora_page",
+    "components": "_kora_component",
+    "layouts": "_kora_layout"
   },
   "fileExtensions": {
     "kora": "_kora_file",
@@ -165,6 +185,21 @@
     "spec.kr": "_kora_test",
     "module.kora": "_kora_module",
     "module.kr": "_kora_module",
+    "view.kora": "_kora_view",
+    "view.kr": "_kora_view",
+    "view.html": "_kora_view",
+    "page.kora": "_kora_page",
+    "page.kr": "_kora_page",
+    "page.html": "_kora_page",
+    "component.kora": "_kora_component",
+    "component.kr": "_kora_component",
+    "component.html": "_kora_component",
+    "ui.kora": "_kora_component",
+    "ui.kr": "_kora_component",
+    "ui.html": "_kora_component",
+    "layout.kora": "_kora_layout",
+    "layout.kr": "_kora_layout",
+    "layout.html": "_kora_layout",
     "rs": "_rust_file",
     "json": "_json_file",
     "md": "_md_file",

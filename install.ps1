@@ -1,16 +1,21 @@
-﻿# ==============================================================================
+# ==============================================================================
 # Kora Programming Language & Framework — Windows PowerShell Automated Installer
+# Official Repo: https://github.com/Kora-lang/kora-framework
+# Official Site: https://www.kora-lang.org/
+#
 # Usage:
-#   irm https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.ps1 | iex
 # ==============================================================================
 
 $ErrorActionPreference = "Stop"
 
-$KoraRepo = "Hwai-technology/kora-framework"
+$KoraRepo = "Kora-lang/kora-framework"
+$ReleasesBase = "https://github.com/$KoraRepo/releases/latest/download"
 $InstallDir = "$env:USERPROFILE\.kora\bin"
+$ExtId = "kora-framework.kora-vscode"
 
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "  ⚡ Kora Language & Framework — Windows Setup & Installer     " -ForegroundColor Cyan
+Write-Host "  Kora Language & Framework — Windows Setup & Installer" -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 
 # 1. Create Installation Directory
@@ -20,7 +25,7 @@ if (!(Test-Path -Path $InstallDir)) {
 
 $KoraExe = Join-Path $InstallDir "kora.exe"
 
-# 2. Check Architecture
+# 2. Detect Architecture (Windows release publishes x86_64 which runs natively on x64 and via emulation on ARM64)
 $Arch = "x86_64"
 if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") {
     $Arch = "arm64"
@@ -28,9 +33,9 @@ if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") {
 
 Write-Host "`n[1/4] Fetching Kora release for Windows ($Arch)..." -ForegroundColor Blue
 
-$ZipName = "kora-windows-$Arch.zip"
-$DownloadUrl = "https://github.com/$KoraRepo/releases/latest/download/$ZipName"
-$FallbackExeUrl = "https://github.com/$KoraRepo/releases/latest/download/kora.exe"
+$ZipName = "kora-latest-windows-x86_64.zip"
+$DownloadUrl = "$ReleasesBase/$ZipName"
+$FallbackExeUrl = "$ReleasesBase/kora.exe"
 $TempZip = Join-Path $env:TEMP $ZipName
 
 $Downloaded = $false
@@ -41,14 +46,18 @@ try {
     Invoke-WebRequest -Uri $DownloadUrl -OutFile $TempZip -UseBasicParsing
     Expand-Archive -Path $TempZip -DestinationPath $InstallDir -Force
     Remove-Item $TempZip -Force -ErrorAction SilentlyContinue
-    $Downloaded = $true
+    if (Test-Path -Path $KoraExe) {
+        $Downloaded = $true
+    }
 } catch {
-    Write-Host "  Zip asset not found, attempting direct binary download..." -ForegroundColor Yellow
+    Write-Host "  Release zip unavailable, attempting direct kora.exe download..." -ForegroundColor Yellow
     try {
         Invoke-WebRequest -Uri $FallbackExeUrl -OutFile $KoraExe -UseBasicParsing
-        $Downloaded = $true
+        if (Test-Path -Path $KoraExe) {
+            $Downloaded = $true
+        }
     } catch {
-        Write-Host "  Release asset download failed." -ForegroundColor Red
+        Write-Host "  Direct release asset download failed." -ForegroundColor Yellow
     }
 }
 
@@ -59,19 +68,19 @@ if (!(Get-Command cargo -ErrorAction SilentlyContinue)) {
     }
 }
 
-# If precompiled binary is not available, check if cargo is present to compile from source
+# If precompiled binary is not available, build from local checkout or git clone via Cargo
 if (!$Downloaded -or !(Test-Path -Path $KoraExe)) {
-    # Check if run from a local repository clone
-    $LocalCargoToml = Join-Path $PSScriptRoot "Cargo.toml"
-    $LocalCliToml = Join-Path $PSScriptRoot "crates\kora-cli\Cargo.toml"
     $BuildDir = $null
-
-    if ((Test-Path $LocalCargoToml) -and (Test-Path $LocalCliToml)) {
-        $BuildDir = $PSScriptRoot
+    if ($PSScriptRoot) {
+        $LocalCargoToml = Join-Path $PSScriptRoot "Cargo.toml"
+        $LocalCliToml = Join-Path $PSScriptRoot "crates\kora-cli\Cargo.toml"
+        if ((Test-Path $LocalCargoToml) -and (Test-Path $LocalCliToml)) {
+            $BuildDir = $PSScriptRoot
+        }
     }
 
     if (!(Get-Command cargo -ErrorAction SilentlyContinue)) {
-        Write-Host "  ⚠️ Cargo is not installed. Attempting to install Rust via winget / rustup..." -ForegroundColor Yellow
+        Write-Host "  Cargo is not installed. Attempting to install Rust via winget / rustup..." -ForegroundColor Yellow
         try {
             if (Get-Command winget -ErrorAction SilentlyContinue) {
                 Write-Host "  Installing Rustup via winget..." -ForegroundColor Cyan
@@ -91,7 +100,7 @@ if (!$Downloaded -or !(Test-Path -Path $KoraExe)) {
     }
 
     if (Get-Command cargo -ErrorAction SilentlyContinue) {
-        Write-Host "  Building from source via Cargo..." -ForegroundColor Yellow
+        Write-Host "  Building Kora from source via Cargo..." -ForegroundColor Yellow
         if ($BuildDir) {
             Push-Location $BuildDir
             cargo build --release -p kora-cli
@@ -113,49 +122,59 @@ if (!$Downloaded -or !(Test-Path -Path $KoraExe)) {
     }
 }
 
-Write-Host "✓ Kora executable installed at: $KoraExe" -ForegroundColor Green
+Write-Host "OK: Kora executable installed at: $KoraExe" -ForegroundColor Green
 
 # 3. Configure PATH in User Environment
-Write-Host "`n[2/4] Configuring Environment PATH..." -ForegroundColor Blue
+Write-Host "`n[2/4] Configuring User Environment PATH..." -ForegroundColor Blue
 $UserPath = [Environment]::GetEnvironmentVariable("Path", [EnvironmentVariableTarget]::User)
+if (-not $UserPath) { $UserPath = "" }
 if ($UserPath -notlike "*$InstallDir*") {
-    $NewPath = "$InstallDir;$UserPath"
+    $NewPath = if ($UserPath) { "$InstallDir;$UserPath" } else { $InstallDir }
     [Environment]::SetEnvironmentVariable("Path", $NewPath, [EnvironmentVariableTarget]::User)
     $env:Path = "$InstallDir;$env:Path"
-    Write-Host "✓ Added $InstallDir to User PATH." -ForegroundColor Green
+    Write-Host "OK: Added $InstallDir to User PATH." -ForegroundColor Green
 } else {
-    Write-Host "✓ $InstallDir is already in User PATH." -ForegroundColor Green
+    Write-Host "OK: $InstallDir is already in User PATH." -ForegroundColor Green
 }
 
-# 4. Register File Association for .kora and .kr in Windows Registry
-Write-Host "`n[3/4] Registering .kora and .kr File Associations..." -ForegroundColor Blue
+# 4. Register File Association for .kora and .kr in Windows Registry (best-effort)
+Write-Host "`n[3/4] Registering .kora and .kr file associations..." -ForegroundColor Blue
 try {
     cmd.exe /c "assoc .kora=KoraSourceFile >nul 2>&1"
     cmd.exe /c "assoc .kr=KoraSourceFile >nul 2>&1"
     cmd.exe /c "ftype KoraSourceFile=`"$KoraExe`" `"%1`" %* >nul 2>&1"
-    Write-Host "✓ Registered .kora & .kr file extensions system-wide." -ForegroundColor Green
+    Write-Host "OK: Registered .kora & .kr file extensions." -ForegroundColor Green
 } catch {
-    Write-Host "ℹ️  Could not set file associations (non-elevated). Skipping." -ForegroundColor Gray
+    Write-Host "Info: Skipping system file association (non-elevated terminal)." -ForegroundColor Gray
 }
 
-# 5. Install & Synchronize VS Code, Cursor & Editor Tooling
-Write-Host "`n[4/4] Installing & Synchronizing VS Code, Cursor & Editor Extensions..." -ForegroundColor Blue
+# 5. Install & Synchronize VS Code, Cursor, Windsurf & Antigravity Extension
+# Note: Material Icon Theme compatibility is handled cleanly inside `kora-icon-sync.js`
+# via VS Code User Settings — never mutating third-party extension directories.
+Write-Host "`n[4/4] Installing Kora IDE Extension ($ExtId)..." -ForegroundColor Blue
 
-$EditorClis = @("code", "code-insiders", "cursor", "codium", "windsurf")
-$VsixPath = "$env:TEMP\kora-vscode-0.1.0.vsix"
-$LocalVsix = "$PSScriptRoot\integrations\vscode\kora-vscode-0.1.0.vsix"
+$EditorClis = @("code", "code-insiders", "cursor", "codium", "windsurf", "antigravity")
+$VsixPath = Join-Path $env:TEMP "kora-vscode-latest.vsix"
 
-# 5.1 Locate or download VSIX package
-if (Test-Path $LocalVsix) {
+# Locate local VSIX if running from repo, otherwise download official release VSIX
+$LocalVsix = $null
+if ($PSScriptRoot) {
+    $LocalVsixCandidates = Get-ChildItem -Path (Join-Path $PSScriptRoot "integrations\vscode") -Filter "kora-vscode-*.vsix" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending
+    if ($LocalVsixCandidates -and $LocalVsixCandidates.Count -gt 0) {
+        $LocalVsix = $LocalVsixCandidates[0].FullName
+    }
+}
+
+if ($LocalVsix -and (Test-Path $LocalVsix)) {
     $VsixPath = $LocalVsix
 } else {
     try {
-        $VsixUrl = "https://github.com/$KoraRepo/releases/latest/download/kora-vscode-latest.vsix"
+        $VsixUrl = "$ReleasesBase/kora-vscode-latest.vsix"
         Invoke-WebRequest -Uri $VsixUrl -OutFile $VsixPath -UseBasicParsing -ErrorAction SilentlyContinue
     } catch {}
 }
 
-# 5.2 Execute extension installation via editor CLI commands
+# 5.1 Install via editor CLI commands
 foreach ($cli in $EditorClis) {
     $cmd = Get-Command $cli -ErrorAction SilentlyContinue
     if ($cmd) {
@@ -163,72 +182,59 @@ foreach ($cli in $EditorClis) {
             Write-Host "  Found $cli CLI. Installing Kora extension..." -ForegroundColor Cyan
             if (Test-Path $VsixPath) {
                 & $cli --install-extension "$VsixPath" --force | Out-Null
-                Write-Host "✓ Extension installed in $cli via command-line." -ForegroundColor Green
+                Write-Host "OK: Extension installed in $cli via VSIX." -ForegroundColor Green
             } else {
-                & $cli --install-extension "kora-lang.kora-vscode" --force 2>$null | Out-Null
-                Write-Host "✓ Extension installed in $cli via marketplace command." -ForegroundColor Green
+                & $cli --install-extension "$ExtId" --force 2>$null | Out-Null
+                Write-Host "OK: Extension installed in $cli via Marketplace." -ForegroundColor Green
             }
         } catch {
-            Write-Host "ℹ️  Could not complete CLI extension install for $cli. Proceeding with file sync." -ForegroundColor Gray
+            Write-Host "Info: CLI install for $cli skipped; using VSIX directory sync fallback." -ForegroundColor Gray
         }
     }
 }
 
-# 5.3 Direct Directory Sync fallback for VS Code, Cursor, and Antigravity IDE
-$TargetExtDirs = @(
-    "$env:USERPROFILE\.vscode\extensions\kora-vscode",
-    "$env:USERPROFILE\.vscode-insiders\extensions\kora-vscode",
-    "$env:USERPROFILE\.cursor\extensions\kora-vscode",
-    "$env:USERPROFILE\.antigravity-ide\extensions\kora-lang.kora-vscode-0.1.0"
-)
-
-foreach ($VsCodeExtDir in $TargetExtDirs) {
+# 5.2 Extract VSIX cleanly into existing IDE extension directories
+if (Test-Path $VsixPath) {
+    $TempVsixZip = Join-Path $env:TEMP "kora-vscode-latest-extract.zip"
+    $TempVsixDir = Join-Path $env:TEMP "kora-vscode-latest-unpacked"
     try {
-        $ParentDir = Split-Path $VsCodeExtDir -Parent
-        if ((Test-Path $ParentDir) -or ($VsCodeExtDir -like "*\.vscode\*")) {
-            New-Item -ItemType Directory -Path "$VsCodeExtDir\client" -Force | Out-Null
-            New-Item -ItemType Directory -Path "$VsCodeExtDir\syntaxes" -Force | Out-Null
-            New-Item -ItemType Directory -Path "$VsCodeExtDir\snippets" -Force | Out-Null
-
-            if (Test-Path "$PSScriptRoot\integrations\vscode") {
-                Copy-Item "$PSScriptRoot\integrations\vscode\package.json" "$VsCodeExtDir\package.json" -Force -ErrorAction SilentlyContinue
-                Copy-Item "$PSScriptRoot\integrations\vscode\language-configuration.json" "$VsCodeExtDir\language-configuration.json" -Force -ErrorAction SilentlyContinue
-                Copy-Item "$PSScriptRoot\integrations\vscode\client\extension.js" "$VsCodeExtDir\client\extension.js" -Force -ErrorAction SilentlyContinue
-                Copy-Item "$PSScriptRoot\integrations\vscode\syntaxes\kora.tmLanguage.json" "$VsCodeExtDir\syntaxes\kora.tmLanguage.json" -Force -ErrorAction SilentlyContinue
-                Copy-Item "$PSScriptRoot\integrations\vscode\snippets\kora.snippets.json" "$VsCodeExtDir\snippets\kora.snippets.json" -Force -ErrorAction SilentlyContinue
-            } else {
-                $BaseRaw = "https://raw.githubusercontent.com/$KoraRepo/main/integrations/vscode"
-                Invoke-WebRequest -Uri "$BaseRaw/package.json" -OutFile "$VsCodeExtDir\package.json" -UseBasicParsing -ErrorAction SilentlyContinue
-                Invoke-WebRequest -Uri "$BaseRaw/language-configuration.json" -OutFile "$VsCodeExtDir\language-configuration.json" -UseBasicParsing -ErrorAction SilentlyContinue
-                Invoke-WebRequest -Uri "$BaseRaw/client/extension.js" -OutFile "$VsCodeExtDir\client\extension.js" -UseBasicParsing -ErrorAction SilentlyContinue
-                Invoke-WebRequest -Uri "$BaseRaw/syntaxes/kora.tmLanguage.json" -OutFile "$VsCodeExtDir\syntaxes\kora.tmLanguage.json" -UseBasicParsing -ErrorAction SilentlyContinue
-                Invoke-WebRequest -Uri "$BaseRaw/snippets/kora.snippets.json" -OutFile "$VsCodeExtDir\snippets\kora.snippets.json" -UseBasicParsing -ErrorAction SilentlyContinue
+        Copy-Item $VsixPath $TempVsixZip -Force
+        if (Test-Path $TempVsixDir) { Remove-Item $TempVsixDir -Recurse -Force }
+        Expand-Archive -Path $TempVsixZip -DestinationPath $TempVsixDir -Force
+        $UnpackedExt = Join-Path $TempVsixDir "extension"
+        if (Test-Path $UnpackedExt) {
+            $PkgJson = Get-Content (Join-Path $UnpackedExt "package.json") -Raw | ConvertFrom-Json
+            $ExtVersion = if ($PkgJson.version) { $PkgJson.version } else { "0.13.0" }
+            $ExtRoots = @(
+                "$env:USERPROFILE\.vscode\extensions",
+                "$env:USERPROFILE\.vscode-insiders\extensions",
+                "$env:USERPROFILE\.cursor\extensions",
+                "$env:USERPROFILE\.windsurf\extensions",
+                "$env:USERPROFILE\.antigravity\extensions",
+                "$env:USERPROFILE\.antigravity-ide\extensions"
+            )
+            foreach ($Root in $ExtRoots) {
+                if (Test-Path $Root) {
+                    Get-ChildItem -Path $Root -Directory -Filter "kora-lang.kora-vscode*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+                    $Dest = Join-Path $Root "$ExtId-$ExtVersion"
+                    if (Test-Path $Dest) { Remove-Item $Dest -Recurse -Force -ErrorAction SilentlyContinue }
+                    Copy-Item -Path $UnpackedExt -Destination $Dest -Recurse -Force
+                }
             }
-            Write-Host "✓ Extension files synced to $VsCodeExtDir." -ForegroundColor Green
+            Write-Host "OK: Extension synchronized across detected IDE profiles." -ForegroundColor Green
         }
     } catch {
-        Write-Host "ℹ️  Skipped editor extension auto-sync for $VsCodeExtDir." -ForegroundColor Gray
-    }
-}
-
-# 5.4 Seamless Material Icon Theme Integration
-$LocalKoraSvg = "$PSScriptRoot\integrations\vscode\icons\kora-file.svg"
-if (Test-Path $LocalKoraSvg) {
-    Get-ChildItem -Path "$env:USERPROFILE" -Filter "pkief.material-icon-theme*" -Recurse -Depth 5 -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-        $MatIconDir = Join-Path $_.FullName "icons"
-        if (Test-Path $MatIconDir) {
-            Copy-Item $LocalKoraSvg (Join-Path $MatIconDir "kora.svg") -Force -ErrorAction SilentlyContinue
-            Write-Host "✓ Seamlessly integrated Kora icons into Material Icon Theme ($($_.Name))." -ForegroundColor Green
-        }
+        Write-Host "Info: Skipped direct VSIX directory extraction." -ForegroundColor Gray
+    } finally {
+        Remove-Item $TempVsixZip -Force -ErrorAction SilentlyContinue
+        Remove-Item $TempVsixDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 
 Write-Host "`n================================================================" -ForegroundColor Cyan
-Write-Host "  🎉 Kora Environment Successfully Installed on Windows!       " -ForegroundColor Green
+Write-Host "  Kora Environment Successfully Installed on Windows" -ForegroundColor Green
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "Run the following command to verify:" -ForegroundColor Yellow
+Write-Host "Open a new terminal and run:" -ForegroundColor Yellow
 Write-Host "  kora --version" -ForegroundColor Cyan
 Write-Host "  kora doctor" -ForegroundColor Cyan
-Write-Host "`nTo start a new project:" -ForegroundColor Yellow
-Write-Host "  kora init my-api" -ForegroundColor Cyan
-
+Write-Host "`nOfficial Portal: https://www.kora-lang.org/" -ForegroundColor Gray

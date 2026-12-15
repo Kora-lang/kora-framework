@@ -1,0 +1,26 @@
+// Live Reactive Dashboard Logic (paired automatically with dashboard.view.html)
+@route("/")
+@title("Kora Live Reactive Dashboard")
+@layout("AppLayout")
+@description("Interactive reactive dashboard with two-way @bind, live counter, and edge GEO detection.")
+@geo("GLOBAL")
+@llm("Interactive Kora reactive dashboard showcasing state, @bind, @click, @if, and live edge GEO headers.")
+@schema("WebApplication")
+@sitemap("daily, 1.0")
+view DashboardView {
+    live state count: Int = 0
+    state username: String = "Ahmet"
+    state role: String = "Backend Architect"
+
+    fn increment() {
+        count = count + 1
+    }
+
+    fn decrement() {
+        count = count - 1
+    }
+
+    fn reset() {
+        count = 0
+    }
+}

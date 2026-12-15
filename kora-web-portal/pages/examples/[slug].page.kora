@@ -1,0 +1,10 @@
+// Dynamic Example Inspector Route (paired automatically with [slug].page.html)
+@title("Example {{slug}} — Kora Documentation")
+@layout("PortalLayout")
+@description("Inspect and scaffold official Kora example {{slug}} via kora example init {{slug}}")
+@geo("GLOBAL")
+@llm("Dynamic reference inspector for Kora example project {{slug}}.")
+@schema("TechArticle")
+page ExampleDetailPage {
+    state notes: String = "Run this Kora example locally with `kora example init`."
+}

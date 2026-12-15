@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Microservices, Event Bus &amp; Distributed Systems — Kora Documentation</title>
+  <meta name="description" content="Distributed backend architecture in Kora: Modular monoliths, API Gateway &amp; WAF, domain event bus, Transactional Outbox, SAGA pattern, Raft consensus, and Kubernetes deployment.">
+  <meta name="kora-route" content="/microservices-events">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Distributed backend architecture in Kora: Modular monoliths, API Gateway &amp; WAF, domain event bus, Transactional Outbox, SAGA pattern, Raft consensus, and Kubernetes deployment.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Distributed Systems</span>
+            <span class="badge badge-emerald">Event-Driven &amp; SAGA</span>
+            <span class="badge badge-purple">Sections 97&ndash;103</span>
+          </div>
+          <h1>Microservices, Event Bus &amp; Distributed Systems</h1>
+          <p class="lead">
+            Architectural blueprints for scaling Kora from clean modular monoliths to fault-tolerant distributed microservices with transactional outboxes, compensating SAGAs, Raft consensus, and Kubernetes orchestration.
+          </p>
+        </div>
+
+        <h2 id="modular-monolith"><span class="section-num">97</span> Modular Monolith &amp; Bounded Contexts</h2>
+        <p>
+          Start with a single compiled binary organized by isolated feature contexts (<code>catalog</code>, <code>billing</code>, <code>fulfillment</code>) communicating solely via typed interfaces and domain events (see <code>examples/13_modular_monolith_ecommerce</code>). Extracting a module into a standalone microservice later requires changing only the transport adapter.
+        </p>
+
+        <h2 id="api-gateway-waf"><span class="section-num">98</span> Edge API Gateway, Service Mesh &amp; WAF</h2>
+        <p>
+          Terminate TLS, enforce JWT verification, inspect request signatures, apply per-tenant rate limits, and route traffic across upstream clusters using native Kora gateways (see <code>examples/45_service_mesh_proxy</code> and <code>examples/49_api_gateway_waf</code>).
+        </p>
+
+        <h2 id="domain-event-bus"><span class="section-num">99</span> Priority Job Queues, Cron Schedules &amp; Cloud Event Bus (<code>kora-queue</code>)</h2>
+        <p>
+          <code>kora-queue</code> provides priority queues (<code>JobPriority</code>), delayed <code>run_at_ms</code> scheduling, exponential backoff retries, deduplication keys, visibility-timeout reclamation, cancellation, <code>replay_dead_letter</code>, and a 5-field <code>CronSchedule</code> parser/matcher alongside event-driven outbox pipelines (see <code>examples/12_microservice_event_driven</code> and <code>examples/47_cloud_event_bus</code>).
+        </p>
+
+        <h2 id="transactional-outbox"><span class="section-num">100</span> Transactional Outbox Pattern</h2>
+        <p>
+          Eliminate dual-write failures between your database and message broker by persisting both the domain mutation and the outbox event row inside the same ACID transaction. A background relay worker publishes committed outbox rows with at-least-once delivery guarantees.
+        </p>
+
+        <h2 id="distributed-saga"><span class="section-num">101</span> Distributed SAGA &amp; Compensating Transactions</h2>
+        <p>
+          Coordinate multi-service workflows (Reserve Inventory &rarr; Charge Payment &rarr; Dispatch Shipment) via deterministic state machines where any downstream failure automatically executes idempotent compensating rollbacks (see <code>examples/26_payment_gateway_orchestrator</code> and <code>examples/55_order_fulfillment_pipeline</code>).
+        </p>
+
+        <h2 id="raft-consensus-locks"><span class="section-num">102</span> Raft Consensus, Distributed KV &amp; Lock Managers</h2>
+        <p>
+          Kora's zero-GC predictable timing enables infrastructure-grade consensus protocols, replicated key-value clusters, and fencing-token distributed locks (see <code>examples/43_raft_distributed_consensus</code>, <code>examples/44_distributed_kv_store</code>, and <code>examples/51_distributed_lock_manager</code>).
+        </p>
+
+        <h2 id="kubernetes-deployment"><span class="section-num">103</span> Containerization, Health Probes &amp; Kubernetes Rollouts</h2>
+        <p>
+          Because Kora compiles to small, self-contained native binaries with sub-10ms cold start times and minimal RSS memory footprints, Kora containers run cleanly on distroless or Alpine images with built-in <code>/health</code> liveness/readiness endpoints and graceful SIGTERM draining.
+        </p>
+      </div>
+</body>
+</html>

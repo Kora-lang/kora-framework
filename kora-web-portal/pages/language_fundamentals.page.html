@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Language Fundamentals &amp; Type System — Kora Documentation</title>
+  <meta name="description" content="Kora lexical grammar, variables, exact numeric widths, Hindley-Milner type inference, Single-Null semantics, string interpolation, and operators.">
+  <meta name="kora-route" content="/language-fundamentals">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Kora lexical grammar, variables, exact numeric widths, Hindley-Milner type inference, Single-Null semantics, string interpolation, and operators.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-purple">Language Specification</span>
+            <span class="badge badge-blue">Hindley-Milner Static Typing</span>
+            <span class="badge badge-emerald">Sections 21&ndash;28</span>
+          </div>
+          <h1>Language Fundamentals &amp; Type System</h1>
+          <p class="lead">
+            A deep specification of Kora's lexical grammar, immutable-by-default bindings, exact numeric bit-widths, automatic bidirectional type inference, strict Single-Null semantics, and expression operators.
+          </p>
+        </div>
+
+        <h2 id="lexical-structure"><span class="section-num">21</span> Lexical Structure, File Extensions &amp; Comments</h2>
+        <p>
+          Kora source files use the <code>.kora</code> (standard) or <code>.kr</code> (short) extension and must be UTF-8 encoded. Semicolons are optional across line boundaries; the parser uses newline-aware statement termination while permitting explicit semicolons when placing multiple statements on a single line.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment">// Single-line comment</span>
+<span class="syn-comment">/* Multi-line block comment
+   spanning multiple lines */</span>
+
+<span class="syn-comment">// Identifiers follow camelCase for variables/functions and PascalCase for types</span>
+<span class="syn-kw">let</span> maxRetries = <span class="syn-num">3</span>
+<span class="syn-kw">let</span> apiVersion = <span class="syn-str">"v1"</span></code></pre>
+        </div>
+
+        <h2 id="variables-mutability"><span class="section-num">22</span> Variables, Immutability (<code>let</code> vs <code>var</code>) &amp; Scoping</h2>
+        <p>
+          Kora encourages immutable bindings by default via <code>let</code>. Reassigning a <code>let</code> binding is rejected at compile time. Mutable state must be declared explicitly with <code>var</code> so ownership analysis (<code>kora-ownership</code>) can track mutation boundaries safely.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> serviceName = <span class="syn-str">"billing-engine"</span>    <span class="syn-comment">// Immutable String (inferred)</span>
+<span class="syn-kw">let</span> port: <span class="syn-type">Int</span> = <span class="syn-num">7582</span>                 <span class="syn-comment">// Explicit type annotation</span>
+
+<span class="syn-kw">var</span> activeConnections = <span class="syn-num">0</span>            <span class="syn-comment">// Mutable Int</span>
+activeConnections += <span class="syn-num">1</span>               <span class="syn-comment">// Allowed because declared with var</span></code></pre>
+        </div>
+
+        <h2 id="primitive-types"><span class="section-num">23</span> Primitive Types &amp; Exact Numeric Widths</h2>
+        <p>
+          Kora exposes both ergonomic default primitives and exact machine-width numeric types for financial, cryptographic, protocol, and systems workloads.
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Kora Type</th>
+                <th>Rust Lowered Type</th>
+                <th>Category</th>
+                <th>Primary Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Int</code> / <code>Int64</code></td><td><code>i64</code></td><td>Signed Integer</td><td>Default 64-bit integers, timestamps, counters</td></tr>
+              <tr><td><code>Int8</code>, <code>Int16</code>, <code>Int32</code></td><td><code>i8</code>, <code>i16</code>, <code>i32</code></td><td>Fixed Signed</td><td>Binary protocols, compact records</td></tr>
+              <tr><td><code>UInt</code>, <code>UInt8</code>..<code>UInt64</code></td><td><code>usize</code>, <code>u8</code>..<code>u64</code></td><td>Unsigned Integer</td><td>Indices, lengths, bitmasks, network headers</td></tr>
+              <tr><td><code>Float</code> / <code>Float64</code>, <code>Float32</code></td><td><code>f64</code>, <code>f32</code></td><td>Floating Point</td><td>Coordinates, telemetry, ML vectors</td></tr>
+              <tr><td><code>Decimal</code></td><td>Fixed-precision decimal</td><td>Exact Decimal</td><td>Financial ledgers, currency, tax calculations</td></tr>
+              <tr><td><code>Bool</code></td><td><code>bool</code></td><td>Boolean</td><td>Logical guards and predicates (<code>true</code> / <code>false</code>)</td></tr>
+              <tr><td><code>Char</code></td><td><code>char</code></td><td>Unicode Scalar</td><td>Single character literals (<code>'A'</code>)</td></tr>
+              <tr><td><code>Byte</code></td><td><code>u8</code></td><td>Raw Byte</td><td>File I/O, cryptographic buffers, magic-byte inspection</td></tr>
+              <tr><td><code>String</code></td><td><code>String</code></td><td>UTF-8 String</td><td>Heap-allocated safe UTF-8 text</td></tr>
+              <tr><td><code>Unit</code> / <code>Never</code></td><td><code>()</code> / <code>!</code></td><td>Control Types</td><td>Void functions and non-returning control paths</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="type-inference"><span class="section-num">24</span> Bidirectional Hindley-Milner Type Inference</h2>
+        <p>
+          The <code>kora-ty</code> crate implements a bidirectional Hindley-Milner-inspired inference engine. Local variable types, collection element types, closure parameters, and return types are inferred automatically while strictly rejecting incompatible reassignments at compile time (<code>error[E2001]</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> count = <span class="syn-num">42</span>                 <span class="syn-comment">// Inferred: Int</span>
+<span class="syn-kw">let</span> ratio = <span class="syn-num">0.985</span>              <span class="syn-comment">// Inferred: Float</span>
+<span class="syn-kw">let</span> grade = <span class="syn-str">'A'</span>                <span class="syn-comment">// Inferred: Char</span>
+<span class="syn-kw">let</span> enabled = <span class="syn-kw">true</span>             <span class="syn-comment">// Inferred: Bool</span>
+<span class="syn-kw">let</span> tags = [<span class="syn-str">"rust"</span>, <span class="syn-str">"backend"</span>] <span class="syn-comment">// Inferred: Vector&lt;String&gt;</span>
+
+<span class="syn-comment">// Compile Error [E2001]: cannot assign String to Int</span>
+<span class="syn-comment">// var total = 100</span>
+<span class="syn-comment">// total = "invalid"</span></code></pre>
+        </div>
+
+        <h2 id="single-null"><span class="section-num">25</span> First-Class <code>null</code> &amp; Strict Exclusion of <code>undefined</code></h2>
+        <p>
+          JavaScript and TypeScript developers suffer from the ambiguity of two absence values (<code>null</code> and <code>undefined</code>). Kora enforces a strict <strong>Single-Null Standard</strong>: absence is represented exclusively by <code>null</code> (desugared to Rust's <code>Option::None</code>). Writing <code>undefined</code> anywhere triggers a compile-time error (<code>E2003</code> / <code>E2005</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">fn</span> <span class="syn-fn">resolveToken</span>(header: <span class="syn-type">Option</span>&lt;<span class="syn-type">String</span>&gt;) -> <span class="syn-type">Result</span>&lt;<span class="syn-type">String</span>, <span class="syn-type">String</span>&gt; {
+    <span class="syn-kw">if</span> header == <span class="syn-kw">null</span> {
+        <span class="syn-kw">return</span> <span class="syn-fn">Err</span>(<span class="syn-str">"Missing Authorization header"</span>)
+    }
+
+    <span class="syn-kw">return</span> <span class="syn-kw">match</span> header {
+        <span class="syn-fn">Some</span>(token) => <span class="syn-fn">Ok</span>(token),
+        <span class="syn-kw">null</span> => <span class="syn-fn">Err</span>(<span class="syn-str">"Authorization header was empty"</span>),
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="string-literals"><span class="section-num">26</span> Strings, Character Literals &amp; Formatting</h2>
+        <p>
+          Kora distinguishes between UTF-8 strings (double quotes <code>"..."</code>) and single Unicode scalar characters (single quotes <code>'c'</code>). Standard string concatenation and formatting compile directly to zero-overhead Rust string builders.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> region = <span class="syn-str">"eu-west-1"</span>
+<span class="syn-kw">let</span> prefix: <span class="syn-type">Char</span> = <span class="syn-str">'K'</span>
+<span class="syn-kw">let</span> endpoint = <span class="syn-str">"https://"</span> + region + <span class="syn-str">".api.kora-lang.org"</span></code></pre>
+        </div>
+
+        <h2 id="operators-precedence"><span class="section-num">27</span> Operators, Null Coalescing &amp; Pratt Precedence</h2>
+        <p>
+          Kora's parser implements a Pratt operator-precedence parser supporting arithmetic, comparison, logical, compound assignment, and null-coalescing operators (<code>??</code>).
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Precedence</th>
+                <th>Category</th>
+                <th>Operators</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1 (Highest)</td><td>Postfix</td><td><code>()</code>, <code>.</code>, <code>[]</code></td><td>Function calls, member access, indexing</td></tr>
+              <tr><td>2</td><td>Unary</td><td><code>!</code>, <code>-</code>, <code>await</code></td><td>Logical negation, numeric sign, async suspension</td></tr>
+              <tr><td>3</td><td>Multiplicative</td><td><code>*</code>, <code>/</code>, <code>%</code></td><td>Left-associative arithmetic</td></tr>
+              <tr><td>4</td><td>Additive</td><td><code>+</code>, <code>-</code></td><td>Numeric addition and string concatenation</td></tr>
+              <tr><td>5</td><td>Comparison</td><td><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td><td>Requires matching operand types</td></tr>
+              <tr><td>6</td><td>Equality</td><td><code>==</code>, <code>!=</code></td><td>Structural equality and <code>null</code> checks</td></tr>
+              <tr><td>7</td><td>Logical AND / OR</td><td><code>&amp;&amp;</code>, <code>||</code></td><td>Short-circuit evaluation</td></tr>
+              <tr><td>8</td><td>Null Coalescing</td><td><code>??</code></td><td>Unwraps <code>Option&lt;T&gt;</code> or yields explicit fallback</td></tr>
+              <tr><td>9 (Lowest)</td><td>Assignment</td><td><code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code></td><td>Valid only on mutable <code>var</code> targets</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="type-safety-rules"><span class="section-num">28</span> Zero Implicit Coercion &amp; Strict Compilation Rules</h2>
+        <p>
+          Kora never performs silent JavaScript-style type coercion (such as <code>"5" + 3 == "53"</code> or truthy integer coercions in <code>if</code> conditions). Conditions inside <code>if</code> and <code>while</code> must evaluate strictly to <code>Bool</code>, and numeric conversions must be explicit.
+        </p>
+        <div class="alert alert-important">
+          <div class="alert-title">No Raw Rustc Error Leakage</div>
+          All type mismatches, invalid operators, missing fields, and forbidden <code>undefined</code> usages are caught in <code>kora-ty</code> with precise Kora source spans and diagnostic codes (<code>E2001</code>&ndash;<code>E2005</code>) before Rust code generation ever starts.
+        </div>
+      </div>
+</body>
+</html>

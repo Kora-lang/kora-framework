@@ -1,4 +1,92 @@
 {
+  "Dynamic Route Page ([id].page.kora)": {
+    "prefix": "kdynpage",
+    "body": [
+      "@title(\"${1:Detail View}\")",
+      "@layout(\"${2:AppLayout}\")",
+      "page ${3:ItemDetail}Page {",
+      "    state note: String = \"Loaded dynamically from URL param\"",
+      "",
+      "    render {",
+      "        <section>",
+      "            <h1>Item #{{${4:id}}}</h1>",
+      "            <p>{{note}}</p>",
+      "            ${0}",
+      "        </section>",
+      "    }",
+      "}"
+    ],
+    "description": "Create a file-system dynamic route page (e.g. pages/items/[id].page.kora -> /items/:id)"
+  },
+  "Reactive Web View (Kora UI)": {
+    "prefix": "kview",
+    "body": [
+      "@route(\"/${1:dashboard}\")",
+      "@title(\"${2:Kora Live View}\")",
+      "view ${3:Dashboard}View {",
+      "    state ${4:count}: Int = 0",
+      "    state ${5:name}: String = \"Kora\"",
+      "",
+      "    fn increment() {",
+      "        ${4:count} = ${4:count} + 1",
+      "    }",
+      "",
+      "    style {",
+      "        .card { max-width: 560px; margin: 40px auto; padding: 24px; border: 1px solid #27272a; }",
+      "        .btn { background: #0047ff; color: #fff; padding: 8px 16px; border: 0; cursor: pointer; }",
+      "    }",
+      "",
+      "    render {",
+      "        <main class=\"card\">",
+      "            <h1>Hello {{${5:name}}}</h1>",
+      "            <p>Count: <strong>{{${4:count}}}</strong></p>",
+      "            <input type=\"text\" @bind=\"${5:name}\" />",
+      "            <button class=\"btn\" @click=\"increment\">+1</button>",
+      "        </main>",
+      "    }",
+      "}"
+    ],
+    "description": "Create a Clean Code reactive Kora Web UI View (*.view.kora)"
+  },
+  "Reactive Web Page (Kora UI)": {
+    "prefix": "kpage",
+    "body": [
+      "@route(\"/${1:home}\")",
+      "@title(\"${2:Home Page}\")",
+      "@layout(\"${3:PortalLayout}\")",
+      "page ${4:Home}Page {",
+      "    state query: String = \"\"",
+      "",
+      "    render {",
+      "        <section>",
+      "            <h1>${2:Home Page}</h1>",
+      "            <input type=\"search\" @bind=\"query\" placeholder=\"Search...\" />",
+      "            ${0}",
+      "        </section>",
+      "    }",
+      "}"
+    ],
+    "description": "Create a Clean Code reactive Kora Web Page (*.page.kora)"
+  },
+  "Reusable Web Component (Kora UI)": {
+    "prefix": "kcomp",
+    "body": [
+      "component ${1:Navbar} {",
+      "    state theme: String = \"dark\"",
+      "",
+      "    fn toggleTheme() {",
+      "        theme = theme == \"dark\" ? \"light\" : \"dark\"",
+      "    }",
+      "",
+      "    render {",
+      "        <header>",
+      "            <button @click=\"toggleTheme\">Theme: {{theme}}</button>",
+      "        </header>",
+      "    }",
+      "}"
+    ],
+    "description": "Create a reusable Kora Web Component (*.component.kora)"
+  },
   "Data Transfer Model": {
     "prefix": "model",
     "body": [

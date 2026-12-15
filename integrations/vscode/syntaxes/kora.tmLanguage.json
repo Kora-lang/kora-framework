@@ -3,6 +3,8 @@
   "name": "Kora",
   "scopeName": "source.kora",
   "patterns": [
+    { "include": "#render-block" },
+    { "include": "#style-block" },
     { "include": "#comments" },
     { "include": "#decorators" },
     { "include": "#strings" },
@@ -15,6 +17,81 @@
     { "include": "#declarations" }
   ],
   "repository": {
+    "render-block": {
+      "name": "meta.block.render.kora",
+      "begin": "^(\\s*)(render)\\s*(\\{)",
+      "beginCaptures": {
+        "2": { "name": "keyword.declaration.kora" },
+        "3": { "name": "punctuation.section.block.begin.kora" }
+      },
+      "end": "^\\1(\\})",
+      "endCaptures": {
+        "1": { "name": "punctuation.section.block.end.kora" }
+      },
+      "patterns": [
+        {
+          "name": "meta.embedded.expression.kora",
+          "match": "\\{\\{\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\}\\}"
+        },
+        {
+          "name": "keyword.control.directive.kora",
+          "match": "@(if|for)\\b"
+        },
+        {
+          "name": "meta.tag.html.kora",
+          "begin": "(</?)([A-Za-z][A-Za-z0-9_-]*)",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.tag.begin.html" },
+            "2": { "name": "entity.name.tag.html" }
+          },
+          "end": "(/?>)",
+          "endCaptures": {
+            "1": { "name": "punctuation.definition.tag.end.html" }
+          },
+          "patterns": [
+            {
+              "name": "entity.other.attribute-name.directive.kora",
+              "match": "@(bind|click|input)\\b"
+            },
+            {
+              "name": "entity.other.attribute-name.html",
+              "match": "\\b[a-zA-Z_:][a-zA-Z0-9_.:-]*"
+            },
+            {
+              "name": "string.quoted.double.html",
+              "begin": "\"",
+              "end": "\""
+            }
+          ]
+        }
+      ]
+    },
+    "style-block": {
+      "name": "meta.block.style.kora",
+      "begin": "^(\\s*)(style)\\s*(\\{)",
+      "beginCaptures": {
+        "2": { "name": "keyword.declaration.kora" },
+        "3": { "name": "punctuation.section.block.begin.kora" }
+      },
+      "end": "^\\1(\\})",
+      "endCaptures": {
+        "1": { "name": "punctuation.section.block.end.kora" }
+      },
+      "patterns": [
+        {
+          "name": "support.type.property-name.css",
+          "match": "\\b[a-z-]+(?=\\s*:)"
+        },
+        {
+          "name": "constant.other.color.rgb-value.css",
+          "match": "#[0-9a-fA-F]{3,8}\\b"
+        },
+        {
+          "name": "entity.other.attribute-name.class.css",
+          "match": "\\.[a-zA-Z_-][a-zA-Z0-9_-]*"
+        }
+      ]
+    },
     "comments": {
       "patterns": [
         {
@@ -32,7 +109,11 @@
       "patterns": [
         {
           "name": "entity.name.tag.decorator.kora",
-          "match": "@(entity|table|primary|autoIncrement|unique|index|required|email|min|max|default)\\b"
+          "match": "@(entity|table|primary|autoIncrement|unique|index|required|email|min|max|default|route|title|layout|description|bind|click|input|if|for)\\b"
+        },
+        {
+          "name": "meta.embedded.expression.kora",
+          "match": "\\{\\{\\s*[A-Za-z_][A-Za-z0-9_]*\\s*\\}\\}"
         }
       ]
     },
@@ -67,11 +148,11 @@
         },
         {
           "name": "keyword.declaration.kora",
-          "match": "\\b(let|var|const|fn|async|await|init|implements|module|import|pub|extend)\\b"
+          "match": "\\b(let|var|const|state|live|fn|async|await|init|implements|module|import|pub|extend|render|style)\\b"
         },
         {
           "name": "storage.type.kora",
-          "match": "\\b(model|class|interface|enum|actor)\\b"
+          "match": "\\b(model|class|interface|enum|actor|view|page|component|layout)\\b"
         }
       ]
     },
@@ -163,7 +244,7 @@
           }
         },
         {
-          "match": "\\b(model|class|interface|enum|actor)\\s+([A-Z][a-zA-Z0-9_]*)",
+          "match": "\\b(model|class|interface|enum|actor|view|page|component|layout)\\s+([A-Z][a-zA-Z0-9_]*)",
           "captures": {
             "1": { "name": "storage.type.kora" },
             "2": { "name": "entity.name.type.class.kora" }

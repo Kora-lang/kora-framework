@@ -1,0 +1,15 @@
+// Dynamic Route Logic: pages/items/[id].page.kora + [id].page.html -> /items/:id
+@title("Item {{id}} — Kora Dynamic Route")
+@layout("AppLayout")
+@description("Dynamic file-system route for item {{id}} with full SEO, GEO, and LLM metadata.")
+@geo("GLOBAL")
+@llm("Dynamic Kora item detail page for {{id}}.")
+@schema("Product")
+page ItemDetailPage {
+    state likes: Int = 1
+    state comment: String = "Live reactive route parameter injected from URL!"
+
+    fn addLike() {
+        likes = likes + 1
+    }
+}

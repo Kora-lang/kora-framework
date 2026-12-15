@@ -1,0 +1,8 @@
+// Navbar Component Logic (paired automatically with navbar.component.html)
+component Navbar {
+    state theme: String = "dark"
+
+    fn toggleTheme() {
+        theme = theme == "dark" ? "light" : "dark"
+    }
+}

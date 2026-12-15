@@ -1,0 +1,8 @@
+// Master Layout Logic (paired automatically with app.layout.html & app.layout.css)
+layout AppLayout {
+    state theme: String = "dark"
+
+    fn toggleTheme() {
+        theme = theme == "dark" ? "light" : "dark"
+    }
+}

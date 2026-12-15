@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Clean Architecture &amp; Object-Oriented Design — Kora Documentation</title>
+  <meta name="description" content="Kora&#x27;s struct-free model/class/interface segregation, schema attributes, auto-constructors, compile-time dependency injection, E5001-E5004 architectural guards, and kebab-case serialization.">
+  <meta name="kora-route" content="/oop-clean-arch">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Kora&#x27;s struct-free model/class/interface segregation, schema attributes, auto-constructors, compile-time dependency injection, E5001-E5004 architectural guards, and kebab-case serialization.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-purple">Architecture &amp; OOP</span>
+            <span class="badge badge-blue">E5001&ndash;E5004 Compiler Guards</span>
+            <span class="badge badge-emerald">Sections 37&ndash;44</span>
+          </div>
+          <h1>Clean Architecture &amp; Object-Oriented Design</h1>
+          <p class="lead">
+            In traditional frameworks, Clean Architecture degrades under deadline pressure. Kora embeds Clean Architecture directly into its type system and compiler diagnostics so domain purity is guaranteed on every build.
+          </p>
+        </div>
+
+        <h2 id="struct-free-model"><span class="section-num">37</span> Struct-Free Hybrid Object Model (<code>model</code> vs <code>class</code> vs <code>interface</code>)</h2>
+        <p>
+          Kora separates pure data from stateful behavior using three distinct, non-overlapping constructs:
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Construct</th>
+                <th>Purpose</th>
+                <th>Directory Location</th>
+                <th>Behavior Allowed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>model</code></td>
+                <td>Immutable data records, API DTOs, and database entities (<code>@table</code> / <code>@collection</code>)</td>
+                <td><code>models/</code> or <code>entities/</code></td>
+                <td>Declarative fields &amp; schema validation attributes only</td>
+              </tr>
+              <tr>
+                <td><code>interface</code></td>
+                <td>Polymorphic behavioral contracts for repositories and domain services</td>
+                <td><code>interfaces/</code></td>
+                <td>Abstract method signatures only</td>
+              </tr>
+              <tr>
+                <td><code>class</code></td>
+                <td>Stateful services, controllers, repositories, routers, and actors</td>
+                <td><code>services/</code>, <code>controllers/</code>, <code>repositories/</code>, <code>routes/</code></td>
+                <td><code>init(...)</code> constructor, visibility modifiers, methods, DI</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="schema-decorators"><span class="section-num">38</span> Declarative Schema &amp; Validation Attributes</h2>
+        <p>
+          Fields on a <code>model</code> carry compile-time attributes consumed simultaneously by the ORM schema generator, the DTO request validator, and the OpenAPI 3.1 Swagger synthesizer.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">kora</span>
+              <span class="code-filename">entities/customer.entity.kora</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-decorator">@table</span>(<span class="syn-str">"customers"</span>)
+<span class="syn-kw">pub</span> <span class="syn-kw">model</span> <span class="syn-type">CustomerEntity</span> {
+    <span class="syn-decorator">@id</span>
+    <span class="syn-decorator">@unique</span>
+    id: <span class="syn-type">Int</span>
+
+    <span class="syn-decorator">@unique</span>
+    <span class="syn-decorator">@index</span>
+    <span class="syn-decorator">@required</span>
+    <span class="syn-decorator">@email</span>
+    email: <span class="syn-type">String</span>
+
+    <span class="syn-decorator">@default</span>(<span class="syn-str">"standard"</span>)
+    tier: <span class="syn-type">String</span>
+
+    <span class="syn-decorator">@min</span>(<span class="syn-num">0</span>)
+    <span class="syn-decorator">@max</span>(<span class="syn-num">1000000</span>)
+    creditLimitCents: <span class="syn-type">Int64</span>
+}</code></pre>
+        </div>
+
+        <h2 id="constructors-visibility"><span class="section-num">39</span> Constructors (<code>init</code>) &amp; Field Visibility Modifiers</h2>
+        <p>
+          Classes support <code>public</code>, <code>private</code>, <code>protected</code>, and <code>readonly</code> field modifiers along with constructor parameter promotion inside <code>init(...)</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">pub</span> <span class="syn-kw">class</span> <span class="syn-type">PricingService</span> {
+    <span class="syn-kw">private</span> <span class="syn-kw">readonly</span> taxRate: <span class="syn-type">Int</span>
+    <span class="syn-kw">protected</span> <span class="syn-kw">var</span> auditCount: <span class="syn-type">Int</span>
+
+    <span class="syn-kw">init</span>(taxRate: <span class="syn-type">Int</span>) {
+        <span class="syn-kw">this</span>.taxRate = taxRate
+        <span class="syn-kw">this</span>.auditCount = <span class="syn-num">0</span>
+    }
+
+    <span class="syn-kw">pub</span> <span class="syn-kw">fn</span> <span class="syn-fn">computeGross</span>(netCents: <span class="syn-type">Int</span>) -> <span class="syn-type">Int</span> {
+        <span class="syn-kw">this</span>.auditCount += <span class="syn-num">1</span>
+        <span class="syn-kw">return</span> netCents + (netCents * <span class="syn-kw">this</span>.taxRate) / <span class="syn-num">100</span>
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="interfaces-conformance"><span class="section-num">40</span> Interface Contracts &amp; Static Conformance</h2>
+        <p>
+          When a class declares <code>implements SomeInterface</code>, <code>kora-ty</code> verifies every method signature, parameter type, and return type. Omitting a required method emits <code>error[E2002]: missing interface method</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">kora</span>
+              <span class="code-filename">interfaces/payment_gateway.interface.kora</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">pub</span> <span class="syn-kw">interface</span> <span class="syn-type">PaymentGateway</span> {
+    <span class="syn-kw">fn</span> <span class="syn-fn">authorize</span>(amountCents: <span class="syn-type">Int</span>, currency: <span class="syn-type">String</span>) -> <span class="syn-type">Result</span>&lt;<span class="syn-type">String</span>, <span class="syn-type">String</span>&gt;
+    <span class="syn-kw">fn</span> <span class="syn-fn">capture</span>(transactionId: <span class="syn-type">String</span>) -> <span class="syn-type">Result</span>&lt;<span class="syn-type">Bool</span>, <span class="syn-type">String</span>&gt;
+}</code></pre>
+        </div>
+
+        <h2 id="compile-time-di"><span class="section-num">41</span> Compile-Time Dependency Injection &amp; Cycle Detection</h2>
+        <p>
+          Services receive dependencies exclusively through constructor injection via interfaces. During compilation, <code>kora-ownership</code> traverses the dependency graph and detects circular graphs at build time, emitting <code>error[E3001]: circular dependency detected</code> instead of crashing at runtime.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">pub</span> <span class="syn-kw">class</span> <span class="syn-type">OrderService</span> {
+    <span class="syn-kw">private</span> <span class="syn-kw">readonly</span> gateway: <span class="syn-type">PaymentGateway</span>
+
+    <span class="syn-kw">init</span>(gateway: <span class="syn-type">PaymentGateway</span>) {
+        <span class="syn-kw">this</span>.gateway = gateway
+    }
+
+    <span class="syn-kw">pub</span> <span class="syn-kw">fn</span> <span class="syn-fn">checkout</span>(amountCents: <span class="syn-type">Int</span>) -> <span class="syn-type">Result</span>&lt;<span class="syn-type">String</span>, <span class="syn-type">String</span>&gt; {
+        <span class="syn-kw">return</span> <span class="syn-kw">this</span>.gateway.<span class="syn-fn">authorize</span>(amountCents, <span class="syn-str">"EUR"</span>)
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="architectural-purity-guards"><span class="section-num">42</span> Architectural Purity Guards (<code>E5001</code>&ndash;<code>E5004</code>)</h2>
+        <p>
+          <code>kora-hir::verify_architectural_purity</code> inspects file paths relative to project layers and blocks architectural drift automatically during <code>kora check</code>, <code>kora run</code>, and IDE live editing:
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Diagnostic Code</th>
+                <th>Boundary Protected</th>
+                <th>Forbidden Pattern</th>
+                <th>Correct Resolution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>E5001</code></td>
+                <td><code>enums/</code></td>
+                <td>Defining functions, classes, or HTTP routes inside enum files</td>
+                <td>Keep <code>enums/</code> strictly for pure <code>pub enum</code> definitions</td>
+              </tr>
+              <tr>
+                <td><code>E5002</code></td>
+                <td><code>models/</code>, <code>entities/</code>, <code>interfaces/</code></td>
+                <td>Executable server logic, route registration, or top-level side effects</td>
+                <td>Move behavioral code into <code>services/</code> or <code>controllers/</code></td>
+              </tr>
+              <tr>
+                <td><code>E5003</code></td>
+                <td><code>services/</code>, <code>controllers/</code></td>
+                <td>Declaring inline <code>model</code> or <code>enum</code> inside logic files</td>
+                <td>Extract into <code>models/</code> or <code>enums/</code> and import explicitly</td>
+              </tr>
+              <tr>
+                <td><code>E5004</code></td>
+                <td><code>main.kora</code></td>
+                <td>Inline domain models, enums, or heavy business logic in entrypoint</td>
+                <td>Encapsulate wiring inside <code>class Application</code> with <code>bootstrap()</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="kebab-case-serialization"><span class="section-num">43</span> Enforced <code>kebab-case</code> API Serialization</h2>
+        <p>
+          API responses and transport DTOs serialize field names deterministically using <code>kebab-case</code> JSON keys (for example, <code>userId</code> serializes to <code>user-id</code>, <code>statusCode</code> to <code>status-code</code>, and <code>totalAmount</code> to <code>total-amount</code>). This eliminates inconsistent camelCase/snake_case payload drift across frontend and external service consumers.
+        </p>
+
+        <h2 id="application-bootstrap"><span class="section-num">44</span> Lean Entrypoint Composition (<code>Application.bootstrap</code>)</h2>
+        <p>
+          In structured projects, <code>main.kora</code> stays completely clean by encapsulating composition inside an <code>Application</code> class that instantiates repositories, services, and routers, mounts routes via <code>app.use(...)</code>, and starts the listener.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">kora</span>
+              <span class="code-filename">main.kora</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">import</span> { <span class="syn-type">UserRouter</span> } <span class="syn-kw">from</span> <span class="syn-str">"./routes/user.routes"</span>
+
+<span class="syn-kw">class</span> <span class="syn-type">Application</span> {
+    <span class="syn-kw">init</span>() {}
+
+    <span class="syn-kw">fn</span> <span class="syn-fn">bootstrap</span>() -> <span class="syn-type">Unit</span> {
+        <span class="syn-kw">let</span> app = <span class="syn-fn">run</span>()
+        app.<span class="syn-fn">use</span>(<span class="syn-type">UserRouter</span>)
+        app.<span class="syn-fn">listen</span>(<span class="syn-num">7582</span>)
+    }
+}
+
+<span class="syn-kw">let</span> application = <span class="syn-fn">Application</span>()
+application.<span class="syn-fn">bootstrap</span>()</code></pre>
+        </div>
+      </div>
+</body>
+</html>

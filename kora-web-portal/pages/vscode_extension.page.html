@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>IDE Extension, LSP &amp; AI Engineering Agent — Kora Documentation</title>
+  <meta name="description" content="Official VS Code and Antigravity IDE extension, Secondary Side Bar AI Agent, local Ollama and GitHub Models integration, kora-lsp for Neovim/Vim/Helix, and CI/CD tooling.">
+  <meta name="kora-route" content="/vscode-extension">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Official VS Code and Antigravity IDE extension, Secondary Side Bar AI Agent, local Ollama and GitHub Models integration, kora-lsp for Neovim/Vim/Helix, and CI/CD tooling.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Editor Ecosystem</span>
+            <span class="badge badge-emerald">VS Code &middot; Antigravity &middot; Neovim &middot; LSP</span>
+            <span class="badge badge-purple">Sections 146&ndash;152</span>
+          </div>
+          <h1>IDE Extension, LSP &amp; AI Engineering Agent</h1>
+          <p class="lead">
+            First-class editor intelligence spanning VS Code, Antigravity IDE, Cursor, Neovim, Vim, and Helix &mdash; powered by <code>kora-lsp</code> and an architecture-aware AI engineering assistant in <code>integrations/vscode/</code>.
+          </p>
+        </div>
+
+        <h2 id="vscode-secondary-sidebar"><span class="section-num">146</span> Extension Installation, Secondary Side Bar &amp; Kora File Icons</h2>
+        <p>
+          Install the official Kora extension locally into VS Code, Antigravity IDE, VS Code Insiders, and Cursor in one command:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>cd integrations/vscode
+node ./scripts/install-local.js</code></pre>
+        </div>
+        <p>
+          The extension mounts inside the right-hand <strong>Secondary Side Bar</strong> so your File Explorer stays uninterrupted on the left while Kora's five engineering tabs remain docked on the right: <strong>AI Agent</strong>, <strong>Inspector</strong>, <strong>Architecture</strong>, <strong>Learning (Catalog)</strong>, and <strong>Settings</strong>.
+        </p>
+        <p>
+          <strong>Kora File Icons Theme (25 Custom SVG Icons)</strong>: To display dedicated icons for every Clean Architecture layer (<code>.kora</code>, <code>.kr</code>, <code>.controller.kora</code>, <code>.service.kora</code>, <code>.model.kora</code>, <code>.entity.kora</code>, <code>.enum.kora</code>, <code>.interface.kora</code>, <code>.repository.kora</code>, <code>.routes.kora</code>, <code>.dto.kora</code>, <code>.middleware.kora</code>, <code>.validator.kora</code>, <code>.event.kora</code>, <code>.test.kora</code>, <code>kora.toml</code>) and folders (<code>controllers/</code>, <code>services/</code>, <code>models/</code>, <code>enums/</code>, <code>entities/</code>, <code>events/</code>, <code>tests/</code>), open the Command Palette (<code>Ctrl+Shift+P</code>) and run <strong><code>Kora: Activate Kora File Icons Theme</code></strong> (or choose <em>Preferences &rarr; Theme &rarr; File Icon Theme &rarr; Kora File Icons</em>).
+        </p>
+
+        <h2 id="ai-agent-intent"><span class="section-num">147</span> Semantic Intent Engine &amp; Proposal-First Refactoring</h2>
+        <p>
+          Powered by <code>intent-understanding-engine.js</code> and <code>kora-copilot-engine.js</code>, the assistant distinguishes read-only explanations and code audits from authorized code modifications:
+        </p>
+        <ul>
+          <li><strong>Zero Manufactured Edits</strong>: If inspected files are already 100% rule-compliant, the agent reports <code>0 violations, 0 changes required</code> without touching disk.</li>
+          <li><strong>Plan-Then-Diff Workflow</strong>: Refactoring requests produce a reviewable plan card (<code>Approve &amp; Execute Plan</code> / <code>Cancel Plan</code>) followed by inline and native side-by-side diffs with per-file Accept/Reject controls.</li>
+          <li><strong>Hardened Webview Security</strong>: Zero-XSS DOM construction and strict <code>URL</code> hostname verification passing all 25 CodeQL security checks.</li>
+        </ul>
+
+        <h2 id="context-mentions-attachments"><span class="section-num">148</span> Workspace Context Engine (<code>@file:</code>, <code>@folder:</code> &amp; Active File Attach)</h2>
+        <p>
+          <code>workspace-context-engine.js</code> indexes project files (<code>.kora</code>, <code>.kr</code>, <code>.md</code>, <code>.json</code>, <code>.toml</code>, <code>.rs</code>, <code>.js</code>, <code>.ts</code>, <code>.py</code>) and directories to supply four fast context-attachment flows:
+        </p>
+        <ul>
+          <li><strong>Smart Mentions</strong>: Type <code>@file:</code>, <code>@folder:</code>, <code>@workspace</code>, <code>@selection</code>, or <code>@problems</code> for instant autocomplete filtering.</li>
+          <li><strong>One-Click Active File Button</strong>: Dynamic toolbar pill attaches the currently open editor document in a single click.</li>
+          <li><strong>Explorer Context Menu</strong>: Right-click any file or folder in Explorer and select <strong>Kora: Attach to AI Chat</strong>.</li>
+          <li><strong>Native Drag &amp; Drop</strong>: Hold <code>Shift</code> while dragging files or folders from Explorer into the chat view (per VS Code's <code>WebviewWindowDragMonitor</code> design).</li>
+        </ul>
+
+        <h2 id="multi-provider-ai"><span class="section-num">149</span> Multi-Provider AI (Local Ollama, GitHub Models, Gemini &amp; Anthropic)</h2>
+        <p>
+          Run completely offline via <code>ollama-discovery-service.js</code> (auto-discovering local Ollama endpoints and ranking coding models like <code>qwen2.5-coder:7b</code>), or connect cloud providers (GitHub Models, Gemini, Anthropic, OpenAI) with live streaming output.
+        </p>
+
+        <h2 id="active-inspector-codelens"><span class="section-num">150</span> Active File Inspector, 29 Zero-Conflict Icons &amp; Dynamic UI Routes</h2>
+        <p>
+          Real-time debounced validation runs <code>kora check</code> as you edit (automatically preferring workspace builds in <code>target/release/kora</code> or <code>target/debug/kora</code>), rendering inline squiggles, architecture classification pills (Runnable Entrypoint, Reactive Web View, Dynamic Route <code>/:id</code>, Test Suite, Controller, Service), dedicated HTML/CSS syntax highlighting inside <code>render { ... }</code> and <code>style { ... }</code> blocks, and clickable CodeLens actions for <code>kora run</code> and <code>kora test</code>.
+        </p>
+        <p>
+          <strong>Zero-Conflict File Icons (29 SVGs):</strong> <code>kora-icon-sync.js</code> automatically registers all Kora backend and Reactive Web UI icons (<code>*.view.kora</code>, <code>*.page.kora</code>, <code>[id].page.kora</code>, <code>*.component.kora</code>, <code>*.layout.kora</code>, plus <code>views/</code>, <code>pages/</code>, <code>components/</code>, <code>layouts/</code>) inside <strong>Material Icon Theme</strong> without ever modifying <code>workbench.iconTheme</code> or overriding other languages.
+        </p>
+
+        <h2 id="lsp-neovim-vim"><span class="section-num">151</span> JSON-RPC 2.0 Language Server (<code>kora-lsp</code>), Rename Refactoring &amp; DAP Debugger</h2>
+        <p>
+          <code>crates/kora-lsp</code> exposes standards-compliant completion, hover documentation, go-to-definition (<code>F12</code>), document outline symbols, whole-identifier symbol rename refactoring (<code>textDocument/rename</code>), Test Explorer discovery (<code>discover_kora_tests</code>), Debug Adapter Protocol session handling (<code>DapSession</code>), and formatting over <code>stdio</code>. Ready-to-use configs live in <code>integrations/nvim/kora.lsp.lua</code> and <code>integrations/vim/</code>.
+        </p>
+
+        <h2 id="ci-systemd-precommit"><span class="section-num">152</span> DevContainer, GitHub Action, Pre-Commit &amp; Systemd Units</h2>
+        <p>
+          Explore <code>integrations/</code> for turnkey production automation: <code>github-action/action.yml</code> for CI pipelines, <code>pre-commit/.pre-commit-hooks.yaml</code> for <code>kora fmt --check</code>, <code>devcontainer/</code> for Codespaces, and <code>systemd/kora-app.service</code> for hardened Linux service deployments.
+        </p>
+      </div>
+</body>
+</html>

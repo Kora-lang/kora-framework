@@ -1,5 +1,5 @@
 {
-  "total": 104,
+  "total": 105,
   "repository": "https://github.com/Kora-lang/kora-framework.git",
   "examples": [
     {
@@ -1457,6 +1457,20 @@
       "has_docker": false,
       "entrypoint": "main.kora",
       "github_url": "https://github.com/Kora-lang/kora-framework/tree/main/examples/104_complete_kora_master_showcase"
+    },
+    {
+      "slug": "105_reactive_web_ui_views",
+      "name": "Reactive Web UI Views (`*.view.kora`, `*.page.kora`, `*.component.kora`, `*.layout.kora`)",
+      "category": "Full-Stack Reactive Web UI",
+      "domain": "domain-core-web",
+      "difficulty": "Beginner",
+      "description": "Demonstrates Kora's native, zero-JS-boilerplate reactive frontend files with instant DOM updates driven by state variables, two-way @bind inputs, @click actions, @if conditionals, @for list rendering, reusable <Compon...",
+      "path": "examples/105_reactive_web_ui_views",
+      "file_count": 5,
+      "has_tests": false,
+      "has_docker": false,
+      "entrypoint": "components/topbar.component.kora",
+      "github_url": "https://github.com/Kora-lang/kora-framework/tree/main/examples/105_reactive_web_ui_views"
     }
   ]
 }

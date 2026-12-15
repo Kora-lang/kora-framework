@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script src="../js/theme-init.js?v=b8226de5"></script>
+  <script src="../js/theme-init.js?v=603babec"></script>
   <title>IDE Extension, LSP &amp; AI Engineering Agent — Kora Documentation</title>
   <meta name="description" content="Official VS Code and Antigravity IDE extension, Secondary Side Bar AI Agent, local Ollama and GitHub Models integration, kora-lsp for Neovim/Vim/Helix, and CI/CD tooling.">
   <link rel="canonical" href="https://www.kora-lang.org/pages/vscode-extension.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../css/tailwind.css?v=b8226de5">
-  <script defer src="../js/shell.js?v=b8226de5"></script>
-  <script defer src="../js/github-stats.js?v=b8226de5"></script>
-  <script defer src="../js/app.js?v=b8226de5"></script>
-  <script defer src="../js/search-index.js?v=b8226de5"></script>
-  <script defer src="../js/search.js?v=b8226de5"></script>
-  <script defer src="../js/code.js?v=b8226de5"></script>
+  <link rel="stylesheet" href="../css/tailwind.css?v=603babec">
+  <script defer src="../js/shell.js?v=603babec"></script>
+  <script defer src="../js/github-stats.js?v=603babec"></script>
+  <script defer src="../js/app.js?v=603babec"></script>
+  <script defer src="../js/search-index.js?v=603babec"></script>
+  <script defer src="../js/search.js?v=603babec"></script>
+  <script defer src="../js/code.js?v=603babec"></script>
 </head>
 <body>
   <header id="kora-header"></header>
@@ -80,9 +80,12 @@ node ./scripts/install-local.js</code></pre>
           Run completely offline via <code>ollama-discovery-service.js</code> (auto-discovering local Ollama endpoints and ranking coding models like <code>qwen2.5-coder:7b</code>), or connect cloud providers (GitHub Models, Gemini, Anthropic, OpenAI) with live streaming output.
         </p>
 
-        <h2 id="active-inspector-codelens"><span class="section-num">150</span> Active File Inspector, CodeLens &amp; Live Diagnostics</h2>
+        <h2 id="active-inspector-codelens"><span class="section-num">150</span> Active File Inspector, 29 Zero-Conflict Icons &amp; Dynamic UI Routes</h2>
         <p>
-          Real-time debounced validation runs <code>kora check</code> as you edit, rendering inline squiggles, architecture classification pills (Runnable Entrypoint, Test Suite, Controller, Service, Library Module), and clickable CodeLens actions for <code>kora run</code> and <code>kora test</code>.
+          Real-time debounced validation runs <code>kora check</code> as you edit (automatically preferring workspace builds in <code>target/release/kora</code> or <code>target/debug/kora</code>), rendering inline squiggles, architecture classification pills (Runnable Entrypoint, Reactive Web View, Dynamic Route <code>/:id</code>, Test Suite, Controller, Service), dedicated HTML/CSS syntax highlighting inside <code>render { ... }</code> and <code>style { ... }</code> blocks, and clickable CodeLens actions for <code>kora run</code> and <code>kora test</code>.
+        </p>
+        <p>
+          <strong>Zero-Conflict File Icons (29 SVGs):</strong> <code>kora-icon-sync.js</code> automatically registers all Kora backend and Reactive Web UI icons (<code>*.view.kora</code>, <code>*.page.kora</code>, <code>[id].page.kora</code>, <code>*.component.kora</code>, <code>*.layout.kora</code>, plus <code>views/</code>, <code>pages/</code>, <code>components/</code>, <code>layouts/</code>) inside <strong>Material Icon Theme</strong> without ever modifying <code>workbench.iconTheme</code> or overriding other languages.
         </p>
 
         <h2 id="lsp-neovim-vim"><span class="section-num">151</span> JSON-RPC 2.0 Language Server (<code>kora-lsp</code>), Rename Refactoring &amp; DAP Debugger</h2>

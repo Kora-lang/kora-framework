@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script src="../js/theme-init.js?v=b8226de5"></script>
+  <script src="../js/theme-init.js?v=603babec"></script>
   <title>Installation &amp; Toolchain Setup — Kora Documentation</title>
   <meta name="description" content="Complete multi-platform installation guide for Kora on Linux, macOS, Windows, AppImage, Docker, Cargo, and npm, including shell completions and uninstallation.">
   <link rel="canonical" href="https://www.kora-lang.org/pages/installation.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../css/tailwind.css?v=b8226de5">
-  <script defer src="../js/shell.js?v=b8226de5"></script>
-  <script defer src="../js/github-stats.js?v=b8226de5"></script>
-  <script defer src="../js/app.js?v=b8226de5"></script>
-  <script defer src="../js/search-index.js?v=b8226de5"></script>
-  <script defer src="../js/search.js?v=b8226de5"></script>
-  <script defer src="../js/code.js?v=b8226de5"></script>
+  <link rel="stylesheet" href="../css/tailwind.css?v=603babec">
+  <script defer src="../js/shell.js?v=603babec"></script>
+  <script defer src="../js/github-stats.js?v=603babec"></script>
+  <script defer src="../js/app.js?v=603babec"></script>
+  <script defer src="../js/search-index.js?v=603babec"></script>
+  <script defer src="../js/search.js?v=603babec"></script>
+  <script defer src="../js/code.js?v=603babec"></script>
 </head>
 <body>
   <header id="kora-header"></header>
@@ -36,6 +36,28 @@
             Complete engineering instructions for installing, verifying, updating, and cleanly uninstalling the Kora compiler, CLI toolchain, shell completions, MIME associations, and IDE integrations across every major operating system.
           </p>
         </div>
+
+        <section aria-label="Smart Operating System Installer" style="margin: 1.5rem 0 2.25rem 0;">
+          <div data-kora-os-installer="full">
+            <div class="border border-[var(--border-strong)] bg-[var(--bg)] p-5 rounded-[2px]">
+              <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink)] mb-3">Quick Download &mdash; Select Your Operating System</div>
+              <div class="code-block" style="margin:0 0 1rem 0;">
+                <div class="code-header">
+                  <div class="code-header-left"><span class="code-lang">bash</span><span class="code-filename">Linux &amp; macOS</span></div>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>curl -fsSL https://raw.githubusercontent.com/Kora-lang/kora-framework/main/install.sh | bash
+kora doctor</code></pre>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-linux-x86_64.tar.gz" class="inline-flex items-center h-9 px-4 bg-[var(--accent)] text-white font-mono text-[12px] font-semibold rounded-[2px] hover:no-underline">Linux .tar.gz</a>
+                <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-darwin-arm64.tar.gz" class="inline-flex items-center h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] font-mono text-[12px] rounded-[2px] hover:no-underline">macOS arm64</a>
+                <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-windows-x86_64.zip" class="inline-flex items-center h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] font-mono text-[12px] rounded-[2px] hover:no-underline">Windows .zip</a>
+                <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-vscode-latest.vsix" class="inline-flex items-center h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] font-mono text-[12px] rounded-[2px] hover:no-underline">IDE Extension (.vsix)</a>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <h2 id="system-prerequisites"><span class="section-num">09</span> System Prerequisites &amp; Supported Platforms</h2>
         <p>

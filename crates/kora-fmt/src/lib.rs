@@ -74,9 +74,10 @@ impl Formatter {
             let indented_line = format!("{}{}", "    ".repeat(current_indent), trimmed);
             result.push(indented_line);
 
-            // Compute net change in braces
-            let open_braces = trimmed.chars().filter(|&c| c == '{').count();
-            let close_braces = trimmed.chars().filter(|&c| c == '}').count();
+            // Compute net change in braces (ignoring `{{...}}` reactive interpolations)
+            let brace_scan = trimmed.replace("{{", "").replace("}}", "");
+            let open_braces = brace_scan.chars().filter(|&c| c == '{').count();
+            let close_braces = brace_scan.chars().filter(|&c| c == '}').count();
 
             if open_braces > close_braces {
                 indent_level += open_braces - close_braces;
@@ -90,6 +91,30 @@ impl Formatter {
             output.push('\n');
         }
         output
+    }
+
+    /// Returns `true` if `path` is a Kora Web UI file (`*.view.kora`, `*.page.kora`,
+    /// `*.component.kora`, `*.layout.kora`, `*.ui.kora`).
+    pub fn is_web_view_file(path: &std::path::Path) -> bool {
+        let lower = path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        [
+            ".view.kora",
+            ".view.kr",
+            ".page.kora",
+            ".page.kr",
+            ".component.kora",
+            ".component.kr",
+            ".layout.kora",
+            ".layout.kr",
+            ".ui.kora",
+            ".ui.kr",
+        ]
+        .iter()
+        .any(|s| lower.ends_with(s))
     }
 }
 

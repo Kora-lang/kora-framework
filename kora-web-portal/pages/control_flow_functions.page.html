@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Control Flow, Functions, Enums &amp; Pattern Matching — Kora Documentation</title>
+  <meta name="description" content="Complete reference for Kora conditionals, loops, functions, closures, algebraic enums, exhaustive match expressions, error handling, generics, and imports.">
+  <meta name="kora-route" content="/control-flow-functions">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Complete reference for Kora conditionals, loops, functions, closures, algebraic enums, exhaustive match expressions, error handling, generics, and imports.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-purple">Language Specification</span>
+            <span class="badge badge-blue">Exhaustive Pattern Matching</span>
+            <span class="badge badge-emerald">Sections 29&ndash;36</span>
+          </div>
+          <h1>Control Flow, Functions, Enums &amp; Pattern Matching</h1>
+          <p class="lead">
+            Master Kora's structured control flow, first-class closures, algebraic data types (ADTs), compiler-verified exhaustive <code>match</code> expressions, resilient error handling, generics, and module imports.
+          </p>
+        </div>
+
+        <h2 id="conditionals-loops"><span class="section-num">29</span> Conditionals &amp; Iteration (<code>if</code>, <code>for..in</code>, <code>while</code>)</h2>
+        <p>
+          Kora uses clean parenthesis-free condition syntax with mandatory braces for readability and deterministic formatting via <code>kora fmt</code>. Loops support <code>for..in</code> over collections and ranges, <code>while</code>, <code>break</code>, and <code>continue</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">fn</span> <span class="syn-fn">sumPositive</span>(values: <span class="syn-type">Vector</span>&lt;<span class="syn-type">Int</span>&gt;) -> <span class="syn-type">Int</span> {
+    <span class="syn-kw">var</span> total = <span class="syn-num">0</span>
+    <span class="syn-kw">for</span> val <span class="syn-kw">in</span> values {
+        <span class="syn-kw">if</span> val &lt; <span class="syn-num">0</span> {
+            <span class="syn-kw">continue</span>
+        }
+        <span class="syn-kw">if</span> val &gt; <span class="syn-num">10000</span> {
+            <span class="syn-kw">break</span>
+        }
+        total += val
+    }
+    <span class="syn-kw">return</span> total
+}</code></pre>
+        </div>
+
+        <h2 id="functions-signatures"><span class="section-num">30</span> Functions, Async Signatures &amp; Return Types</h2>
+        <p>
+          Functions are declared with <code>fn</code> (or <code>async fn</code> for non-blocking asynchronous operations). Explicit parameter and return types establish strict module boundaries while local bodies enjoy full inference.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">pub</span> <span class="syn-kw">fn</span> <span class="syn-fn">calculateTotal</span>(subtotal: <span class="syn-type">Int</span>, taxRatePercent: <span class="syn-type">Int</span>) -> <span class="syn-type">Int</span> {
+    <span class="syn-kw">let</span> tax = (subtotal * taxRatePercent) / <span class="syn-num">100</span>
+    <span class="syn-kw">return</span> subtotal + tax
+}
+
+<span class="syn-kw">pub</span> <span class="syn-kw">async</span> <span class="syn-kw">fn</span> <span class="syn-fn">fetchInvoice</span>(id: <span class="syn-type">Int</span>) -> <span class="syn-type">Result</span>&lt;<span class="syn-type">String</span>, <span class="syn-type">String</span>&gt; {
+    <span class="syn-kw">return</span> <span class="syn-fn">Ok</span>(<span class="syn-str">"INV-2026"</span>)
+}</code></pre>
+        </div>
+
+        <h2 id="closures-lambdas"><span class="section-num">31</span> Closures, Arrow Functions &amp; Higher-Order Functions</h2>
+        <p>
+          Kora supports concise TypeScript-style arrow closures <code>(params) =&gt; expr</code> and block closures <code>(params) =&gt; { ... }</code>. Closures power HTTP route handlers, stream transforms, and custom comparators.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">let</span> multiply = (a: <span class="syn-type">Int</span>, b: <span class="syn-type">Int</span>) -> <span class="syn-type">Int</span> => a * b
+
+<span class="syn-comment">// Route handler closure</span>
+<span class="syn-fn">get</span>(<span class="syn-str">"/api/v1/status"</span>, () => {
+    <span class="syn-kw">return</span> { <span class="syn-str">"status"</span>: <span class="syn-str">"operational"</span> }
+})</code></pre>
+        </div>
+
+        <h2 id="algebraic-enums"><span class="section-num">32</span> Algebraic Enums (Tagged Unions with Payloads)</h2>
+        <p>
+          Enums in Kora are full algebraic data types capable of carrying typed payloads per variant. In Clean Architecture projects, enums live exclusively inside dedicated <code>enums/</code> modules (enforced by <code>E5001</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-header-left">
+              <span class="code-lang">kora</span>
+              <span class="code-filename">enums/payment_status.enum.kora</span>
+            </div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">pub</span> <span class="syn-kw">enum</span> <span class="syn-type">PaymentStatus</span> {
+    <span class="syn-type">Pending</span>
+    <span class="syn-type">Authorized</span>(<span class="syn-type">String</span>)
+    <span class="syn-type">Paid</span>(<span class="syn-type">Int</span>)
+    <span class="syn-type">Cancelled</span>(<span class="syn-type">String</span>)
+    <span class="syn-type">Refunded</span>(<span class="syn-type">Float</span>)
+}</code></pre>
+        </div>
+
+        <h2 id="pattern-matching"><span class="section-num">33</span> Exhaustive Pattern Matching (<code>match</code>)</h2>
+        <p>
+          The <code>match</code> expression destructures enum payloads, literals, <code>Option</code>, and <code>Result</code> values. The type checker verifies exhaustiveness so adding a new enum variant immediately flags every unhandled switch site across the entire codebase.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">fn</span> <span class="syn-fn">describePayment</span>(status: <span class="syn-type">PaymentStatus</span>) -> <span class="syn-type">String</span> {
+    <span class="syn-kw">return</span> <span class="syn-kw">match</span> status {
+        <span class="syn-type">PaymentStatus</span>.Pending => <span class="syn-str">"Awaiting payment capture"</span>,
+        <span class="syn-type">PaymentStatus</span>.Authorized(txId) => <span class="syn-str">"Authorized: "</span> + txId,
+        <span class="syn-type">PaymentStatus</span>.Paid(cents) => <span class="syn-str">"Payment settled"</span>,
+        <span class="syn-type">PaymentStatus</span>.Cancelled(reason) => <span class="syn-str">"Cancelled: "</span> + reason,
+        <span class="syn-type">PaymentStatus</span>.Refunded(amount) => <span class="syn-str">"Refund processed"</span>,
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="error-handling"><span class="section-num">34</span> Resilient Error Handling: <code>Result</code>, <code>Option</code> &amp; <code>try/catch/finally</code></h2>
+        <p>
+          Kora treats domain errors as explicit, typed return values via <code>Result&lt;T, E&gt;</code> and <code>Option&lt;T&gt;</code>, while also offering structured <code>try / catch / finally</code> blocks for boundary resilience and guaranteed resource teardown (demonstrated in <code>examples/11_operators_control_flow_and_resilience</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">fn</span> <span class="syn-fn">parsePositivePort</span>(port: <span class="syn-type">Int</span>) -> <span class="syn-type">Result</span>&lt;<span class="syn-type">Int</span>, <span class="syn-type">String</span>&gt; {
+    <span class="syn-kw">if</span> port &lt;= <span class="syn-num">0</span> || port &gt; <span class="syn-num">65535</span> {
+        <span class="syn-kw">return</span> <span class="syn-fn">Err</span>(<span class="syn-str">"Port must be between 1 and 65535"</span>)
+    }
+    <span class="syn-kw">return</span> <span class="syn-fn">Ok</span>(port)
+}
+
+<span class="syn-kw">fn</span> <span class="syn-fn">safeExecute</span>() -> <span class="syn-type">Unit</span> {
+    <span class="syn-kw">try</span> {
+        <span class="syn-kw">let</span> res = <span class="syn-fn">parsePositivePort</span>(<span class="syn-num">7582</span>)
+    } <span class="syn-kw">catch</span> (err) {
+        <span class="syn-fn">print</span>(<span class="syn-str">"Recovered from boundary error"</span>)
+    } <span class="syn-kw">finally</span> {
+        <span class="syn-fn">print</span>(<span class="syn-str">"Cleanup completed"</span>)
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="generics"><span class="section-num">35</span> Parametric Generics &amp; Type Parameters</h2>
+        <p>
+          Models, classes, interfaces, enums, and functions accept angle-bracket type parameters (<code>&lt;T, E&gt;</code>) monomorphized at compile time by Rust/LLVM for zero runtime boxing overhead.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">pub</span> <span class="syn-kw">model</span> <span class="syn-type">PagedResponse</span>&lt;<span class="syn-type">T</span>&gt; {
+    items: <span class="syn-type">Vector</span>&lt;<span class="syn-type">T</span>&gt;
+    totalCount: <span class="syn-type">Int</span>
+    page: <span class="syn-type">Int</span>
+    pageSize: <span class="syn-type">Int</span>
+}
+
+<span class="syn-kw">pub</span> <span class="syn-kw">interface</span> <span class="syn-type">Repository</span>&lt;<span class="syn-type">T</span>, <span class="syn-type">ID</span>&gt; {
+    <span class="syn-kw">fn</span> <span class="syn-fn">findById</span>(id: <span class="syn-type">ID</span>) -> <span class="syn-type">Option</span>&lt;<span class="syn-type">T</span>&gt;
+    <span class="syn-kw">fn</span> <span class="syn-fn">save</span>(entity: <span class="syn-type">T</span>) -> <span class="syn-type">Result</span>&lt;<span class="syn-type">T</span>, <span class="syn-type">String</span>&gt;
+}</code></pre>
+        </div>
+
+        <h2 id="modules-imports"><span class="section-num">36</span> Module Resolution, Named Imports &amp; Virtual Stdlib Modules</h2>
+        <p>
+          The compiler resolves both relative file imports (<code>import { User } from "../models/user.model"</code>) and built-in framework virtual modules (prefixed with <code>kora/</code> or <code>std/</code>). Missing module paths emit <code>error[E1004]</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment">// Relative project imports (extensions .kora / .kr auto-resolved)</span>
+<span class="syn-kw">import</span> { <span class="syn-type">OrderStatus</span> } <span class="syn-kw">from</span> <span class="syn-str">"../enums/order_status.enum"</span>
+<span class="syn-kw">import</span> { <span class="syn-type">Coordinates</span> } <span class="syn-kw">from</span> <span class="syn-str">"../models/coordinates.model"</span>
+
+<span class="syn-comment">// Built-in framework virtual modules</span>
+<span class="syn-kw">import</span> { <span class="syn-type">App</span>, <span class="syn-type">Response</span> } <span class="syn-kw">from</span> <span class="syn-str">"kora/http"</span></code></pre>
+        </div>
+      </div>
+</body>
+</html>

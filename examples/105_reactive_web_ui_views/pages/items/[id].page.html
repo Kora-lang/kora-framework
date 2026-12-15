@@ -1,0 +1,11 @@
+<section class="card">
+  <span class="pill">Dynamic Route: pages/items/[id].page.kora + [id].page.html</span>
+  <h1>Item ID: {{id}}</h1>
+  <p>Live comment: <strong>{{comment}}</strong></p>
+  <input class="input" type="text" @bind="comment" placeholder="Edit live comment..." />
+  <div class="row">
+    <button class="btn" @click="addLike">Likes: {{likes}}</button>
+    <a class="btn-ghost" href="/items/105">Switch to /items/105</a>
+    <a class="btn-ghost" href="/items/kora-pro">Switch to /items/kora-pro</a>
+  </div>
+</section>

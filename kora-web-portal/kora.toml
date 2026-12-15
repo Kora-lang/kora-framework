@@ -1,0 +1,15 @@
+[package]
+name = "kora-web-portal"
+version = "0.18.0"
+edition = "2026"
+description = "Complete Kora Official Documentation Portal rendered natively with Kora Reactive Web UI (*.page.kora, *.component.kora, *.layout.kora)"
+repository = "https://github.com/Kora-lang/kora-framework"
+homepage = "https://www.kora-lang.org/"
+
+[web]
+port = 18421
+layouts = "layouts"
+components = "components"
+pages = "pages"
+assets = "assets"
+clean_code_strict = true

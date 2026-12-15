@@ -45,13 +45,30 @@ function analyzeKoraDocument(document) {
     const hasEntity = /@table\s*\(/.test(text) || /@entity\b/.test(text);
     const hasModel = /\bmodel\s+[A-Za-z0-9_]+/.test(text);
     const hasActor = /class\s+[A-Za-z0-9_]*Actor/.test(text);
+    const isWebView = /\.(view|page|component|layout|ui)\.(kora|kr)$/i.test(fileName) || /^\s*(view|page|component|layout)\s+[A-Za-z0-9_]+\s*\{/m.test(text);
 
     let classification = "Library Module";
     let icon = "";
     let isRunnable = false;
     let runCommand = null;
 
-    if (isTestFile) {
+    if (isWebView) {
+        const dynMatch = fileName.match(/\[(\.\.\.)?([A-Za-z0-9_]+)\]/);
+        if (dynMatch) {
+            const paramLabel = dynMatch[1] ? `*${dynMatch[2]}` : `:${dynMatch[2]}`;
+            classification = `Dynamic Reactive Route (${paramLabel})`;
+        } else if (/\.page\.(kora|kr)$/i.test(fileName) || /^\s*page\s+/m.test(text)) {
+            classification = "Reactive Web Page";
+        } else if (/\.component\.(kora|kr)$/i.test(fileName) || /^\s*component\s+/m.test(text)) {
+            classification = "Reactive UI Component";
+        } else if (/\.layout\.(kora|kr)$/i.test(fileName) || /^\s*layout\s+/m.test(text)) {
+            classification = "Web Page Layout";
+        } else {
+            classification = "Reactive Web View";
+        }
+        isRunnable = true;
+        runCommand = "kora.runFile";
+    } else if (isTestFile) {
         classification = "Automated Test Suite";
         icon = "";
         isRunnable = true;
@@ -229,6 +246,10 @@ function activate(context) {
 
                 // Keywords
                 const keywords = [
+                    { label: 'view', detail: 'Reactive Kora Web UI View (*.view.kora)', kind: vscode.CompletionItemKind.Class, snippet: '@route("/${1:path}")\n@title("${2:Title}")\nview ${3:MyView} {\n\tstate count: Int = 0\n\n\tfn increment() {\n\t\tcount = count + 1\n\t}\n\n\trender {\n\t\t<main>\n\t\t\t<h1>Count: {{count}}</h1>\n\t\t\t<button @click="increment">+1</button>\n\t\t</main>\n\t}\n}' },
+                    { label: 'page', detail: 'Reactive Kora Web Page (*.page.kora)', kind: vscode.CompletionItemKind.Class, snippet: '@route("/${1:page}")\n@title("${2:Page Title}")\npage ${3:MyPage} {\n\tstate query: String = ""\n\n\trender {\n\t\t<section>\n\t\t\t<h1>${2:Page Title}</h1>\n\t\t\t${0}\n\t\t</section>\n\t}\n}' },
+                    { label: 'component', detail: 'Reusable Kora UI Component (*.component.kora)', kind: vscode.CompletionItemKind.Class, snippet: 'component ${1:MyComponent} {\n\trender {\n\t\t<div>${0}</div>\n\t}\n}' },
+                    { label: 'state', detail: 'Declare a reactive UI state variable', kind: vscode.CompletionItemKind.Keyword, snippet: 'state ${1:name}: ${2:String} = ${3:""}' },
                     { label: 'model', detail: 'Pure immutable Data Transfer Object / Domain Model', kind: vscode.CompletionItemKind.Class, snippet: 'model ${1:Name} {\n\t${2:field}: ${3:String}\n}' },
                     { label: 'class', detail: 'Stateful service class with Dependency Injection', kind: vscode.CompletionItemKind.Class, snippet: 'class ${1:Name}Service implements ${2:Interface} {\n\tdb: Database\n\n\tinit(db: Database) {\n\t\tthis.db = db\n\t}\n\n\tfn ${3:execute}() -> ${4:Unit} {\n\t\t${0}\n\t}\n}' },
                     { label: 'interface', detail: 'Behavioral contract interface', kind: vscode.CompletionItemKind.Interface, snippet: 'interface ${1:Name} {\n\tfn ${2:method}(${3:param}: ${4:Type}) -> ${5:ReturnType}\n}' },
@@ -262,7 +283,7 @@ function activate(context) {
                 }
 
                 // Decorators
-                const decorators = ['@entity', '@table', '@primary', '@autoIncrement', '@unique', '@index', '@required', '@email', '@min', '@max', '@default', '@column', '@collection', '@id'];
+                const decorators = ['@entity', '@table', '@primary', '@autoIncrement', '@unique', '@index', '@required', '@email', '@min', '@max', '@default', '@column', '@collection', '@id', '@route', '@title', '@layout', '@description', '@bind', '@click', '@input', '@if', '@for'];
                 for (const dec of decorators) {
                     const item = new vscode.CompletionItem(dec, vscode.CompletionItemKind.Property);
                     item.detail = `Kora Decorator: ${dec}`;
@@ -648,17 +669,68 @@ function activate(context) {
     });
     context.subscriptions.push(codeLensProvider);
 
+    function isKoraRunnableTarget(candidatePath) {
+        if (!candidatePath || typeof candidatePath !== 'string') return false;
+        const lower = candidatePath.toLowerCase();
+        if (
+            lower.endsWith('.kora') ||
+            lower.endsWith('.kr') ||
+            lower.endsWith('.page.html') ||
+            lower.endsWith('.component.html') ||
+            lower.endsWith('.layout.html') ||
+            lower.endsWith('.view.html')
+        ) {
+            return true;
+        }
+        try {
+            if (fs.existsSync(candidatePath) && fs.statSync(candidatePath).isDirectory()) {
+                return fs.existsSync(path.join(candidatePath, 'kora.toml'));
+            }
+        } catch {
+            return false;
+        }
+        return false;
+    }
+
+    function findEnclosingKoraWebProject(filePath) {
+        if (!filePath || typeof filePath !== 'string') return null;
+        let current = path.dirname(filePath);
+        for (let depth = 0; depth < 4; depth++) {
+            const tomlPath = path.join(current, 'kora.toml');
+            const pagesDir = path.join(current, 'pages');
+            const viewsDir = path.join(current, 'views');
+            if (fs.existsSync(tomlPath) && (fs.existsSync(pagesDir) || fs.existsSync(viewsDir))) {
+                return current;
+            }
+            const parent = path.dirname(current);
+            if (!parent || parent === current) break;
+            current = parent;
+        }
+        return null;
+    }
+
     // Helper to resolve active Kora file with multiple resilient fallbacks (Editor, Sidebar, Indexed Workspace)
     function resolveActiveKoraFile(filePath) {
-        if (filePath && typeof filePath === 'string') return filePath;
-        if (filePath && filePath.fsPath) return filePath.fsPath;
+        const explicit = (filePath && typeof filePath === 'string')
+            ? filePath
+            : (filePath && filePath.fsPath ? filePath.fsPath : null);
+        if (explicit) {
+            if (isKoraRunnableTarget(explicit)) return explicit;
+            const webRoot = findEnclosingKoraWebProject(explicit);
+            if (webRoot) return webRoot;
+        }
         if (vscode.window.activeTextEditor && vscode.window.activeTextEditor.document) {
-            return vscode.window.activeTextEditor.document.fileName;
+            const activePath = vscode.window.activeTextEditor.document.fileName;
+            if (isKoraRunnableTarget(activePath)) return activePath;
+            const webRoot = findEnclosingKoraWebProject(activePath);
+            if (webRoot) return webRoot;
         }
         if (assistantViewProvider && assistantViewProvider.currentAnalysis && assistantViewProvider.currentAnalysis.filePath) {
-            return assistantViewProvider.currentAnalysis.filePath;
+            if (isKoraRunnableTarget(assistantViewProvider.currentAnalysis.filePath)) {
+                return assistantViewProvider.currentAnalysis.filePath;
+            }
         }
-        if (lastActiveKoraDocument && lastActiveKoraDocument.fileName) {
+        if (lastActiveKoraDocument && lastActiveKoraDocument.fileName && isKoraRunnableTarget(lastActiveKoraDocument.fileName)) {
             return lastActiveKoraDocument.fileName;
         }
         if (copilotEngine && copilotEngine.workspaceEngine && copilotEngine.workspaceEngine.indexedFiles) {
@@ -668,7 +740,7 @@ function activate(context) {
                 }
             }
             for (const [fPath] of copilotEngine.workspaceEngine.indexedFiles) {
-                return fPath;
+                if (isKoraRunnableTarget(fPath)) return fPath;
             }
         }
         return null;
@@ -1001,15 +1073,34 @@ function isKoraFile(document) {
            document.fileName.endsWith('.kr');
 }
 
+function resolveKoraBinary() {
+    try {
+        const configured = vscode.workspace.getConfiguration('kora').get('compilerPath', 'kora');
+        if (configured && configured !== 'kora') {
+            return configured;
+        }
+        if (vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0) {
+            for (const folder of vscode.workspace.workspaceFolders) {
+                const relBin = path.join(folder.uri.fsPath, 'target', 'release', 'kora');
+                if (fs.existsSync(relBin)) return relBin;
+                const dbgBin = path.join(folder.uri.fsPath, 'target', 'debug', 'kora');
+                if (fs.existsSync(dbgBin)) return dbgBin;
+            }
+        }
+    } catch (_) {}
+    return 'kora';
+}
+
 function validateKoraDocument(document) {
     if (!isKoraFile(document)) return;
 
     const filePath = document.fileName;
-    execFile('kora', ['check', filePath], (err, stdout, stderr) => {
+    const koraBin = resolveKoraBinary();
+    execFile(koraBin, ['check', filePath], (err, stdout, stderr) => {
         const diagnostics = [];
         const output = stderr || stdout || '';
 
-        const errorRegex = /(error|warning)\[(E\d+)\]:\s*(.*?)\n\s*-->\s*(.*?):(\d+):(\d+)/g;
+        const errorRegex = /(error|warning)\[(E\d+)\]:\s*(.*?)\n\s*-->\s*(.*?):(\d+)(?::(\d+))?/g;
         let match;
 
         while ((match = errorRegex.exec(output)) !== null) {
@@ -1017,7 +1108,7 @@ function validateKoraDocument(document) {
             const code = match[2];
             const message = match[3];
             const line = parseInt(match[5], 10) - 1;
-            const col = parseInt(match[6], 10) - 1;
+            const col = match[6] ? parseInt(match[6], 10) - 1 : 0;
 
             const range = new vscode.Range(
                 new vscode.Position(Math.max(0, line), Math.max(0, col)),

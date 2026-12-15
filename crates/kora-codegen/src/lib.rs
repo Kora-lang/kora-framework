@@ -5,11 +5,21 @@
 
 pub mod fullstack_interop;
 pub mod incremental;
+pub mod web_view;
 pub use fullstack_interop::{
     VNode, emit_c_header, emit_python_bindings, emit_typescript_bindings, emit_wasm_bindgen_shim,
     render_ssr_document,
 };
 pub use incremental::{CachedBuildUnit, IncrementalBuildCache};
+pub use web_view::{
+    ActionOp, CompiledWebView, KORA_UI_RUNTIME_JS, PageSeoGeoMeta, ParsedWebView,
+    RequestGeoContext, StateField, ViewAction, ViewDiagnostic, ViewKind, compile_web_view,
+    compile_web_view_with_context, compile_web_view_with_params, extract_route_params,
+    format_web_view, generate_llms_full_txt, generate_llms_txt, generate_robots_txt,
+    generate_sitemap_xml, infer_route_from_file_path, is_web_html_template, is_web_view_path,
+    normalize_route_pattern, parse_standalone_html_view, parse_web_view, strip_ui_suffix,
+    validate_web_view,
+};
 
 use std::fmt::Write;
 use std::fs;

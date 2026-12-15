@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script src="../js/theme-init.js?v=b8226de5"></script>
+  <script src="../js/theme-init.js?v=603babec"></script>
   <title>HTTP Routing, Extractors &amp; OpenAPI 3.1 — Kora Documentation</title>
   <meta name="description" content="kora-http powered by Axum and Tokio: App bootstrapping on port 7582, REST routes, DTO defense, automatic OpenAPI 3.1 Swagger UI, and dynamic SEO/Geo headers.">
   <link rel="canonical" href="https://www.kora-lang.org/pages/http-routing-openapi.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../css/tailwind.css?v=b8226de5">
-  <script defer src="../js/shell.js?v=b8226de5"></script>
-  <script defer src="../js/github-stats.js?v=b8226de5"></script>
-  <script defer src="../js/app.js?v=b8226de5"></script>
-  <script defer src="../js/search-index.js?v=b8226de5"></script>
-  <script defer src="../js/search.js?v=b8226de5"></script>
-  <script defer src="../js/code.js?v=b8226de5"></script>
+  <link rel="stylesheet" href="../css/tailwind.css?v=603babec">
+  <script defer src="../js/shell.js?v=603babec"></script>
+  <script defer src="../js/github-stats.js?v=603babec"></script>
+  <script defer src="../js/app.js?v=603babec"></script>
+  <script defer src="../js/search-index.js?v=603babec"></script>
+  <script defer src="../js/search.js?v=603babec"></script>
+  <script defer src="../js/code.js?v=603babec"></script>
 </head>
 <body>
   <header id="kora-header"></header>
@@ -134,6 +134,36 @@ kora swagger src/main.kora --out dist/openapi.json</code></pre>
         <p>
           For public web backends and storefronts (see <code>examples/03_crud_products_api</code>), <code>kora-http</code> supports dynamic OpenGraph/Twitter meta synthesis and edge geolocation header inspection (<code>CF-IPCountry</code>, <code>X-Geo-Region</code>) for localized pricing and content negotiation.
         </p>
+
+        <h2 id="reactive-web-ui-dynamic-routes"><span class="section-num">60b</span> Angular-Style Kora Web UI (<code>.html</code> + <code>.css</code> + <code>.kora</code>), Dynamic <code>[id]</code> Routes &amp; Auto SEO / GEO / LLM</h2>
+        <p>
+          Kora's native Reactive Web UI engine (<code>crates/kora-codegen/src/web_view.rs</code> + <code>crates/kora-http/src/web_ui.rs</code>) keeps <strong>HTML pure (<code>*.page.html</code>, <code>*.component.html</code>, or plain <code>pages/about.html</code>)</strong>, <strong>CSS pure (<code>*.css</code>)</strong>, and <strong>Kora logic clean (<code>*.page.kora</code>)</strong>. Any plain <code>.html</code> file works with zero <code>.kora</code> boilerplate, while paired <code>.kora</code> files add reactive <code>state</code>, <code>fn</code> actions, and SEO/GEO/LLM metadata. Every Kora web server automatically serves <code>/sitemap.xml</code>, <code>/robots.txt</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/manifest.webmanifest</code>, OpenGraph/Twitter Cards, Schema.org JSON-LD, and Edge GEO headers (<code>CF-IPCountry</code>, <code>X-Geo-Region</code>, <code>Accept-Language</code> -> <code>{{geoCountry}}</code>).
+        </p>
+        <table>
+          <thead><tr><th>File Path</th><th>Auto-Inferred Route</th><th>Injected Reactive Params &amp; Auto Endpoints</th></tr></thead>
+          <tbody>
+            <tr><td><code>pages/about.html</code></td><td><code>/about</code></td><td>Pure HTML (zero <code>.kora</code> required) + <code>{{geoCountry}}</code> + <code>/sitemap.xml</code></td></tr>
+            <tr><td><code>pages/items/[id].page.kora</code> + <code>.html</code></td><td><code>/items/:id</code></td><td><code>{{id}}</code> (SSR + client <code>state.id</code>) + dynamic SEO/JSON-LD</td></tr>
+            <tr><td><code>pages/blog/[category]/[slug].page.html</code></td><td><code>/blog/:category/:slug</code></td><td><code>{{category}}</code>, <code>{{slug}}</code></td></tr>
+            <tr><td><code>pages/docs/[...path].page.html</code></td><td><code>/docs/*path</code></td><td><code>{{path}}</code> (catch-all wildcard)</td></tr>
+          </tbody>
+        </table>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment">// pages/items/[id].page.kora — paired automatically with [id].page.html &amp; [id].page.css</span>
+<span class="syn-decorator">@title</span>(<span class="syn-str">"Item {{id}} — Kora Store"</span>)
+<span class="syn-decorator">@description</span>(<span class="syn-str">"Live reactive detail page for {{id}}"</span>)
+<span class="syn-decorator">@geo</span>(<span class="syn-str">"GLOBAL"</span>)
+<span class="syn-decorator">@llm</span>(<span class="syn-str">"Structured product page for {{id}} exposed in /llms.txt"</span>)
+<span class="syn-decorator">@schema</span>(<span class="syn-str">"Product"</span>)
+<span class="syn-kw">page</span> <span class="syn-type">ItemDetailPage</span> {
+    <span class="syn-kw">state</span> likes: <span class="syn-type">Int</span> = <span class="syn-num">1</span>
+    <span class="syn-kw">fn</span> <span class="syn-fn">addLike</span>() { likes = likes + <span class="syn-num">1</span> }
+}</code></pre>
+        </div>
       </div>
     </main>
     <aside id="kora-toc"></aside>

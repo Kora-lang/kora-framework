@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Project &amp; Feature Templates — Kora Documentation</title>
+  <meta name="description" content="Standard Kora project directory layout, feature-sliced Clean Architecture, entities vs models segregation, official templates, CLI generators, and production Docker builds.">
+  <meta name="kora-route" content="/project-feature-templates">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Standard Kora project directory layout, feature-sliced Clean Architecture, entities vs models segregation, official templates, CLI generators, and production Docker builds.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Scaffolding &amp; Layout</span>
+            <span class="badge badge-emerald">Clean Architecture Templates</span>
+            <span class="badge badge-purple">Sections 111&ndash;116</span>
+          </div>
+          <h1>Project &amp; Feature Templates</h1>
+          <p class="lead">
+            Standardized directory architectures, strict layer segregation, CLI scaffolding generators, and container templates used consistently across all 103 official Kora reference projects.
+          </p>
+        </div>
+
+        <h2 id="standard-directory-tree"><span class="section-num">111</span> Canonical Clean Architecture Directory Layout</h2>
+        <p>
+          Every production Kora project follows a predictable, compiler-verified tree that enables instant onboarding across large engineering teams:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">text</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>my-service/
+├── kora.toml                    # Project manifest, dependencies, entrypoint
+├── .env                         # Environment variables (never committed)
+├── Dockerfile                   # Multi-stage native release container
+├── docker-compose.yml           # Local DB, Redis, and service stack
+└── src/
+    ├── main.kora                # Application.bootstrap() composition root (E5004)
+    ├── enums/                   # Pure algebraic enum definitions (E5001)
+    ├── entities/                # Persistent ORM @table / @collection models (E5002)
+    ├── models/                  # API Request / Response DTOs (E5002)
+    ├── interfaces/              # Repository &amp; service contracts (E5002)
+    ├── events/                  # Domain &amp; realtime event payloads
+    ├── repositories/            # Database query implementations
+    ├── services/                # Pure business rules &amp; transactions (E5003)
+    ├── controllers/             # HTTP request coordination (E5003)
+    ├── routes/                  # Route registration classes
+    └── tests/                   # Unit (*_unit.test.kora) &amp; load (*_load.test.kora)</code></pre>
+        </div>
+
+        <h2 id="entities-vs-models"><span class="section-num">112</span> Strict Segregation: <code>entities/</code> vs <code>models/</code></h2>
+        <p>
+          Database table structures (<code>entities/</code>) frequently contain sensitive columns such as <code>passwordHash</code>, internal audit fields, or tenant partition keys. Separating API transport envelopes into <code>models/</code> guarantees sensitive database columns are never accidentally leaked over HTTP responses.
+        </p>
+
+        <h2 id="feature-sliced-modules"><span class="section-num">113</span> Feature-Sliced Domain Architecture</h2>
+        <p>
+          For large enterprise services (see <code>examples/09_enterprise_clean_architecture</code> with 40+ files), co-locate each domain slice under <code>src/features/&lt;feature-name&gt;/</code> with its own models, interfaces, events, service, and controller while sharing common primitives in <code>src/shared/</code>.
+        </p>
+
+        <h2 id="official-project-templates"><span class="section-num">114</span> Official Project Templates</h2>
+        <div class="cards-grid grid-3">
+          <div class="card">
+            <h3>REST API Service</h3>
+            <p>Clean Architecture HTTP server on port <code>7582</code>, DTO validation, OpenAPI 3.1 Swagger, and <code>/health</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Event-Driven Microservice</h3>
+            <p>Outbox table, domain event publisher, SAGA coordinator, and structured trace propagation.</p>
+          </div>
+          <div class="card">
+            <h3>Realtime &amp; Worker Node</h3>
+            <p>WebSocket pub/sub hub paired with <code>kora-queue</code> asynchronous background worker pools.</p>
+          </div>
+        </div>
+
+        <h2 id="cli-generators"><span class="section-num">115</span> Scaffolding with <code>kora create</code>, <code>kora init</code> &amp; <code>kora g feature</code></h2>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-comment"># Create a new standalone project</span>
+kora create billing-service
+
+<span class="syn-comment"># Or initialize inside an existing directory safely</span>
+kora init
+
+<span class="syn-comment"># Generate a full Clean Architecture feature slice</span>
+kora g feature invoices</code></pre>
+        </div>
+
+        <h2 id="docker-production-builds"><span class="section-num">116</span> Production Multi-Stage Docker Builds</h2>
+        <p>
+          Compile your Kora service into a stripped native release binary inside a builder stage and copy only the final executable into a minimal runtime stage for tiny attack surface and rapid horizontal autoscaling.
+        </p>
+      </div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+// TopBar Component Logic (paired automatically with topbar.component.html)
+component TopBar {
+    state theme: String = "dark"
+
+    fn toggleTheme() {
+        theme = theme == "dark" ? "light" : "dark"
+    }
+}

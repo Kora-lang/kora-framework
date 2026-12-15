@@ -58,11 +58,11 @@
       ]
     },
     {
-      title: 'Tooling & 104 Examples',
+      title: 'Tooling & 105 Examples',
       items: [
         { file: 'pages/cli-tooling.html', title: 'CLI & Package Manager', sections: '136-145' },
         { file: 'pages/vscode-extension.html', title: 'IDE Extension, LSP & AI Agent', sections: '146-152' },
-        { file: 'pages/examples-catalog.html', title: '104 Production Examples', sections: '153-162' }
+        { file: 'pages/examples-catalog.html', title: '105 Production Examples', sections: '153-162' }
       ]
     }
   ];
@@ -127,7 +127,7 @@
             <a href="${resolveHref('pages/crates-reference.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">33 Crates</a>
             <a href="${resolveHref('pages/vscode-extension.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">Extension</a>
             <a href="${resolveHref('pages/cli-tooling.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">CLI</a>
-            <a href="${resolveHref('pages/examples-catalog.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">104 Examples</a>
+            <a href="${resolveHref('pages/examples-catalog.html')}" class="px-2.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface)] hover:no-underline rounded-[2px]">105 Examples</a>
           </nav>
         </div>
 
@@ -232,7 +232,7 @@
             <li><a href="${resolveHref('pages/crates-reference.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">33 Workspace Crates</a></li>
             <li><a href="${resolveHref('pages/cli-tooling.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">CLI &amp; Package Manager</a></li>
             <li><a href="${resolveHref('pages/vscode-extension.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">VS Code &amp; IDE Extension</a></li>
-            <li><a href="${resolveHref('pages/examples-catalog.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">104 Production Examples</a></li>
+            <li><a href="${resolveHref('pages/examples-catalog.html')}" class="text-[var(--ink-secondary)] hover:text-[var(--ink)]">105 Production Examples</a></li>
           </ul>
         </div>
         <div>

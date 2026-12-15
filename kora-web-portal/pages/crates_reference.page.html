@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>33 Workspace Crates Reference — Kora Documentation</title>
+  <meta name="description" content="Complete technical reference of all 33 modular Rust crates in the Kora-lang/kora-framework Cargo workspace: compiler, kora-backend DI platform, kora-events CQRS/Saga, HTTP, ORM, Auth, 8 backend stdlib crates, LSP, and CLI.">
+  <meta name="kora-route" content="/crates-reference">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Complete technical reference of all 33 modular Rust crates in the Kora-lang/kora-framework Cargo workspace: compiler, kora-backend DI platform, kora-events CQRS/Saga, HTTP, ORM, Auth, 8 backend stdlib crates, LSP, and CLI.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-purple">Workspace Architecture</span>
+            <span class="badge badge-blue">33 Modular Rust Crates</span>
+            <span class="badge badge-emerald">Sections 125&ndash;130</span>
+          </div>
+          <h1>33 Workspace Crates Deep Technical Reference</h1>
+          <p class="lead">
+            The entire Kora compiler, unified Backend Platform, CQRS/Saga event engine, backend standard library, multi-engine ORM, HTTP server &amp; outbound client, language server, and CLI live in a clean, unidirectional Cargo workspace under <a href="https://github.com/Kora-lang/kora-framework/tree/main/crates" target="_blank" rel="noopener"><code>crates/</code></a> enforcing Rust Edition 2024 and <code>unsafe_code = "forbid"</code> (verified by 233 passing workspace tests across 33/33 security &amp; performance test suites).
+          </p>
+        </div>
+
+        <h2 id="crates-compiler-frontend"><span class="section-num">125</span> Compiler Frontend Crates (5 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities &amp; Public Types</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-span</code></td><td><code>crates/kora-span</code></td><td><code>Span</code>, <code>BytePos</code>, <code>SourceMap</code> for byte-exact source locations and line/column mapping.</td></tr>
+              <tr><td><code>kora-diagnostics</code></td><td><code>crates/kora-diagnostics</code></td><td><code>Diagnostic</code>, <code>DiagnosticBag</code>, ANSI terminal snippet renderer for <code>E0xxx</code>&ndash;<code>E5xxx</code>.</td></tr>
+              <tr><td><code>kora-lexer</code></td><td><code>crates/kora-lexer</code></td><td><code>tokenize()</code>, <code>Token</code>, <code>TokenKind</code>, decorator and character literal scanning.</td></tr>
+              <tr><td><code>kora-ast</code></td><td><code>crates/kora-ast</code></td><td>Typed AST definitions: <code>Module</code>, <code>Item</code>, <code>Stmt</code>, <code>Expr</code>, <code>TypeExpr</code>, <code>Pattern</code>.</td></tr>
+              <tr><td><code>kora-parser</code></td><td><code>crates/kora-parser</code></td><td><code>parse_module()</code>, recursive descent items, Pratt expression precedence, recursion guard, error recovery.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-semantic-backend"><span class="section-num">126</span> Semantic Analysis, Ownership &amp; Codegen Crates (4 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities &amp; Public Types</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-hir</code></td><td><code>crates/kora-hir</code></td><td><code>lower_and_resolve()</code>, lexical scopes, prelude symbols, <code>verify_architectural_purity()</code>.</td></tr>
+              <tr><td><code>kora-ty</code></td><td><code>crates/kora-ty</code></td><td><code>check_module()</code>, <code>TypeInferenceEngine</code>, interface conformance, single-null enforcement.</td></tr>
+              <tr><td><code>kora-ownership</code></td><td><code>crates/kora-ownership</code></td><td><code>analyze_ownership()</code>, escape analysis, <code>Arc</code> promotion, cycle detection (<code>E3001</code>).</td></tr>
+              <tr><td><code>kora-codegen</code></td><td><code>crates/kora-codegen</code></td><td><code>generate_rust()</code>, <code>compile_native()</code> emitting verified <code>#![forbid(unsafe_code)]</code> Rust.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-runtime-data"><span class="section-num">127</span> Backend Platform, Runtime, Web, ORM, Security, Events &amp; Realtime Crates (7 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities &amp; Modules</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-backend</code></td><td><code>crates/kora-backend</code></td><td>Unified Backend Platform: type-safe <code>ServiceContainer</code> (Singleton/Transient/Scoped), multi-tenant <code>RequestContext</code>, Startup/LIFO Shutdown hooks, <code>BackendApplication</code>, and graceful shutdown.</td></tr>
+              <tr><td><code>kora-events</code></td><td><code>crates/kora-events</code></td><td>Typed <code>DomainEventEnvelope</code>, <code>EventBus</code>, transactional <code>OutboxStore</code>, CQRS <code>CommandBus</code>/<code>QueryBus</code>, and <code>SagaOrchestrator</code> with reverse-order compensating rollbacks.</td></tr>
+              <tr><td><code>kora-runtime</code></td><td><code>crates/kora-runtime</code></td><td><code>collections</code>, <code>sync</code>, <code>stream</code>, <code>memory</code>, <code>email</code>, <code>media</code>, <code>document</code>, and <code>storage</code> (<code>LocalDiskStorageDriver</code> with atomic writes, real <code>sha2::Sha256</code> checksums, CWE-22 jail &amp; HMAC pre-signed URLs).</td></tr>
+              <tr><td><code>kora-http</code></td><td><code>crates/kora-http</code></td><td>Axum/Tokio HTTP engine, Route Groups, Controllers, Content Negotiation (JSON/XML/YAML/Text), RFC 7578 Multipart, Pagination/Filter/Sort, CSRF, Body Limits, HTTP ETag Cache, Multi-Method OpenAPI 3.1 + <code>/docs</code> Swagger UI, and Graceful Shutdown.</td></tr>
+              <tr><td><code>kora-orm</code></td><td><code>crates/kora-orm</code></td><td>Parameterized SQL query builder, real <code>PgPool</code>, <code>MySqlPool</code>, file-SQLite WAL + FK, <code>_kora_migrations</code> with SHA-256 drift check, <code>CursorPage&lt;T&gt;</code>, <code>DatabaseError</code> mapping, <code>Repository</code> trait, and async <code>SqliteUnitOfWork</code> with nested savepoints.</td></tr>
+              <tr><td><code>kora-auth</code></td><td><code>crates/kora-auth</code></td><td>Argon2id password hashing, RFC 7519 HS256 JWT (<code>alg</code> pinning), <code>ApiKeyManager</code>, OAuth 2.0 + OIDC + PKCE (<code>S256</code>), <code>SessionStore</code> with fixation rotation, RBAC &amp; ABAC <code>PolicyEngine</code>/<code>RouteGuard</code>.</td></tr>
+              <tr><td><code>kora-realtime</code></td><td><code>crates/kora-realtime</code></td><td>Topic pub/sub <code>RealtimeHub</code>, <code>ChannelAuthorizer</code>, room/presence state with heartbeat &amp; stale eviction, SSE framing &amp; <code>SseReplayBuffer</code> (<code>Last-Event-ID</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-backend-stdlib"><span class="section-num">128</span> Essential Backend Standard Library Crates (8 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Production Capabilities</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-crypto</code></td><td><code>crates/kora-crypto</code></td><td>SHA-256/512, HMAC-SHA256/512, RFC 5869 HKDF-SHA256, RFC 2898 PBKDF2-HMAC-SHA256, OS CSPRNG, constant-time compare (<code>subtle</code>), Base64/Base64URL/Hex codecs.</td></tr>
+              <tr><td><code>kora-time</code></td><td><code>crates/kora-time</code></td><td>RFC 3339 / ISO-8601 <code>KoraDateTime</code>, fixed-offset timezone formatting, duration &amp; business-day math, <code>Deadline</code>, injectable <code>SystemClock</code> &amp; <code>FixedClock</code>.</td></tr>
+              <tr><td><code>kora-money</code></td><td><code>crates/kora-money</code></td><td>Exact 128-bit fixed-point <code>Decimal</code> (Banker's Rounding), ISO-4217 <code>Money</code> (currency-safe ops, penny-exact <code>allocate</code>), and double-entry <code>JournalTransaction</code> balance validator.</td></tr>
+              <tr><td><code>kora-id</code></td><td><code>crates/kora-id</code></td><td>UUID v4, RFC 9562 time-ordered UUID v7, Crockford Base32 ULID, unbiased NanoID, 64-bit <code>SnowflakeGenerator</code>, and Stripe-style typed <code>PrefixedId</code>.</td></tr>
+              <tr><td><code>kora-config</code></td><td><code>crates/kora-config</code></td><td>Layered <code>ConfigStore</code> (defaults &lt; TOML &lt; <code>.env</code> &lt; OS env), required-key schema validation, automatic secret redaction, and deterministic SHA-256 <code>FeatureFlags</code> rollouts.</td></tr>
+              <tr><td><code>kora-validate</code></td><td><code>crates/kora-validate</code></td><td>Declarative DTO <code>Validator</code> &amp; <code>ValidationReport</code> (RFC 5322 email, URL scheme pinning, IPv4/IPv6, UUID, E.164 phone, IBAN Mod-97, Luhn card check, HTML escaping).</td></tr>
+              <tr><td><code>kora-cache</code></td><td><code>crates/kora-cache</code></td><td>Bounded LRU+TTL <code>TtlCache</code> with tag-based bulk invalidation, async <code>Singleflight</code> cache-stampede coalescer, and <code>LeaseLockManager</code> with monotonic fencing tokens.</td></tr>
+              <tr><td><code>kora-http-client</code></td><td><code>crates/kora-http-client</code></td><td>Async outbound HTTP/1.1 client over <code>hyper</code> + <code>tokio::net::TcpStream</code> with timeouts, exponential-backoff retries on <code>429</code>/<code>5xx</code>, Bearer/API-key auth, and JSON codecs.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-developer-tooling"><span class="section-num">129</span> Async Ops, Quality, Benchmarking &amp; CLI Crates (9 Crates)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Path</th><th>Core Responsibilities</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>kora-queue</code></td><td><code>crates/kora-queue</code></td><td><code>JobPriority</code> queues, delayed scheduling, exponential backoff, dedup keys, visibility timeouts, job cancellation, <code>replay_dead_letter</code>, and 5-field <code>CronSchedule</code>.</td></tr>
+              <tr><td><code>kora-observability</code></td><td><code>crates/kora-observability</code></td><td>Structured JSON logging (<code>LogLevel</code> + PII redaction), Prometheus text exposition, <code>HealthRegistry</code>, W3C <code>TraceParent</code>, and OTLP JSON <code>DistributedTracer</code>.</td></tr>
+              <tr><td><code>kora-pkg</code></td><td><code>crates/kora-pkg</code></td><td>Package manifest (<code>kora.toml</code>), SemVer dependency solver, and SHA-256 <code>kora.lock</code> verification.</td></tr>
+              <tr><td><code>kora-fmt</code></td><td><code>crates/kora-fmt</code></td><td>Canonical code formatter enforcing 4-space indentation and <code>--check</code> CI mode.</td></tr>
+              <tr><td><code>kora-lsp</code></td><td><code>crates/kora-lsp</code></td><td>JSON-RPC 2.0 Language Server Protocol daemon powering VS Code, Neovim, Helix, Emacs.</td></tr>
+              <tr><td><code>kora-testing</code></td><td><code>crates/kora-testing</code></td><td>10 assertions, isolated <code>TestSuite</code> with teardown, in-memory HTTP <code>TestHttpClient</code> (<code>oneshot</code>), and <code>MockSpy</code> call verifier.</td></tr>
+              <tr><td><code>kora-profiler</code></td><td><code>crates/kora-profiler</code></td><td><code>SpanProfiler</code> computing <code>p50</code>/<code>p95</code>/<code>p99</code> latency percentiles, min/avg/max, and JSON export.</td></tr>
+              <tr><td><code>kora-bench</code></td><td><code>crates/kora-bench</code></td><td>Real statistical <code>BenchmarkHarness::run_sync</code> warmup + measured ops/sec + <code>compare_baseline</code> regression detector (<code>kora bench</code>).</td></tr>
+              <tr><td><code>kora-cli</code></td><td><code>crates/kora-cli</code></td><td>Primary user binary orchestrating all subcommands, OpenAPI 3.1 synthesis, real benchmarks, and examples catalog.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="crates-dependency-graph"><span class="section-num">130</span> Unidirectional Dependency Discipline &amp; Workspace Lints</h2>
+        <p>
+          Workspace boundaries prevent circular crate coupling: lower-level crates (<code>kora-span</code>, <code>kora-ast</code>) have zero dependencies on upper layers, while root <code>Cargo.toml</code> enforces <code>unsafe_code = "forbid"</code> and <code>clippy::all = "warn"</code> globally across all 33 crates. See <a href="https://github.com/Kora-lang/kora-framework/blob/main/crates/BACKEND_MISSING_FEATURES_README.md" target="_blank" rel="noopener"><code>crates/BACKEND_MISSING_FEATURES_README.md</code></a> for the live capability audit.
+        </p>
+      </div>
+</body>
+</html>

@@ -457,6 +457,44 @@ fn check_and_warn_missing_dependencies() {
 }
 
 fn cmd_check(path: Option<&String>) -> ExitCode {
+    if let Some(p_str) = path {
+        let p = Path::new(p_str);
+        if p.is_file() {
+            if kora_codegen::is_web_view_path(p) {
+                if let Some(root) = find_enclosing_web_ui_root(p) {
+                    return check_web_view_target(&root);
+                }
+                return check_web_view_target(p);
+            }
+            if kora_codegen::is_web_html_template(p) {
+                if let Some(root) = find_enclosing_web_ui_root(p) {
+                    return check_web_view_target(&root);
+                }
+            }
+            if !is_kora_source_file(p) {
+                if let Some(root) = find_enclosing_web_ui_root(p) {
+                    eprintln!(
+                        "Note: `{}` is not a Kora source file; checking enclosing Kora Web UI project `{}`.",
+                        p.display(),
+                        root.display()
+                    );
+                    return check_web_view_target(&root);
+                }
+                eprintln!(
+                    "error: `{}` is not a Kora source file (expected `.kora`, `.kr`, a Kora Web UI `.page.html`/`.component.html` file, or a Kora project directory).",
+                    p.display()
+                );
+                return ExitCode::FAILURE;
+            }
+        }
+        if p.is_dir()
+            && dir_has_web_views(p)
+            && !p.join("main.kora").exists()
+            && !p.join("src/main.kora").exists()
+        {
+            return check_web_view_target(p);
+        }
+    }
     let resolved_path = match resolve_entrypoint_or_default(path, false) {
         Ok(p) => p,
         Err(e) => {
@@ -764,6 +802,44 @@ fn cmd_build(path: Option<&String>) -> ExitCode {
 }
 
 fn cmd_run(path: Option<&String>) -> ExitCode {
+    if let Some(p_str) = path {
+        let p = Path::new(p_str);
+        if p.is_file() {
+            if kora_codegen::is_web_view_path(p) {
+                if let Some(root) = find_enclosing_web_ui_root(p) {
+                    return run_web_view_server(&root);
+                }
+                return run_web_view_server(p);
+            }
+            if kora_codegen::is_web_html_template(p) {
+                if let Some(root) = find_enclosing_web_ui_root(p) {
+                    return run_web_view_server(&root);
+                }
+            }
+            if !is_kora_source_file(p) {
+                if let Some(root) = find_enclosing_web_ui_root(p) {
+                    eprintln!(
+                        "Note: `{}` is not a Kora source file; running enclosing Kora Web UI project `{}`.",
+                        p.display(),
+                        root.display()
+                    );
+                    return run_web_view_server(&root);
+                }
+                eprintln!(
+                    "error: `{}` is not a Kora source file (expected `.kora`, `.kr`, a Kora Web UI `.page.html`/`.component.html` file, or a Kora project directory).",
+                    p.display()
+                );
+                return ExitCode::FAILURE;
+            }
+        }
+        if p.is_dir()
+            && dir_has_web_views(p)
+            && !p.join("main.kora").exists()
+            && !p.join("src/main.kora").exists()
+        {
+            return run_web_view_server(p);
+        }
+    }
     check_and_warn_missing_dependencies();
     let resolved_path = match resolve_entrypoint_or_default(path, true) {
         Ok(p) => p,
@@ -1720,6 +1796,77 @@ fn cmd_generate(subcmd: Option<&String>, name: Option<&String>) -> ExitCode {
     let singular_pascal = to_pascal_case(&singular_lower);
 
     match subcmd_str.as_str() {
+        "view" | "page" | "component" | "layout" => {
+            let (folder, kind_suffix, kind_kw, ann) = match subcmd_str.as_str() {
+                "page" => (
+                    "pages",
+                    "page",
+                    "page",
+                    format!(
+                        "@route(\"/{feat_lower}\")\n@title(\"{feat_pascal}\")\n@description(\"{feat_pascal} page powered by Kora\")\n@schema(\"WebPage\")\n"
+                    ),
+                ),
+                "component" => ("components", "component", "component", String::new()),
+                "layout" => ("layouts", "layout", "layout", String::new()),
+                _ => (
+                    "views",
+                    "view",
+                    "view",
+                    format!(
+                        "@route(\"/{feat_lower}\")\n@title(\"{feat_pascal}\")\n@description(\"{feat_pascal} reactive view\")\n"
+                    ),
+                ),
+            };
+            let target_dir = PathBuf::from(folder);
+            fs::create_dir_all(&target_dir).ok();
+            let kora_path = target_dir.join(format!("{singular_lower}.{kind_suffix}.kora"));
+            let html_path = target_dir.join(format!("{singular_lower}.{kind_suffix}.html"));
+            let css_path = target_dir.join(format!("{singular_lower}.{kind_suffix}.css"));
+
+            let kora_content = if subcmd_str == "layout" {
+                format!(
+                    "// Layout logic & reactive state (paired automatically with {singular_lower}.layout.html & .css)\n\
+                     layout {feat_pascal} {{\n\
+                     \x20   state theme: String = \"dark\"\n\n\
+                     \x20   fn toggleTheme() {{\n\
+                     \x20       theme = theme == \"dark\" ? \"light\" : \"dark\"\n\
+                     \x20   }}\n\
+                     }}\n"
+                )
+            } else {
+                format!(
+                    "// Clean Code Kora UI logic (paired automatically with {singular_lower}.{kind_suffix}.html & .css)\n\
+                     {ann}{kind_kw} {feat_pascal} {{\n\
+                     \x20   state title: String = \"{feat_pascal}\"\n\
+                     \x20   state count: Int = 0\n\n\
+                     \x20   fn increment() {{\n\
+                     \x20       count = count + 1\n\
+                     \x20   }}\n\
+                     }}\n"
+                )
+            };
+            let html_content = if subcmd_str == "layout" {
+                "<div class=\"kora-layout\">\n  <slot />\n</div>\n".to_string()
+            } else {
+                "<main class=\"kora-card\">\n  <h1>{{title}}</h1>\n  <p>Live count: <strong>{{count}}</strong></p>\n  <button class=\"kora-btn\" @click=\"increment\">+1</button>\n</main>\n".to_string()
+            };
+            let css_content = ".kora-card { max-width: 560px; margin: 40px auto; padding: 24px; border: 1px solid #27272a; }\n.kora-btn { background: #0047ff; color: #fff; padding: 8px 16px; border: 0; cursor: pointer; }\n";
+
+            if let Err(e) = fs::write(&kora_path, kora_content)
+                .and_then(|_| fs::write(&html_path, html_content))
+                .and_then(|_| fs::write(&css_path, css_content))
+            {
+                eprintln!("error: failed to write {subcmd_str}: {e}");
+                return ExitCode::FAILURE;
+            }
+            println!(
+                "✓ Generated Angular-style Clean Code {subcmd_str}:\n  - {}\n  - {}\n  - {}",
+                kora_path.display(),
+                html_path.display(),
+                css_path.display()
+            );
+            ExitCode::SUCCESS
+        }
         "entity" | "ent" => {
             let ent_dir = if Path::new("src/entities").exists() {
                 PathBuf::from("src/entities")
@@ -3050,7 +3197,8 @@ fn cmd_fmt(path_arg: Option<&String>, check_only: bool) -> ExitCode {
     if target.is_file() {
         files_to_format.push(target);
     } else if target.is_dir() {
-        collect_kora_files(&target, &mut files_to_format);
+        collect_all_kora_files_unbounded(&target, &mut files_to_format);
+        files_to_format.sort();
     } else {
         eprintln!("error: target path `{}` does not exist", target.display());
         return ExitCode::FAILURE;
@@ -3065,7 +3213,12 @@ fn cmd_fmt(path_arg: Option<&String>, check_only: bool) -> ExitCode {
     for file in &files_to_format {
         match fs::read_to_string(file) {
             Ok(content) => {
-                let formatted = kora_fmt::Formatter::format_source(&content);
+                let formatted = if kora_codegen::is_web_view_path(file) {
+                    kora_codegen::format_web_view(&content)
+                        .unwrap_or_else(|_| kora_fmt::Formatter::format_source(&content))
+                } else {
+                    kora_fmt::Formatter::format_source(&content)
+                };
                 if formatted != content {
                     if check_only {
                         println!("Would reformat: {}", file.display());
@@ -3412,4 +3565,212 @@ fn cmd_doctor() -> ExitCode {
 
     println!("\n✓ System is fully healthy and ready to build high-performance Kora applications.");
     ExitCode::SUCCESS
+}
+
+fn collect_all_kora_files_unbounded(dir: &Path, files: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name();
+        let s = name.to_string_lossy();
+        if s.starts_with('.') || s == "target" || s == "node_modules" || s == "dist" {
+            continue;
+        }
+        if path.is_dir() {
+            collect_all_kora_files_unbounded(&path, files);
+        } else if path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|ext| ext == "kora" || ext == "kr")
+        {
+            files.push(path);
+        }
+    }
+}
+
+fn is_kora_source_file(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("kora") || ext.eq_ignore_ascii_case("kr"))
+}
+
+fn is_direct_web_ui_project_root(dir: &Path) -> bool {
+    let has_ui_dir = ["pages", "views", "components", "layouts"]
+        .iter()
+        .any(|sub| dir.join(sub).is_dir());
+    dir.join("kora.toml").exists()
+        && has_ui_dir
+        && dir_has_web_views(dir)
+        && !dir.join("main.kora").exists()
+        && !dir.join("src/main.kora").exists()
+}
+
+fn find_enclosing_web_ui_root(path: &Path) -> Option<PathBuf> {
+    let mut current = if path.is_dir() {
+        Some(path)
+    } else {
+        path.parent()
+    };
+    let mut depth = 0usize;
+    while let Some(dir) = current {
+        if depth > 4 {
+            break;
+        }
+        if is_direct_web_ui_project_root(dir) {
+            return Some(dir.to_path_buf());
+        }
+        current = dir.parent();
+        depth += 1;
+    }
+    None
+}
+
+fn dir_has_web_views(dir: &Path) -> bool {
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(curr) = stack.pop() {
+        let Ok(entries) = fs::read_dir(&curr) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let p = entry.path();
+            let name = entry.file_name();
+            let s = name.to_string_lossy();
+            if s.starts_with('.') || s == "target" || s == "node_modules" || s == "scripts" {
+                continue;
+            }
+            if p.is_dir() {
+                stack.push(p);
+            } else if kora_codegen::is_web_view_path(&p)
+                || (kora_codegen::is_web_html_template(&p)
+                    && (curr.ends_with("pages")
+                        || curr.ends_with("views")
+                        || curr.ends_with("components")
+                        || curr.ends_with("layouts")))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn check_web_view_target(target: &Path) -> ExitCode {
+    if target.is_dir() {
+        let mut reg = kora_http::KoraViewRegistry::new();
+        match reg.register_directory(target) {
+            Ok(count) => {
+                let routes = reg.registered_routes();
+                println!(
+                    "✓ Checked `{}` — {count} UI module(s) & {} route(s), 0 errors (Angular-style HTML/CSS, SEO/GEO/LLM, Clean Code E5005 verified).",
+                    target.display(),
+                    routes.len()
+                );
+                return ExitCode::SUCCESS;
+            }
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::FAILURE;
+            }
+        }
+    }
+
+    let files = vec![target.to_path_buf()];
+
+    let mut errors = 0usize;
+    for file in &files {
+        let Ok(src) = fs::read_to_string(file) else {
+            eprintln!("error: failed to read `{}`", file.display());
+            errors += 1;
+            continue;
+        };
+        match kora_codegen::parse_web_view(&src) {
+            Ok(parsed) => {
+                let diags = kora_codegen::validate_web_view(&parsed, &src);
+                if diags.is_empty() {
+                    println!(
+                        "✓ Checked `{}` — 0 errors (Kora Reactive Web UI & Clean Code E5005 verified).",
+                        file.display()
+                    );
+                } else {
+                    for d in diags {
+                        eprintln!(
+                            "error[{}]: {}\n  --> {}:{}",
+                            d.code,
+                            d.message,
+                            file.display(),
+                            d.line
+                        );
+                        errors += 1;
+                    }
+                }
+            }
+            Err(d) => {
+                eprintln!(
+                    "error[{}]: {}\n  --> {}:{}",
+                    d.code,
+                    d.message,
+                    file.display(),
+                    d.line
+                );
+                errors += 1;
+            }
+        }
+    }
+
+    if errors > 0 {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
+}
+
+fn run_web_view_server(target: &Path) -> ExitCode {
+    let mut registry = kora_http::KoraViewRegistry::new();
+    let load_res = if target.is_file() {
+        fs::read_to_string(target)
+            .map_err(|e| format!("failed to read `{}`: {e}", target.display()))
+            .and_then(|src| registry.register_source(&src).map(|_| 1usize))
+    } else {
+        registry.register_directory(target)
+    };
+
+    let count = match load_res {
+        Ok(n) => n,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    let routes = registry.registered_routes();
+    let port: u16 = std::env::var("KORA_PORT")
+        .or_else(|_| std::env::var("PORT"))
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(8080);
+
+    let rt = match tokio::runtime::Runtime::new() {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("error: failed to initialize Tokio runtime: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    rt.block_on(async move {
+        let addr = format!("127.0.0.1:{port}");
+        println!("Kora Reactive Web UI Server listening on http://{addr}");
+        println!("Loaded {count} UI module(s) | Runtime: /kora-ui/runtime.js | Live SSE: /kora-ui/live/:view");
+        println!("Auto SEO/GEO/LLM: /sitemap.xml | /robots.txt | /llms.txt | /llms-full.txt | /manifest.webmanifest");
+        for (r, title) in &routes {
+            println!("  -> http://{addr}{r}  ({title})");
+        }
+        if let Err(e) = registry.serve_on(&addr).await {
+            eprintln!("error: {e}");
+            return ExitCode::FAILURE;
+        }
+        ExitCode::SUCCESS
+    })
 }

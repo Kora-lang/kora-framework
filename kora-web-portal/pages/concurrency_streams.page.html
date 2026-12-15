@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Concurrency, Actors, Channels &amp; Streams — Kora Documentation</title>
+  <meta name="description" content="Kora concurrency primitives powered by Tokio: Actor model tell/ask mailboxes, bounded MPSC and broadcast channels, stream pipelines, sync primitives, memory arenas, and kora-queue.">
+  <meta name="kora-route" content="/concurrency-streams">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Kora concurrency primitives powered by Tokio: Actor model tell/ask mailboxes, bounded MPSC and broadcast channels, stream pipelines, sync primitives, memory arenas, and kora-queue.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Concurrency &amp; Async</span>
+            <span class="badge badge-emerald">kora-runtime &middot; kora-queue</span>
+            <span class="badge badge-purple">Sections 83&ndash;90</span>
+          </div>
+          <h1>Concurrency, Actors, Channels &amp; Streams</h1>
+          <p class="lead">
+            Safe, data-race-free concurrency built on Tokio's work-stealing scheduler with Go-inspired channels, isolated Erlang-style actors, lazy stream pipelines, and deterministic memory arenas (see <code>examples/07_async_actors_concurrency</code> and <code>examples/20_concurrency_and_streams</code>).
+          </p>
+        </div>
+
+        <h2 id="async-runtime-model"><span class="section-num">83</span> Work-Stealing Async Runtime &amp; Structured Tasks</h2>
+        <p>
+          <code>async fn</code> functions compile into zero-cost Rust state-machine futures scheduled across Tokio worker threads. Lightweight green tasks handle tens of thousands of simultaneous sockets without OS thread exhaustion.
+        </p>
+
+        <h2 id="actor-model"><span class="section-num">84</span> Actor Model &amp; Isolated Mailboxes (<code>tell</code> &amp; <code>ask</code>)</h2>
+        <p>
+          Actors encapsulate mutable state completely inside a single sequential message processor. External callers never mutate actor state directly; they send typed enum messages asynchronously via fire-and-forget (<code>tell</code>) or request-reply (<code>ask</code>).
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">kora</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code><span class="syn-kw">enum</span> <span class="syn-type">CartCommand</span> {
+    <span class="syn-type">AddItem</span>(<span class="syn-type">String</span>, <span class="syn-type">Int</span>)
+    <span class="syn-type">Clear</span>
+    <span class="syn-type">TotalCount</span>
+}
+
+<span class="syn-kw">pub</span> <span class="syn-kw">class</span> <span class="syn-type">CartSessionActor</span> {
+    <span class="syn-kw">private</span> <span class="syn-kw">var</span> itemCount: <span class="syn-type">Int</span>
+
+    <span class="syn-kw">init</span>() {
+        <span class="syn-kw">this</span>.itemCount = <span class="syn-num">0</span>
+    }
+
+    <span class="syn-kw">pub</span> <span class="syn-kw">fn</span> <span class="syn-fn">receive</span>(msg: <span class="syn-type">CartCommand</span>) -> <span class="syn-type">Int</span> {
+        <span class="syn-kw">return</span> <span class="syn-kw">match</span> msg {
+            <span class="syn-type">CartCommand</span>.AddItem(sku, qty) => {
+                <span class="syn-kw">this</span>.itemCount += qty
+                <span class="syn-kw">this</span>.itemCount
+            },
+            <span class="syn-type">CartCommand</span>.Clear => {
+                <span class="syn-kw">this</span>.itemCount = <span class="syn-num">0</span>
+                <span class="syn-num">0</span>
+            },
+            <span class="syn-type">CartCommand</span>.TotalCount => <span class="syn-kw">this</span>.itemCount,
+        }
+    }
+}</code></pre>
+        </div>
+
+        <h2 id="mpsc-channels"><span class="section-num">85</span> Bounded MPSC Typed Channels &amp; Backpressure</h2>
+        <p>
+          Multi-Producer Single-Consumer channels enforce explicit buffer capacities so fast producers automatically yield when downstream workers saturate, preventing unbounded heap growth under burst traffic.
+        </p>
+
+        <h2 id="broadcast-channels"><span class="section-num">86</span> Broadcast Fan-Out Event Channels</h2>
+        <p>
+          Fan-out channels deliver immutable domain events concurrently to multiple independent subscribers (metrics collectors, audit writers, WebSocket rooms) without cloning entire payloads unnecessarily.
+        </p>
+
+        <h2 id="stream-pipelines"><span class="section-num">87</span> Lazy Stream Processing Pipelines (<code>kora-runtime/src/stream</code>)</h2>
+        <p>
+          Process continuous data feeds with composable backpressure-aware operators (<code>map</code>, <code>filter</code>, <code>batch</code>, <code>fold</code>, <code>window</code>) for IoT telemetry, SIEM log ingestion, and ETL pipelines.
+        </p>
+
+        <h2 id="sync-primitives"><span class="section-num">88</span> Synchronization Primitives (<code>Mutex</code>, <code>RwLock</code>, <code>AtomicInt</code>)</h2>
+        <p>
+          <code>crates/kora-runtime/src/sync</code> provides deadlock-aware async locks, read-heavy <code>RwLock&lt;T&gt;</code> guards, and lock-free <code>AtomicInt</code> counters backed by Rust's compile-time <code>Send</code> + <code>Sync</code> thread-safety guarantees.
+        </p>
+
+        <h2 id="memory-arenas-lockfree"><span class="section-num">89</span> Memory Arenas &amp; Lock-Free Collections</h2>
+        <p>
+          High-frequency workloads (see <code>examples/25_hft_order_book</code> and <code>examples/97_lock_free_collections</code>) leverage bump-allocated request arenas in <code>crates/kora-runtime/src/memory</code> to allocate temporary graph/order objects in O(1) and release the entire arena in a single bulk operation.
+        </p>
+
+        <h2 id="background-queues"><span class="section-num">90</span> Bounded Asynchronous Task Queues (<code>kora-queue</code>)</h2>
+        <p>
+          <code>crates/kora-queue</code> executes out-of-band jobs (emails, PDF generation, webhook retries, embedding ingestion) with priority lanes, exponential backoff retries, dead-letter routing, and graceful worker shutdown.
+        </p>
+      </div>
+</body>
+</html>

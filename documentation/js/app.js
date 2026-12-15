@@ -188,4 +188,199 @@ document.addEventListener('DOMContentLoaded', () => {
       progressBar.style.transform = `scaleX(${ratio})`;
     }, { passive: true });
   }
+
+  // 6. Automatic OS & Platform Detection + Direct Release Downloads (Strict CSP)
+  const RELEASES_BASE = 'https://github.com/Kora-lang/kora-framework/releases/latest/download';
+  const RAW_BASE = 'https://raw.githubusercontent.com/Kora-lang/kora-framework/main';
+
+  const PLATFORM_CATALOG = {
+    linux: {
+      id: 'linux',
+      label: 'Linux',
+      archLabel: 'x86_64',
+      shellLang: 'bash',
+      tabKey: 'os-unix',
+      installCmd: `curl -fsSL ${RAW_BASE}/install.sh | bash\nkora doctor`,
+      primary: {
+        label: 'Download Linux .tar.gz (x86_64)',
+        href: `${RELEASES_BASE}/kora-latest-linux-x86_64.tar.gz`
+      },
+      secondary: [
+        { label: 'Portable AppImage', href: `${RELEASES_BASE}/kora-latest-linux-x86_64.AppImage` },
+        { label: 'IDE Extension (.vsix)', href: `${RELEASES_BASE}/kora-vscode-latest.vsix` }
+      ],
+      note: 'Installs ~/.local/bin/kora, Bash/Zsh/Fish completions, FreeDesktop MIME rules, and VS Code / Antigravity extension.'
+    },
+    macos: {
+      id: 'macos',
+      label: 'macOS',
+      archLabel: 'Apple Silicon & Intel',
+      shellLang: 'bash',
+      tabKey: 'os-unix',
+      installCmd: `curl -fsSL ${RAW_BASE}/install.sh | bash\nkora doctor`,
+      primary: {
+        label: 'Download macOS Apple Silicon (arm64)',
+        href: `${RELEASES_BASE}/kora-latest-darwin-arm64.tar.gz`
+      },
+      secondary: [
+        { label: 'macOS Intel (x86_64)', href: `${RELEASES_BASE}/kora-latest-darwin-x86_64.tar.gz` },
+        { label: 'IDE Extension (.vsix)', href: `${RELEASES_BASE}/kora-vscode-latest.vsix` }
+      ],
+      note: 'Detects arm64 / x86_64 automatically, removes quarantine flag, configures Zsh/Bash PATH, and installs IDE extension.'
+    },
+    windows: {
+      id: 'windows',
+      label: 'Windows',
+      archLabel: 'x86_64 / ARM64',
+      shellLang: 'powershell',
+      tabKey: 'os-win',
+      installCmd: `irm ${RAW_BASE}/install.ps1 | iex\nkora doctor`,
+      primary: {
+        label: 'Download Windows .zip (x64)',
+        href: `${RELEASES_BASE}/kora-latest-windows-x86_64.zip`
+      },
+      secondary: [
+        { label: 'Standalone kora.exe', href: `${RELEASES_BASE}/kora.exe` },
+        { label: 'IDE Extension (.vsix)', href: `${RELEASES_BASE}/kora-vscode-latest.vsix` }
+      ],
+      note: 'Installs %USERPROFILE%\\.kora\\bin\\kora.exe, updates User PATH, registers .kora/.kr, and syncs IDE extension.'
+    }
+  };
+
+  function detectVisitorPlatform() {
+    const uaDataPlatform = (navigator.userAgentData && navigator.userAgentData.platform) ? navigator.userAgentData.platform : '';
+    const rawPlatform = `${uaDataPlatform} ${navigator.platform || ''} ${navigator.userAgent || ''}`.toLowerCase();
+    if (rawPlatform.includes('win')) return 'windows';
+    if (rawPlatform.includes('mac') || rawPlatform.includes('darwin')) return 'macos';
+    return 'linux';
+  }
+
+  const detectedOs = detectVisitorPlatform();
+
+  // Auto-select matching OS tab in any marked tab container
+  document.querySelectorAll('[data-auto-os-tabs]').forEach((container) => {
+    const targetTab = PLATFORM_CATALOG[detectedOs].tabKey;
+    const matchBtn = container.querySelector(`.tab-btn[data-tab="${targetTab}"]`);
+    if (matchBtn) matchBtn.click();
+  });
+
+  function renderOsInstaller(root, selectedId) {
+    const mode = root.getAttribute('data-kora-os-installer') || 'full';
+    const info = PLATFORM_CATALOG[selectedId] || PLATFORM_CATALOG.linux;
+    const isDetected = selectedId === detectedOs;
+
+    root.textContent = '';
+
+    const card = document.createElement('div');
+    card.className = 'border border-[var(--border-strong)] bg-[var(--bg)] p-5 rounded-[2px]';
+
+    // Top row: Detected badge + OS switcher buttons
+    const topRow = document.createElement('div');
+    topRow.className = 'flex flex-wrap items-center justify-between gap-3 mb-4';
+
+    const statusWrap = document.createElement('div');
+    statusWrap.className = 'flex flex-wrap items-center gap-2';
+
+    const dot = document.createElement('span');
+    dot.className = 'inline-block w-2 h-2 bg-[var(--accent)]';
+    statusWrap.appendChild(dot);
+
+    const statusLabel = document.createElement('span');
+    statusLabel.className = 'font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink)]';
+    statusLabel.textContent = isDetected
+      ? `Detected System: ${info.label} (${info.archLabel})`
+      : `Selected System: ${info.label} (${info.archLabel})`;
+    statusWrap.appendChild(statusLabel);
+
+    const switcher = document.createElement('div');
+    switcher.className = 'inline-flex border border-[var(--border)] bg-[var(--bg-subtle)] rounded-[2px]';
+    switcher.setAttribute('role', 'group');
+    switcher.setAttribute('aria-label', 'Choose operating system');
+
+    ['linux', 'macos', 'windows'].forEach((osKey) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const active = osKey === selectedId;
+      btn.className = active
+        ? 'px-3 py-1 font-mono text-[11px] font-semibold bg-[var(--accent)] text-white cursor-pointer border-0'
+        : 'px-3 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] bg-transparent cursor-pointer border-0';
+      btn.textContent = PLATFORM_CATALOG[osKey].label;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.addEventListener('click', () => renderOsInstaller(root, osKey));
+      switcher.appendChild(btn);
+    });
+
+    topRow.appendChild(statusWrap);
+    topRow.appendChild(switcher);
+    card.appendChild(topRow);
+
+    // Optional command block (shown in full mode)
+    if (mode === 'full') {
+      const codeBlock = document.createElement('div');
+      codeBlock.className = 'code-block';
+      codeBlock.style.margin = '0 0 1rem 0';
+
+      const codeHeader = document.createElement('div');
+      codeHeader.className = 'code-header';
+
+      const headerLeft = document.createElement('div');
+      headerLeft.className = 'code-header-left';
+      const langSpan = document.createElement('span');
+      langSpan.className = 'code-lang';
+      langSpan.textContent = info.shellLang;
+      const fnSpan = document.createElement('span');
+      fnSpan.className = 'code-filename';
+      fnSpan.textContent = `Recommended for ${info.label}`;
+      headerLeft.appendChild(langSpan);
+      headerLeft.appendChild(fnSpan);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'copy-btn';
+      copyBtn.textContent = 'Copy';
+
+      codeHeader.appendChild(headerLeft);
+      codeHeader.appendChild(copyBtn);
+
+      const pre = document.createElement('pre');
+      const code = document.createElement('code');
+      code.textContent = info.installCmd;
+      pre.appendChild(code);
+
+      codeBlock.appendChild(codeHeader);
+      codeBlock.appendChild(pre);
+      card.appendChild(codeBlock);
+    }
+
+    // Direct Download Links Row
+    const actionsRow = document.createElement('div');
+    actionsRow.className = 'flex flex-wrap items-center gap-2.5';
+
+    const primaryLink = document.createElement('a');
+    primaryLink.href = info.primary.href;
+    primaryLink.className = 'inline-flex items-center gap-2 h-9 px-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white hover:no-underline font-mono text-[12px] font-semibold rounded-[2px]';
+    primaryLink.textContent = info.primary.label;
+    actionsRow.appendChild(primaryLink);
+
+    info.secondary.forEach((item) => {
+      const secLink = document.createElement('a');
+      secLink.href = item.href;
+      secLink.className = 'inline-flex items-center gap-2 h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] hover:border-[var(--accent)] hover:no-underline font-mono text-[12px] font-medium rounded-[2px]';
+      secLink.textContent = item.label;
+      actionsRow.appendChild(secLink);
+    });
+
+    card.appendChild(actionsRow);
+
+    const noteEl = document.createElement('p');
+    noteEl.className = 'font-mono text-[11.5px] text-[var(--ink-muted)] mt-3 mb-0';
+    noteEl.textContent = info.note;
+    card.appendChild(noteEl);
+
+    root.appendChild(card);
+  }
+
+  document.querySelectorAll('[data-kora-os-installer]').forEach((root) => {
+    renderOsInstaller(root, detectedOs);
+  });
 });

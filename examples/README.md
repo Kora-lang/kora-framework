@@ -1,12 +1,12 @@
-# Kora Official Examples & Architecture Catalog (104 Projects)
+# Kora Official Examples & Architecture Catalog (105 Projects)
 
-Welcome to the official collection of **104** compiler-verified Kora examples. Each example is housed in its own isolated directory to prevent collisions, demonstrate Clean Architecture patterns, and illustrate real-world capabilities of the Kora language and framework.
+Welcome to the official collection of **105** compiler-verified Kora examples. Each example is housed in its own isolated directory to prevent collisions, demonstrate Clean Architecture patterns, and illustrate real-world capabilities of the Kora language and framework.
 
 > This index, the VS Code extension catalog (`integrations/vscode/knowledge/examples/catalog.json`), and the official documentation portal (`documentation/pages/examples-catalog.html`) are automatically synchronized via `python3 scripts/sync_ecosystem.py` on every GitHub push.
 
 ---
 
-## Examples Directory Index (104 Projects)
+## Examples Directory Index (105 Projects)
 
 | # | Example Directory | Title | Description | Command |
 |:---:|:---|:---|:---|:---|
@@ -114,6 +114,7 @@ Welcome to the official collection of **104** compiler-verified Kora examples. E
 | **102** | [`102_graph_network_algorithms`](./102_graph_network_algorithms/) | **Graph Algorithms & Tarjan SCC / PageRank** | Adjacency-list directed graph, Tarjan's Strongly Connected Components (SCC) algorithm, and PageRank power iteration convergence. | `kora run examples/102_graph_network_algorithms/main.kora` |
 | **103** | [`103_bloom_cuckoo_filter_suite`](./103_bloom_cuckoo_filter_suite/) | **Probabilistic Bloom & Cuckoo Filter Suite** | Standard bitset Bloom filter with Murmur3 hashing, Counting Bloom filter with decrement, and Cuckoo filter with victim kick-out evictions. | `kora run examples/103_bloom_cuckoo_filter_suite/main.kora` |
 | **104** | [`104_complete_kora_master_showcase`](./104_complete_kora_master_showcase/) | **Complete Kora Master Showcase (All-in-One Reference Project)** | This reference project demonstrates every Clean Architecture file type, every scalar/collection variable type, every language construct, and every Kora VS Code file icon inside one unified, compiler-verified workspace. | `kora run examples/104_complete_kora_master_showcase/main.kora` |
+| **105** | [`105_reactive_web_ui_views`](./105_reactive_web_ui_views/) | **Reactive Web UI Views (`*.view.kora`, `*.page.kora`, `*.component.kora`, `*.layout.kora`)** | Demonstrates Kora's native, zero-JS-boilerplate reactive frontend files with instant DOM updates driven by state variables, two-way @bind inputs, @click actions, @if conditionals, @for list rendering, reusable <Compon... | `kora run examples/105_reactive_web_ui_views/components/topbar.component.kora` |
 
 ---
 

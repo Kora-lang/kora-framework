@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script src="js/theme-init.js?v=b8226de5"></script>
+  <script src="js/theme-init.js?v=603babec"></script>
   <title>Kora — Compiled Backend Language &amp; Clean Architecture Framework</title>
   <meta name="description" content="Official portal for Kora (www.kora-lang.org): a statically typed, Rust-powered backend programming language and Clean Architecture platform with 33 crates, IDE Extension, and 104 production examples.">
   <link rel="canonical" href="https://www.kora-lang.org/">
@@ -13,13 +13,13 @@
   <meta property="og:url" content="https://www.kora-lang.org/">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="stylesheet" href="css/tailwind.css?v=b8226de5">
-  <script defer src="js/shell.js?v=b8226de5"></script>
-  <script defer src="js/github-stats.js?v=b8226de5"></script>
-  <script defer src="js/app.js?v=b8226de5"></script>
-  <script defer src="js/search-index.js?v=b8226de5"></script>
-  <script defer src="js/search.js?v=b8226de5"></script>
-  <script defer src="js/code.js?v=b8226de5"></script>
+  <link rel="stylesheet" href="css/tailwind.css?v=603babec">
+  <script defer src="js/shell.js?v=603babec"></script>
+  <script defer src="js/github-stats.js?v=603babec"></script>
+  <script defer src="js/app.js?v=603babec"></script>
+  <script defer src="js/search-index.js?v=603babec"></script>
+  <script defer src="js/search.js?v=603babec"></script>
+  <script defer src="js/code.js?v=603babec"></script>
 </head>
 <body>
   <header id="kora-header"></header>
@@ -61,7 +61,7 @@
                 </a>
                 <a href="pages/examples-catalog.html"
                   class="inline-flex items-center gap-2 h-11 px-5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:border-[var(--ink)] hover:no-underline font-semibold text-[14px] rounded-[2px] transition-colors">
-                  104 Examples
+                  105 Examples
                 </a>
               </div>
 
@@ -348,8 +348,18 @@ cache.<span class="syn-fn">put</span>(<span class="syn-str">"session_101"</span>
               <span class="section-num">04</span> Cross-Platform Installation
             </h2>
             <p class="text-[14.5px] leading-relaxed text-[var(--ink-secondary)] mb-5">
-              Install the native Kora compiler, CLI driver, Bash/Zsh/Fish shell completions, Linux MIME associations, and VS Code / Antigravity IDE extension in a single command.
+              Install the native Kora compiler, CLI driver, Bash/Zsh/Fish shell completions, Linux MIME associations, and VS Code / Antigravity IDE extension in a single command. Your operating system is detected automatically below.
             </p>
+            <div data-kora-os-installer="compact" class="mb-5">
+              <div class="border border-[var(--border-strong)] bg-[var(--bg)] p-4 rounded-[2px]">
+                <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink)] mb-3">Direct Binary Releases</div>
+                <div class="flex flex-wrap gap-2">
+                  <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-linux-x86_64.tar.gz" class="inline-flex items-center h-9 px-3.5 bg-[var(--accent)] text-white font-mono text-[12px] font-semibold rounded-[2px] hover:no-underline">Linux .tar.gz</a>
+                  <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-darwin-arm64.tar.gz" class="inline-flex items-center h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] font-mono text-[12px] rounded-[2px] hover:no-underline">macOS arm64</a>
+                  <a href="https://github.com/Kora-lang/kora-framework/releases/latest/download/kora-latest-windows-x86_64.zip" class="inline-flex items-center h-9 px-3.5 border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink)] font-mono text-[12px] rounded-[2px] hover:no-underline">Windows .zip</a>
+                </div>
+              </div>
+            </div>
             <a href="pages/installation.html"
               class="inline-flex items-center gap-2 h-9 px-4 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--accent)] hover:no-underline font-mono text-[12px] font-semibold rounded-[2px]">
               Full 12-Section Installation Guide &rarr;
@@ -357,7 +367,7 @@ cache.<span class="syn-fn">put</span>(<span class="syn-str">"session_101"</span>
           </div>
 
           <div class="lg:col-span-7">
-            <div class="tabs-container !m-0">
+            <div class="tabs-container !m-0" data-auto-os-tabs>
               <div class="tabs-header" aria-label="Operating System Installers">
                 <button class="tab-btn active" type="button" data-tab="os-unix">Linux &amp; macOS</button>
                 <button class="tab-btn" type="button" data-tab="os-win">Windows PowerShell</button>
@@ -497,7 +507,7 @@ cargo install --path crates/kora-cli &amp;&amp; kora --version</code></pre>
           <a href="pages/language-gap-analysis.html" class="card"><div class="card-title">Testing &amp; Roadmap</div><div class="card-desc">Unit &amp; load testing with teardown, honest gap analysis, P0-P3 roadmap.</div><div class="card-meta"><span>SEC 131-135</span><span>5 sections</span></div></a>
           <a href="pages/cli-tooling.html" class="card"><div class="card-title">CLI &amp; Package Manager</div><div class="card-desc">kora run, watch, check, build, fmt, test, db, swagger, pkg, example, doctor.</div><div class="card-meta"><span>SEC 136-145</span><span>10 sections</span></div></a>
           <a href="pages/vscode-extension.html" class="card"><div class="card-title">IDE, LSP &amp; AI Agent</div><div class="card-desc">VS Code/Antigravity AI Agent, Ollama, GitHub Models, kora-lsp, Neovim.</div><div class="card-meta"><span>SEC 146-152</span><span>7 sections</span></div></a>
-          <a href="pages/examples-catalog.html" class="card"><div class="card-title">104 Production Examples</div><div class="card-desc">Searchable catalog across FinTech, Healthcare, Cloud, IoT, AI/RAG, Storage, plus 104 Complete Master Showcase.</div><div class="card-meta"><span>SEC 153-162</span><span>10 sections</span></div></a>
+          <a href="pages/examples-catalog.html" class="card"><div class="card-title">105 Production Examples</div><div class="card-desc">Searchable catalog across FinTech, Healthcare, Cloud, IoT, AI/RAG, Storage, plus 104 Complete Master Showcase.</div><div class="card-meta"><span>SEC 153-162</span><span>10 sections</span></div></a>
         </div>
       </div>
     </section>

@@ -1,0 +1,19 @@
+// Interactive Task Board Logic (paired automatically with tasks.page.html)
+@route("/tasks")
+@title("Kora Live Task Board")
+@layout("AppLayout")
+@description("Reactive @for task list built with Angular-style Kora + pure HTML separation.")
+@llm("Interactive reactive task board demonstrating @for loops and list mutations in Kora.")
+page TasksPage {
+    state newTask: String = ""
+    state tasks: List<String> = ["Separate HTML, CSS, and Kora Logic", "Add Dynamic [id].page.kora Route", "Verify SEO, GEO, sitemap.xml & llms.txt"]
+
+    fn addTask() {
+        tasks.push(newTask)
+        newTask = ""
+    }
+
+    fn clearTasks() {
+        tasks.clear()
+    }
+}

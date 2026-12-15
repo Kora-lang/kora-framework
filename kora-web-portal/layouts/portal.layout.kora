@@ -1,0 +1,8 @@
+// Master Layout State (paired automatically with portal.layout.html & portal.layout.css)
+layout PortalLayout {
+    state theme: String = "dark"
+
+    fn toggleTheme() {
+        theme = theme == "dark" ? "light" : "dark"
+    }
+}

@@ -683,12 +683,15 @@ class TestZeroConflictFileIcons(unittest.TestCase):
         self.assertTrue(os.path.exists(catalog_path), "knowledge/examples/catalog.json must exist")
         with open(catalog_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
-        self.assertGreaterEqual(data.get('total', 0), 104)
+        self.assertGreaterEqual(data.get('total', 0), 105)
         self.assertEqual(data.get('repository'), 'https://github.com/Kora-lang/kora-framework.git')
         slugs = [ex['slug'] for ex in data.get('examples', [])]
         self.assertIn('104_complete_kora_master_showcase', slugs)
+        self.assertIn('105_reactive_web_ui_views', slugs)
         for ex in data.get('examples', []):
             self.assertFalse(ex.get('path', '').startswith('/'), f"Absolute path leaked in catalog.json: {ex.get('path')}")
+        for ui_icon in ('kora-view.svg', 'kora-page.svg', 'kora-component.svg', 'kora-layout.svg'):
+            self.assertTrue(os.path.exists(os.path.join(ROOT_DIR, 'icons', ui_icon)), f"Missing UI icon {ui_icon}")
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 /**
  * Auto-generated Kora Documentation Search Index (scripts/sync_ecosystem.py)
- * Total indexed technical sections & examples: 266
+ * Total indexed technical sections & examples: 268
  */
 window.KORA_SEARCH_INDEX = [
   {
@@ -29,7 +29,7 @@ window.KORA_SEARCH_INDEX = [
     "title": "Cross-Platform Installation",
     "category": "Overview",
     "url": "index.html#quick-install",
-    "snippet": "Install the native Kora compiler, CLI driver, Bash/Zsh/Fish shell completions, Linux MIME associations, and VS Code / Antigravity IDE extension in a single command. Full 12-Se"
+    "snippet": "Install the native Kora compiler, CLI driver, Bash/Zsh/Fish shell completions, Linux MIME associations, and VS Code / Antigravity IDE extension in a single command. Your opera"
   },
   {
     "sec": "05",
@@ -422,6 +422,13 @@ window.KORA_SEARCH_INDEX = [
     "category": "HTTP & OpenAPI",
     "url": "pages/http-routing-openapi.html#seo-geo-headers",
     "snippet": "For public web backends and storefronts (see examples/03_crud_products_api ), kora-http supports dynamic OpenGraph/Twitter meta synthesis and edge geolocation header inspectio"
+  },
+  {
+    "sec": "60b",
+    "title": "Angular-Style Kora Web UI (.html + .css + .kora), Dynamic [id] Routes & Auto SEO / GEO / LLM",
+    "category": "HTTP & OpenAPI",
+    "url": "pages/http-routing-openapi.html#reactive-web-ui-dynamic-routes",
+    "snippet": "Kora's native Reactive Web UI engine ( crates/kora-codegen/src/web_view.rs + crates/kora-http/src/web_ui.rs ) keeps HTML pure ( *.page.html , *.component.html , or plain pages"
   },
   {
     "sec": "61",
@@ -1048,10 +1055,10 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "150",
-    "title": "Active File Inspector, CodeLens & Live Diagnostics",
+    "title": "Active File Inspector, 29 Zero-Conflict Icons & Dynamic UI Routes",
     "category": "IDE Extension",
     "url": "pages/vscode-extension.html#active-inspector-codelens",
-    "snippet": "Real-time debounced validation runs kora check as you edit, rendering inline squiggles, architecture classification pills (Runnable Entrypoint, Test Suite, Controller, Service"
+    "snippet": "Real-time debounced validation runs kora check as you edit (automatically preferring workspace builds in target/release/kora or target/debug/kora ), rendering inline squiggles"
   },
   {
     "sec": "151",
@@ -1069,7 +1076,7 @@ window.KORA_SEARCH_INDEX = [
   },
   {
     "sec": "153",
-    "title": "Core Language, Clean Architecture & Master Showcase (01-14, 104)",
+    "title": "Core Language, Clean Architecture & Master Showcase (01-14, 104-105)",
     "category": "Examples",
     "url": "pages/examples-catalog.html#domain-core-web",
     "snippet": "Foundational REST APIs, Clean Architecture DI, CRUD with SEO/Geo, MySQL ORM, Argon2id JWT Auth, WebSockets, Actors, OpenAPI 3.1, Enterprise Showcase, DTO defense, Try/Catch re"
@@ -1864,5 +1871,12 @@ window.KORA_SEARCH_INDEX = [
     "category": "Example / Core Language",
     "url": "pages/examples-catalog.html#domain-core-web",
     "snippet": "104_complete_kora_master_showcase — This reference project demonstrates every Clean Architecture file type, every scalar/collection variable type, every language construct, an"
+  },
+  {
+    "sec": "EX-105",
+    "title": "Example #105: Reactive Web UI Views (`*.view.kora`, `*.page.kora`, `*.component.kora`, `*.layout.kora`)",
+    "category": "Example / Core Language",
+    "url": "pages/examples-catalog.html#domain-core-web",
+    "snippet": "105_reactive_web_ui_views — Demonstrates Kora's native, zero-JS-boilerplate reactive frontend files with instant DOM updates driven by state variables, two-way @bind inputs, @"
   }
 ];

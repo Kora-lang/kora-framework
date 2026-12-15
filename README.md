@@ -433,16 +433,50 @@ Kora provides an organized catalog of numbered, self-contained examples in [`exa
 | **21** | [`21_caching_and_kv_store`](examples/21_caching_and_kv_store/) | **Redis In-Memory Key-Value Caching** | Fast TTL key expiration, atomic rate-limiting counters, session cache | `kora run examples/21_caching_and_kv_store/main.kora` |
 | **22** | [`22_nosql_document_store`](examples/22_nosql_document_store/) | **MongoDB NoSQL Document Store** | Schema-free audit trails, dynamic collections, compound indexing, bulk pruning | `kora run examples/22_nosql_document_store/main.kora` |
 | **104** | [`104_complete_kora_master_showcase`](examples/104_complete_kora_master_showcase/) | **Complete All-in-One Master Showcase** | Every Clean Architecture file type (`.kora` & `.kr`, enum, model, entity, dto, interface, repository, validator, middleware, event, service, controller, routes, seeder, unit & load tests), every variable type, collections, control flow, and DI | `kora check examples/104_complete_kora_master_showcase/main.kora` |
+| **105** | [`105_reactive_web_ui_views`](examples/105_reactive_web_ui_views/) | **Native Reactive Web UI & Dynamic `[id]` Routes** | Reactive `*.view.kora`, `*.page.kora`, `*.component.kora`, `*.layout.kora`, file-system dynamic routes (`pages/items/[id].page.kora` -> `/items/:id`), `@bind`, `@click`, `@if`, `@for`, SSE live push, strict CSP `script-src 'self'`, and Clean Code `E5005` | `KORA_PORT=8085 kora run examples/105_reactive_web_ui_views` |
 
-Read the full **104-example** catalog documentation in [`examples/README.md`](examples/README.md) or browse interactively on **[https://www.kora-lang.org/pages/examples-catalog.html](https://www.kora-lang.org/pages/examples-catalog.html)**.
+Read the full **105-example** catalog documentation in [`examples/README.md`](examples/README.md) or browse interactively on **[https://www.kora-lang.org/pages/examples-catalog.html](https://www.kora-lang.org/pages/examples-catalog.html)**.
+
+---
+
+## Native Reactive Web UI (Angular-Style `.kora` + `.html` + `.css`), Dynamic `[id]` Routes & Automatic SEO / GEO / LLM
+
+Kora includes a zero-JavaScript-boilerplate **Reactive Web UI** engine (`crates/kora-codegen/src/web_view.rs` + `crates/kora-http/src/web_ui.rs`) built on **Clean Separation of Concerns** (just like Angular):
+- **Pure `.html` templates** (`*.page.html`, `*.component.html`, `*.layout.html`, or standalone `pages/about.html`) — 100% native HTML highlighting, Emmet, and formatting; drop any ordinary `.html` file in `pages/` with ZERO `.kora` boilerplate required!
+- **Pure `.css` stylesheets** (`*.page.css`, `*.component.css`, `*.layout.css`) — automatically paired by filename convention or `@style(...)`.
+- **Clean `.kora` logic & state** (`*.page.kora`, `*.view.kora`, `*.component.kora`) — ONLY `state`, `fn` actions, and declarative `@title`, `@description`, `@geo`, `@llm`, `@schema`, `@sitemap` metadata, enforced by `kora fmt` & Clean Architecture rule `E5005`.
+- **Automatic Enterprise SEO + GEO + LLM Discovery** on every Kora Web UI app:
+  - Full `<title>`, `<meta name="description">`, `<link rel="canonical">`, `hreflang`, OpenGraph (`og:*`), Twitter/X Cards, and Schema.org JSON-LD (`<script type="application/ld+json">`).
+  - Live **Edge GEO Headers** (`CF-IPCountry`, `X-Geo-Region`, `Accept-Language`) injected into `{{geoCountry}}` / `{{geoRegion}}` / `{{geoLang}}` + `<meta name="geo.region">`.
+  - Auto-generated **`/sitemap.xml`**, **`/robots.txt`**, **`/llms.txt`**, **`/llms-full.txt`**, and **`/manifest.webmanifest`**.
+
+| File Pattern | Inferred Route | Injected Reactive Params | Role |
+|:---|:---|:---|:---|
+| `pages/about.html` | `/about` | `{{geoCountry}}` | Standalone pure HTML page (zero `.kora` needed!) |
+| `pages/index.page.html` | `/` | `{{geoCountry}}` | Root index page |
+| `pages/users/[id].page.kora` + `.html` | `/users/:id` | `{{id}}` (`state.id`) | Dynamic parameter route |
+| `pages/blog/[category]/[slug].page.html` | `/blog/:category/:slug` | `{{category}}`, `{{slug}}` | Multi-parameter dynamic route |
+| `pages/docs/[...path].page.html` | `/docs/*path` | `{{path}}` | Catch-all wildcard route |
+| `components/*.component.html` (+ optional `.kora`) | reusable `<Name />` | local/shared `state` | Scoped UI component |
+| `layouts/*.layout.html` (+ `.kora` + `.css`) | `@layout("Name")` + `<slot />` | shared layout `state` | Master page layout |
+
+The entire Kora Documentation Portal is also converted and runnable natively in Kora inside **[`kora-web-portal/`](kora-web-portal/README.md)**:
+
+```bash
+kora check kora-web-portal
+kora fmt kora-web-portal --check
+KORA_PORT=18421 kora run kora-web-portal
+# Serves all 21 chapters + dynamic /examples/:slug route at http://127.0.0.1:18421/
+```
 
 ---
 
 ## Official IDE Extension (VS Code, Antigravity, Cursor & Neovim LSP)
 
 The official Kora IDE extension lives in [`integrations/vscode/`](integrations/vscode/) and provides:
-- **Kora File Icons Theme (25 Custom SVG Icons)**: Dedicated icons for `.kora`, `.kr`, `.controller.kora`, `.service.kora`, `.model.kora`, `.entity.kora`, `.enum.kora`, `.interface.kora`, `.repository.kora`, `.routes.kora`, `.dto.kora`, `.middleware.kora`, `.validator.kora`, `.event.kora`, `.test.kora`, `kora.toml`, and all Clean Architecture folders. Activate via Command Palette (`Ctrl+Shift+P`) -> **`Kora: Activate Kora File Icons Theme`**.
-- **Secondary Side Bar AI Engineering Agent**: Five-tab panel (`AI Agent`, `Inspector`, `Architecture`, `Learning`, `Settings`) with context-aware `@file:`/`@folder:` mentions, native Explorer drag-and-drop (`Shift + Drag`), proposal-first diff review, and offline Ollama + cloud LLM providers.
+- **Zero-Conflict File Icons (29 Custom SVG Icons)**: Dedicated icons for `.kora`, `.kr`, `.view.kora`, `.page.kora`, `.component.kora`, `.layout.kora`, `.controller.kora`, `.service.kora`, `.model.kora`, `.entity.kora`, `.enum.kora`, `.interface.kora`, `.repository.kora`, `.routes.kora`, `.dto.kora`, `.middleware.kora`, `.validator.kora`, `.event.kora`, `.test.kora`, `kora.toml`, and all Clean Architecture + UI folders (`views/`, `pages/`, `components/`, `layouts/`). Syncs automatically with **Material Icon Theme** with zero conflict (`Kora: Sync File Icons with Material Icon Theme`), or can be used standalone (`Kora: Activate Standalone Kora File Icons Theme`).
+- **Reactive Web UI & Dynamic Route Intelligence**: Dedicated HTML/CSS highlighting inside `render { ... }` and `style { ... }`, automatic detection of dynamic `[id].page.kora` / `[...path].page.kora` routes, `kview` / `kpage` / `kdynpage` / `kcomp` snippets, and live `kora check` / `kora fmt` integration.
+- **Secondary Side Bar AI Engineering Agent**: Five-tab panel (`AI Agent`, `Inspector`, `Architecture`, `Learning`, `Settings`) with live GitHub-synced **105 Examples Explorer**, context-aware `@file:`/`@folder:` mentions, native Explorer drag-and-drop, proposal-first diff review, and offline Ollama + cloud LLM providers.
 - **Real-Time Diagnostics, CodeLens, LSP Rename & DAP**: Live `kora check` squiggles, `formatOnSave`, `textDocument/rename`, Test Explorer, and `kora deploy docker|k8s`.
 
 ```bash

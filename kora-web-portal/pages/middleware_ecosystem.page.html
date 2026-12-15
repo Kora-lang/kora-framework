@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Middleware Ecosystem &amp; Resilience Pipeline — Kora Documentation</title>
+  <meta name="description" content="Production HTTP middleware in Kora: HSTS/CSP security headers, CORS, sliding-window rate limiting, circuit breaker state machine, correlation IDs, and access logging.">
+  <meta name="kora-route" content="/middleware-ecosystem">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Production HTTP middleware in Kora: HSTS/CSP security headers, CORS, sliding-window rate limiting, circuit breaker state machine, correlation IDs, and access logging.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">HTTP &amp; Resilience</span>
+            <span class="badge badge-emerald">crates/kora-http/src/middleware</span>
+            <span class="badge badge-purple">Sections 61&ndash;67</span>
+          </div>
+          <h1>Middleware Ecosystem &amp; Resilience Pipeline</h1>
+          <p class="lead">
+            Layered request/response interceptors engineered for production traffic defense: strict security headers, sliding-window rate limiting, fault-isolating circuit breakers, and end-to-end trace correlation.
+          </p>
+        </div>
+
+        <h2 id="middleware-pipeline"><span class="section-num">61</span> Onion-Model Middleware Execution Order</h2>
+        <p>
+          Middleware in <code>crates/kora-http/src/middleware</code> wraps route handlers in deterministic order: incoming requests pass through Correlation IDs &rarr; Security Headers &rarr; CORS &rarr; Rate Limiter &rarr; Auth Guard &rarr; Circuit Breaker &rarr; Controller, and responses unwind in reverse order for latency recording and access logging.
+        </p>
+        <div class="cards-grid grid-3">
+          <div class="card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+            <h3>Security Headers</h3>
+            <p>Enforces HSTS, strict Content-Security-Policy, X-Frame-Options, and X-Content-Type-Options on every response.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+            <h3>Sliding-Window Limiter</h3>
+            <p>Atomic sub-second rate limiting per IP, API key, or tenant with standard <code>Retry-After</code> headers.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
+            <h3>Circuit Breaker</h3>
+            <p>Prevents cascading failures across degraded downstream dependencies via Closed, Open, and Half-Open states.</p>
+          </div>
+        </div>
+
+        <h2 id="security-headers"><span class="section-num">62</span> HTTP Security Headers (HSTS, CSP, Frame Guard)</h2>
+        <p>
+          The built-in security middleware hardens every HTTP response against clickjacking, MIME sniffing, and protocol downgrade attacks:
+        </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Default Policy</th>
+                <th>Threat Mitigated</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Strict-Transport-Security</code></td><td><code>max-age=63072000; includeSubDomains; preload</code></td><td>SSL stripping &amp; downgrade attacks</td></tr>
+              <tr><td><code>X-Content-Type-Options</code></td><td><code>nosniff</code></td><td>MIME confusion script execution</td></tr>
+              <tr><td><code>X-Frame-Options</code></td><td><code>DENY</code> / <code>SAMEORIGIN</code></td><td>Clickjacking via nested iframes</td></tr>
+              <tr><td><code>Content-Security-Policy</code></td><td><code>default-src 'self'</code></td><td>Cross-Site Scripting (XSS) &amp; data exfiltration</td></tr>
+              <tr><td><code>Referrer-Policy</code></td><td><code>strict-origin-when-cross-origin</code></td><td>Sensitive URL path leakage</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="cors-engine"><span class="section-num">63</span> Strict CORS Policy Engine</h2>
+        <p>
+          Configure explicit origin allowlists, allowed HTTP methods, exposed headers, and credential policies. Wildcard origins combined with credentials are rejected by policy validation.
+        </p>
+
+        <h2 id="rate-limiting"><span class="section-num">64</span> Sliding-Window &amp; Token-Bucket Rate Limiting</h2>
+        <p>
+          Backed by lock-free atomic counters or the Redis-compatible <code>KeyValueStore</code>, Kora rate limiters emit <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and HTTP <code>429 Too Many Requests</code> when thresholds are breached.
+        </p>
+
+        <h2 id="circuit-breaker"><span class="section-num">65</span> Circuit Breaker State Machine</h2>
+        <p>
+          Downstream HTTP and database calls are guarded by a three-state resilience breaker:
+        </p>
+        <div class="cards-grid grid-3">
+          <div class="card">
+            <div style="margin-bottom:0.6rem;"><span class="status-pill"><span class="status-dot status-dot-green"></span>Closed (Normal)</span></div>
+            <p>All requests flow through normally while sliding-window error rates and latencies are monitored.</p>
+          </div>
+          <div class="card">
+            <div style="margin-bottom:0.6rem;"><span class="status-pill"><span class="status-dot status-dot-red"></span>Open (Tripped)</span></div>
+            <p>Failure threshold exceeded. Requests fail fast immediately with <code>503 Service Unavailable</code> to protect the upstream pool.</p>
+          </div>
+          <div class="card">
+            <div style="margin-bottom:0.6rem;"><span class="status-pill"><span class="status-dot status-dot-amber"></span>Half-Open (Probing)</span></div>
+            <p>After cooldown, bounded probe traffic tests recovery; consecutive successes reset the breaker to Closed.</p>
+          </div>
+        </div>
+
+        <h2 id="correlation-logging"><span class="section-num">66</span> Request Correlation IDs &amp; Structured JSON Access Logs</h2>
+        <p>
+          Every request receives or propagates a <code>X-Request-Id</code> / W3C <code>traceparent</code> header across async tasks, database queries, and structured JSON log lines emitted by <code>kora-observability</code>.
+        </p>
+
+        <h2 id="body-limits-compression"><span class="section-num">67</span> Payload Size Bounds &amp; Response Compression</h2>
+        <p>
+          Enforce explicit per-route request body caps (preventing memory exhaustion DoS) alongside automatic Gzip/Brotli response compression for JSON and static payloads above configurable byte thresholds.
+        </p>
+      </div>
+</body>
+</html>

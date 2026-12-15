@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Hwai-technology/kora-framework/main/integrations/vscode/icon.png" width="128" height="128" alt="Kora Logo" />
+  <img src="https://raw.githubusercontent.com/Kora-lang/kora-framework/main/integrations/vscode/icon.png" width="128" height="128" alt="Kora Logo" />
 </p>
 
 <h1 align="center">Kora Language Support for Visual Studio Code & Modern IDEs</h1>
 
 <p align="center">
-  <strong>The official development environment for the Kora programming language and framework.</strong>
+  <strong>Official IDE environment for Kora: Backend Clean Architecture, Reactive Web UI Views (<code>*.view.kora</code>, <code>[id].page.kora</code>), Zero-Conflict File Icons, and AI Engineering Agent.</strong>
 </p>
 
 <p align="center">
   <a href="https://open-vsx.org/extension/kora-framework/kora-vscode"><img src="https://img.shields.io/badge/Open%20VSX-kora--framework-blue?style=flat-square&logo=eclipse" alt="Open VSX"></a>
-  <a href="https://github.com/Hwai-technology/kora-framework/releases"><img src="https://img.shields.io/badge/version-v0.8.0-success?style=flat-square" alt="Version"></a>
-  <a href="https://github.com/Hwai-technology/kora-framework/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-orange?style=flat-square" alt="License"></a>
+  <a href="https://github.com/Kora-lang/kora-framework/releases"><img src="https://img.shields.io/badge/version-v0.13.0-success?style=flat-square" alt="Version"></a>
+  <a href="https://github.com/Kora-lang/kora-framework/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-orange?style=flat-square" alt="License"></a>
   <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey?style=flat-square" alt="Platform">
 </p>
 
@@ -53,17 +53,14 @@ This extension turns **Visual Studio Code**, **Cursor**, **VSCodium**, and **Ant
 - Context-aware suggestions for keywords, types, REST route handlers (`get()`, `post()`, `put()`, `delete()`), concurrency primitives (`spawn`, `channel`, `broadcast`), and ORM decorators.
 - Rapid snippet templates: type `class`, `model`, `actor`, `enum`, or `test` and hit `Tab`.
 
-### 8. Domain-Driven File Icon Theme
-- Includes **19 custom vector icons** tailored for clean architecture files:
-  - `*.entity.kora` - Database Entity
-  - `*.dto.kora` - Request/Response DTO
-  - `*.service.kora` - Domain Service
-  - `*.controller.kora` - HTTP Controller / Router
-  - `*.repository.kora` - Database Repository
-  - `*.validator.kora` - RFC Input Validator
-  - `*.test.kora` - Lifecycle Test Suite
-  - `*.event.kora` - Domain Event
-  - And more (`module`, `middleware`, `config`, `enum`, `interface`, `routes`).
+### 8. Domain-Driven & Reactive Web UI File Icons (Zero-Conflict Material Icon Theme Sync)
+- Includes **29 custom SVG vector icons** tailored for Clean Architecture backend modules AND Kora Reactive Web UI files, syncing automatically with **Material Icon Theme** (`material-icon-theme.files.associations`) without ever replacing `workbench.iconTheme` or conflicting with other languages:
+  - `*.view.kora` (`views/`) — Reactive Web View
+  - `*.page.kora` / `[id].page.kora` (`pages/`) — Static & Dynamic File-System Route Page
+  - `*.component.kora` / `*.ui.kora` (`components/`) — Reusable Reactive UI Component
+  - `*.layout.kora` (`layouts/`) — Master Page Layout (`<slot />`)
+  - `*.entity.kora`, `*.dto.kora`, `*.model.kora`, `*.service.kora`, `*.controller.kora`, `*.repository.kora`, `*.routes.kora`, `*.validator.kora`, `*.middleware.kora`, `*.event.kora`, `*.test.kora`, `*.seeder.kora`, `kora.toml`, `kora.lock`.
+- Dedicated HTML/CSS syntax highlighting inside `render { ... }` and `style { ... }` blocks, automatic recognition of dynamic bracket routes (`[id].page.kora`, `[...path].page.kora`), and snippets (`kview`, `kpage`, `kdynpage`, `kcomp`).
 
 ---
 

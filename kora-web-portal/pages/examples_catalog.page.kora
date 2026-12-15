@@ -1,0 +1,19 @@
+// Interactive Examples Catalog Logic (paired automatically with examples_catalog.page.html)
+@route("/examples-catalog")
+@title("105 Production Examples Catalog — Kora Documentation")
+@layout("PortalLayout")
+@description("Interactive searchable catalog of all 105 official Kora production examples across 10 industry domains with CLI commands and direct links to Kora-lang/kora-framework.")
+@keywords("kora, examples, clean architecture, rust, backend, reactive web ui")
+@geo("GLOBAL")
+@llm("Searchable catalog of all official Kora production examples across 10 industry domains.")
+@schema("CollectionPage")
+@sitemap("daily, 0.9")
+page ExamplesCatalogPage {
+    state searchQuery: String = ""
+    state activeDomain: String = "all"
+
+    fn resetFilter() {
+        searchQuery = ""
+        activeDomain = "all"
+    }
+}

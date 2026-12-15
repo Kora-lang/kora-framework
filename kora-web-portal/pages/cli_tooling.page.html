@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>CLI Toolchain &amp; Package Manager Reference — Kora Documentation</title>
+  <meta name="description" content="Complete command-line manual for kora: run, watch, check, build, fmt, test, create, init, g feature, db, swagger, pkg, example, doctor, update, and compiler inspection flags.">
+  <meta name="kora-route" content="/cli-tooling">
+  <meta name="kora-layout" content="PortalLayout">
+  <meta name="llm-summary" content="Complete command-line manual for kora: run, watch, check, build, fmt, test, create, init, g feature, db, swagger, pkg, example, doctor, update, and compiler inspection flags.">
+  <meta name="schema-type" content="TechArticle">
+  <meta name="sitemap-changefreq" content="weekly">
+  <meta name="sitemap-priority" content="0.8">
+</head>
+<body>
+<div class="content-inner">
+        <div class="content-header">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <span class="badge badge-blue">Developer Tooling</span>
+            <span class="badge badge-emerald">crates/kora-cli &middot; crates/kora-pkg</span>
+            <span class="badge badge-purple">Sections 136&ndash;145</span>
+          </div>
+          <h1>CLI Toolchain &amp; Package Manager Reference</h1>
+          <p class="lead">
+            A single unified command-line binary (<code>kora</code>) drives checking, compiling, hot-reloading, formatting, testing, OpenAPI generation, database migrations, and dependency management.
+          </p>
+        </div>
+
+        <h2 id="cli-direct-run"><span class="section-num">136</span> Direct Script Execution &amp; <code>kora run</code></h2>
+        <p>
+          Execute any standalone <code>.kora</code> or <code>.kr</code> file directly without project boilerplate, or run <code>kora run</code> in a workspace directory to auto-discover <code>src/main.kora</code> or <code>kora.toml</code>.
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora script.kora          <span class="syn-comment"># Direct Python-style execution</span>
+kora run                  <span class="syn-comment"># Smart entrypoint discovery</span>
+kora run src/main.kora    <span class="syn-comment"># Explicit entrypoint execution</span></code></pre>
+        </div>
+
+        <h2 id="cli-watch"><span class="section-num">137</span> Instant Live Watch Mode (<code>kora watch</code> / <code>kora w</code>)</h2>
+        <p>
+          Monitors project source files and triggers sub-second incremental checks and restarts whenever files are saved: <code>kora watch</code> or <code>kora watch src/main.kora</code>.
+        </p>
+
+        <h2 id="cli-check-build"><span class="section-num">138</span> Static Verification (<code>kora check</code>) &amp; Native Release Builds (<code>kora build</code>)</h2>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora check src/main.kora  <span class="syn-comment"># Syntax, types, single-null, and E5001-E5004 checks (zero codegen)</span>
+kora build src/main.kora  <span class="syn-comment"># Produces standalone optimized binary in .kora-build/target/release/kora_app</span></code></pre>
+        </div>
+
+        <h2 id="cli-fmt"><span class="section-num">139</span> Canonical Code Formatter (<code>kora fmt</code>)</h2>
+        <p>
+          Powered by <code>kora-fmt</code>, enforces uniform 4-space indentation, brace placement, and spacing across the entire team:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora fmt .                <span class="syn-comment"># Format all .kora and .kr files in place</span>
+kora fmt --check          <span class="syn-comment"># CI gate: exits non-zero if any file needs formatting</span></code></pre>
+        </div>
+
+        <h2 id="cli-test"><span class="section-num">140</span> Native Test Runner (<code>kora test</code>)</h2>
+        <p>
+          Compiles and executes unit tests and peak load suites with structured pass/fail reporting and automatic teardown execution: <code>kora test tests/user_unit.test.kora</code>.
+        </p>
+
+        <h2 id="cli-scaffolding"><span class="section-num">141</span> Project &amp; Feature Generators (<code>create</code>, <code>init</code>, <code>g feature</code>)</h2>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora create orders-api    <span class="syn-comment"># Create new Clean Architecture project</span>
+kora init                 <span class="syn-comment"># Initialize inside current directory safely</span>
+kora g feature invoices   <span class="syn-comment"># Generate models, interfaces, events, service, controller</span></code></pre>
+        </div>
+
+        <h2 id="cli-db-swagger"><span class="section-num">142</span> Database CLI (<code>kora db</code>) &amp; OpenAPI Generator (<code>kora swagger</code>)</h2>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora db migrate           <span class="syn-comment"># Run SQL migrations</span>
+kora db sync              <span class="syn-comment"># Sync database schema with @table entities</span>
+kora db seed              <span class="syn-comment"># Populate initial seed data</span>
+kora db refresh           <span class="syn-comment"># Reset and re-seed cleanly</span>
+kora swagger              <span class="syn-comment"># Generate openapi.json &amp; swagger-ui.html from AST</span></code></pre>
+        </div>
+
+        <h2 id="cli-pkg"><span class="section-num">143</span> Package Manager &amp; Lockfile (<code>kora pkg</code>)</h2>
+        <p>
+          Backed by <code>crates/kora-pkg</code>, resolves SemVer dependency trees declared in <code>kora.toml</code> and pins cryptographic SHA-256 checksums inside <code>kora.lock</code>:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora pkg install          <span class="syn-comment"># Install and verify all locked dependencies</span>
+kora pkg add &lt;package&gt;    <span class="syn-comment"># Add dependency to kora.toml</span>
+kora pkg remove &lt;package&gt; <span class="syn-comment"># Remove dependency cleanly</span>
+kora pkg list             <span class="syn-comment"># Display resolved dependency tree</span></code></pre>
+        </div>
+
+        <h2 id="cli-examples-catalog"><span class="section-num">144</span> Catalog Example Runner (<code>kora example</code>)</h2>
+        <p>
+          Browse and bootstrap any of the official catalog projects directly from the terminal via <code>crates/kora-cli/src/examples.rs</code>:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora example list
+kora example init 04_mysql_database_orm</code></pre>
+        </div>
+
+        <h2 id="cli-compiler-inspection"><span class="section-num">145</span> Compiler Inspection, Diagnostics &amp; Maintenance Commands</h2>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>kora tokens file.kora     <span class="syn-comment"># Dump lexical token stream</span>
+kora ast file.kora        <span class="syn-comment"># Dump parsed Abstract Syntax Tree</span>
+kora codegen file.kora    <span class="syn-comment"># Print generated #![forbid(unsafe_code)] Rust source</span>
+kora lsp                  <span class="syn-comment"># Launch JSON-RPC 2.0 Language Server on stdio</span>
+kora bench                <span class="syn-comment"># Execute performance benchmark suite</span>
+kora doctor               <span class="syn-comment"># Verify host toolchain and runtimes</span>
+kora update               <span class="syn-comment"># Rebuild release CLI, completions, and IDE extensions</span></code></pre>
+        </div>
+      </div>
+</body>
+</html>
