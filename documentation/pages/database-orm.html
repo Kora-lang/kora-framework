@@ -4,28 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script>
-    try {
-      const s = localStorage.getItem('color-scheme');
-      if (s === 'dark' || s === 'light') {
-        document.documentElement.setAttribute('data-theme', s);
-        document.documentElement.style.colorScheme = s;
-        const m = document.querySelector('meta[name="color-scheme"]');
-        if (m) m.content = s;
-      }
-    } catch {}
-  </script>
+  <script src="../js/theme-init.js?v=b8226de5"></script>
   <title>Multi-Engine Database &amp; ORM — Kora Documentation</title>
   <meta name="description" content="kora-orm complete guide: PostgreSQL, MySQL, SQLite, Spanner SQL dialects, parameterized query builder, ACID transactions, schema migrations, MongoDB NoSQL DocumentStore, and Redis KeyValueStore.">
   <link rel="canonical" href="https://www.kora-lang.org/pages/database-orm.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../css/tailwind.css">
-  <script defer src="../js/shell.js"></script>
-  <script defer src="../js/github-stats.js"></script>
-  <script defer src="../js/app.js"></script>
-  <script defer src="../js/search-index.js"></script>
-  <script defer src="../js/search.js"></script>
-  <script defer src="../js/code.js"></script>
+  <link rel="stylesheet" href="../css/tailwind.css?v=b8226de5">
+  <script defer src="../js/shell.js?v=b8226de5"></script>
+  <script defer src="../js/github-stats.js?v=b8226de5"></script>
+  <script defer src="../js/app.js?v=b8226de5"></script>
+  <script defer src="../js/search-index.js?v=b8226de5"></script>
+  <script defer src="../js/search.js?v=b8226de5"></script>
+  <script defer src="../js/code.js?v=b8226de5"></script>
 </head>
 <body>
   <header id="kora-header"></header>

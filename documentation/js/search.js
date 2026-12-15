@@ -4,12 +4,13 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  const trigger = document.getElementById('search-trigger');
-  const dialog = document.getElementById('search-modal');
-  const input = document.getElementById('search-input');
-  const resultsContainer = document.getElementById('search-results');
-
-  if (!dialog || !input || !resultsContainer) return;
+  function getElements() {
+    return {
+      dialog: document.getElementById('search-modal'),
+      input: document.getElementById('search-input'),
+      resultsContainer: document.getElementById('search-results')
+    };
+  }
 
   function getIndex() {
     return Array.isArray(window.KORA_SEARCH_INDEX) ? window.KORA_SEARCH_INDEX : [];
@@ -32,7 +33,33 @@ document.addEventListener('DOMContentLoaded', () => {
     return url;
   }
 
+  let dialogBound = false;
+  function bindDialogListeners() {
+    if (dialogBound) return;
+    const { dialog, input } = getElements();
+    if (!dialog || !input) return;
+    dialogBound = true;
+
+    // Fallback for browsers without native <dialog closedby="any">
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(); });
+    }
+
+    input.addEventListener('input', (e) => {
+      renderResults(e.target.value.trim().toLowerCase());
+    });
+  }
+
   function openSearch() {
+    bindDialogListeners();
+    const { dialog, input } = getElements();
+    if (!dialog || !input) return;
     if (!dialog.open) {
       dialog.showModal();
     }
@@ -41,12 +68,20 @@ document.addEventListener('DOMContentLoaded', () => {
     input.focus();
   }
 
-  if (trigger) trigger.addEventListener('click', openSearch);
+  // Event delegation guarantees #search-trigger works regardless of shell.js init order
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('#search-trigger') : null;
+    if (btn) {
+      e.preventDefault();
+      openSearch();
+    }
+  });
 
   window.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      if (dialog.open) {
+      const { dialog } = getElements();
+      if (dialog && dialog.open) {
         dialog.close();
       } else {
         openSearch();
@@ -54,22 +89,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Fallback for browsers without native <dialog closedby="any">
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
-    const outside = (e) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    let pressedOutside = false;
-    dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
-    dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(); });
-  }
-
-  input.addEventListener('input', (e) => {
-    renderResults(e.target.value.trim().toLowerCase());
-  });
-
   function renderResults(query) {
+    const { dialog, resultsContainer } = getElements();
+    if (!resultsContainer) return;
     const index = getIndex();
     const terms = query ? query.split(/\s+/).filter(Boolean) : [];
     const filtered = terms.length === 0
@@ -97,7 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
     `).join('');
 
     resultsContainer.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', () => dialog.close());
+      a.addEventListener('click', () => { if (dialog) dialog.close(); });
     });
   }
+
+  bindDialogListeners();
 });

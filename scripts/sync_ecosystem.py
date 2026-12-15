@@ -17,6 +17,7 @@ GitHub Actions CI/CD before packaging and publishing.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
@@ -491,7 +492,19 @@ def format_range_label(nums: List[int]) -> str:
     return ", ".join(parts)
 
 
-def sync_examples_catalog_html(examples: List[Dict]) -> bool:
+def compute_portal_asset_version() -> str:
+    docs_dir = REPO_ROOT / "documentation"
+    h = hashlib.sha256()
+    asset_files = [docs_dir / "css/tailwind.css", *sorted((docs_dir / "js").glob("*.js"))]
+    for af in asset_files:
+        if af.is_file():
+            h.update(af.name.encode("utf-8"))
+            h.update(b"\0")
+            h.update(af.read_bytes())
+    return h.hexdigest()[:8]
+
+
+def sync_examples_catalog_html(examples: List[Dict], asset_v: str) -> bool:
     total = len(examples)
     grouped: Dict[str, List[Dict]] = {d["id"]: [] for d in DOMAINS}
     for ex in examples:
@@ -551,28 +564,19 @@ def sync_examples_catalog_html(examples: List[Dict]) -> bool:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script>
-    try {{
-      const s = localStorage.getItem('color-scheme');
-      if (s === 'dark' || s === 'light') {{
-        document.documentElement.setAttribute('data-theme', s);
-        document.documentElement.style.colorScheme = s;
-        const m = document.querySelector('meta[name="color-scheme"]');
-        if (m) m.content = s;
-      }}
-    }} catch {{}}
-  </script>
+  <script src="../js/theme-init.js?v={asset_v}"></script>
   <title>{total} Production Examples Catalog — Kora Documentation</title>
   <meta name="description" content="Interactive searchable catalog of all {total} official Kora production examples across 10 industry domains with CLI commands and direct links to Kora-lang/kora-framework.">
   <link rel="canonical" href="https://www.kora-lang.org/pages/examples-catalog.html">
   <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
-  <link rel="stylesheet" href="../css/tailwind.css">
-  <script defer src="../js/shell.js"></script>
-  <script defer src="../js/github-stats.js"></script>
-  <script defer src="../js/app.js"></script>
-  <script defer src="../js/search-index.js"></script>
-  <script defer src="../js/search.js"></script>
-  <script defer src="../js/code.js"></script>
+  <link rel="stylesheet" href="../css/tailwind.css?v={asset_v}">
+  <script defer src="../js/shell.js?v={asset_v}"></script>
+  <script defer src="../js/github-stats.js?v={asset_v}"></script>
+  <script defer src="../js/app.js?v={asset_v}"></script>
+  <script defer src="../js/search-index.js?v={asset_v}"></script>
+  <script defer src="../js/search.js?v={asset_v}"></script>
+  <script defer src="../js/code.js?v={asset_v}"></script>
+  <script defer src="../js/examples-filter.js?v={asset_v}"></script>
 </head>
 <body>
   <header id="kora-header"></header>
@@ -605,49 +609,6 @@ def sync_examples_catalog_html(examples: List[Dict]) -> bool:
     </main>
     <aside id="kora-toc"></aside>
   </div>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {{
-      const input = document.getElementById('example-filter-input');
-      const pills = document.querySelectorAll('#example-domain-pills .filter-pill');
-      const sections = document.querySelectorAll('.domain-block');
-      const status = document.getElementById('example-count-status');
-      let activeDomain = 'all';
-
-      function applyFilters() {{
-        const q = (input ? input.value.trim().toLowerCase() : '');
-        let visibleTotal = 0;
-        sections.forEach(sec => {{
-          const dom = sec.getAttribute('data-domain-section');
-          let secVisible = 0;
-          sec.querySelectorAll('.example-card').forEach(card => {{
-            const matchDomain = (activeDomain === 'all' || dom === activeDomain);
-            const hay = card.getAttribute('data-search') || '';
-            const matchText = !q || hay.includes(q);
-            const show = matchDomain && matchText;
-            card.style.display = show ? 'flex' : 'none';
-            if (show) {{
-              secVisible++;
-              visibleTotal++;
-            }}
-          }});
-          sec.style.display = secVisible > 0 ? 'block' : 'none';
-        }});
-        if (status) {{
-          status.textContent = 'Showing ' + visibleTotal + ' of {total} reference projects.';
-        }}
-      }}
-
-      if (input) input.addEventListener('input', applyFilters);
-      pills.forEach(pill => {{
-        pill.addEventListener('click', () => {{
-          activeDomain = pill.getAttribute('data-domain') || 'all';
-          pills.forEach(p => p.classList.toggle('active', p === pill));
-          applyFilters();
-        }});
-      }});
-    }});
-  </script>
 </body>
 </html>
 """
@@ -823,6 +784,27 @@ done
     return write_if_changed(target, readme)
 
 
+def sync_portal_asset_cache_busters(version_tag: str) -> List[str]:
+    """Stamps a deterministic content hash `?v=<sha256[:8]>` on all local CSS/JS links
+    so Cloudflare & browser caches invalidate immediately whenever CSS/JS changes."""
+    docs_dir = REPO_ROOT / "documentation"
+
+    css_re = re.compile(r'(href="((?:\.\./)?css/tailwind\.css)(?:\?v=[0-9a-f]+)?")')
+    js_re = re.compile(r'(src="((?:\.\./)?js/[a-zA-Z0-9_.-]+\.js)(?:\?v=[0-9a-f]+)?")')
+
+    changed: List[str] = []
+    html_files = [docs_dir / "index.html", *sorted((docs_dir / "pages").glob("*.html"))]
+    for hf in html_files:
+        if not hf.is_file():
+            continue
+        raw = hf.read_text(encoding="utf-8")
+        updated = css_re.sub(rf'href="\2?v={version_tag}"', raw)
+        updated = js_re.sub(rf'src="\2?v={version_tag}"', updated)
+        if write_if_changed(hf, updated):
+            changed.append(hf.relative_to(REPO_ROOT).as_posix())
+    return changed
+
+
 def main() -> int:
     examples = discover_examples()
     crates = count_workspace_crates()
@@ -832,13 +814,15 @@ def main() -> int:
 
     changed: List[str] = []
     changed.extend(sync_vscode_and_portal_json(examples))
-    if sync_examples_catalog_html(examples):
-        changed.append("documentation/pages/examples-catalog.html")
     changed.extend(sync_portal_counts(len(examples), crates))
     if rebuild_search_index(examples):
         changed.append("documentation/js/search-index.js")
     if sync_examples_readme(examples):
         changed.append("examples/README.md")
+    asset_v = compute_portal_asset_version()
+    if sync_examples_catalog_html(examples, asset_v):
+        changed.append("documentation/pages/examples-catalog.html")
+    changed.extend(sync_portal_asset_cache_busters(asset_v))
 
     print(f"[Kora Sync] Discovered {len(examples)} examples and {crates} workspace crates.")
     if changed:
